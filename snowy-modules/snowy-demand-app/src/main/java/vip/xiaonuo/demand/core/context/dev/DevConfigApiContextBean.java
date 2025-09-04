@@ -10,31 +10,29 @@
  * 5.不可二次分发开源参与同类竞品，如有想法可联系团队xiaonuobase@qq.com商议合作。
  * 6.若您的项目无法满足以上几点，需要更多功能代码，获取Snowy商业授权许可，请在官网购买授权，地址为 https://www.xiaonuo.vip
  */
-package vip.xiaonuo.biz.core.handler;
+package vip.xiaonuo.demand.core.context.dev;
 
-import org.springframework.web.bind.annotation.ControllerAdvice;
-import org.springframework.web.bind.annotation.ExceptionHandler;
-import org.springframework.web.bind.annotation.ResponseBody;
-import vip.xiaonuo.common.pojo.CommonResult;
+import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.stereotype.Component;
+import vip.xiaonuo.dev.api.DevConfigApi;
+import vip.xiaonuo.dev.feign.DevConfigFeign;
 
 /**
- * 全局异常处理器
+ * 配置API上下文Bean
  *
- * @author xuyuxiang
- * @date 2021/10/9 14:59
- **/
-@ControllerAdvice
-public class GlobalExceptionHandler {
+ * @author yubaoshan
+ * @date 2025/3/24 02:39
+ */
+@Slf4j
+@RequiredArgsConstructor
+@Component
+public class DevConfigApiContextBean implements DevConfigApi {
 
-    /**
-     * 不同异常返回不同结果
-     *
-     * @author xuyuxiang
-     * @date 2022/7/28 16:54
-     **/
-    @ResponseBody
-    @ExceptionHandler
-    public CommonResult<String> handleException(Exception e) {
-        return GlobalExceptionUtil.getCommonResult(e);
+    private final DevConfigFeign devConfigFeign;
+
+    @Override
+    public String getValueByKey(String key) {
+        return devConfigFeign.getValueByKey(key);
     }
 }

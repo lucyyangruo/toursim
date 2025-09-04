@@ -1,5 +1,5 @@
 
-package vip.xiaonuo.biz;
+package vip.xiaonuo.demand;
 
 
 import lombok.extern.slf4j.Slf4j;

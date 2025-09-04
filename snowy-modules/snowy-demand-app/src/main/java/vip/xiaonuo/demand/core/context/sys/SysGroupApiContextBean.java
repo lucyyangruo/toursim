@@ -10,29 +10,51 @@
  * 5.不可二次分发开源参与同类竞品，如有想法可联系团队xiaonuobase@qq.com商议合作。
  * 6.若您的项目无法满足以上几点，需要更多功能代码，获取Snowy商业授权许可，请在官网购买授权，地址为 https://www.xiaonuo.vip
  */
-package vip.xiaonuo.biz.core.context.dev;
+package vip.xiaonuo.demand.core.context.sys;
 
+import cn.hutool.json.JSONObject;
+import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Component;
-import vip.xiaonuo.dev.api.DevConfigApi;
-import vip.xiaonuo.dev.feign.DevConfigFeign;
+import vip.xiaonuo.sys.api.SysGroupApi;
+import vip.xiaonuo.sys.feign.SysGroupFeign;
+import java.util.List;
 
 /**
- * 配置API上下文Bean
+ * 用户组API上下文Bean
  *
  * @author yubaoshan
- * @date 2025/3/24 02:39
+ * @date 2022/12/25 01:03
  */
 @Slf4j
 @RequiredArgsConstructor
 @Component
-public class DevConfigApiContextBean implements DevConfigApi {
+public class SysGroupApiContextBean implements SysGroupApi {
 
-    private final DevConfigFeign devConfigFeign;
+    private final SysGroupFeign sysGroupFeign;
 
     @Override
-    public String getValueByKey(String key) {
-        return devConfigFeign.getValueByKey(key);
+    public List<String> ownUser(String userId) {
+        return sysGroupFeign.ownUser(userId);
+    }
+
+    @Override
+    public void grantUser(String groupId, List<String> userIdList) {
+        sysGroupFeign.grantUser(groupId, userIdList);
+    }
+
+    /**
+     * 获取用户组选择器
+     *
+     * @param searchKey
+     * @param current
+     * @param size
+     * @author yubaoshan
+     * @date 2025/1/12 02:36
+     */
+    @Override
+    public Page<JSONObject> groupSelector(String searchKey, int current, int size) {
+        return null;
     }
 }
