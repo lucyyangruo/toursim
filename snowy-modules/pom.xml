@@ -21,6 +21,7 @@
 
         <!-- 业务应用启动组件 -->
         <module>snowy-biz-app</module>
+        <module>snowy-demand-app</module>
     </modules>
 
 </project>

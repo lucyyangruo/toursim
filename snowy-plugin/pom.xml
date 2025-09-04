@@ -21,6 +21,7 @@
 
         <!-- 业务功能插件 -->
         <module>snowy-plugin-biz</module>
+        <module>snowy-plugin-demand</module>
 
         <!-- C端功能插件 -->
         <module>snowy-plugin-client</module>
