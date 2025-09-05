@@ -1,3 +1,0 @@
-
-:: Running Spring Boot ${spring-boot.version} ::
-:: Application ${spring.application.name} ::

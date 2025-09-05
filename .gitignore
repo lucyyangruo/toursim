@@ -1,36 +1,15 @@
-*.class
-
-# Package Files #
-*.jar
-*.war
-*.ear
-target/
-
-# eclipse
-.settings/
-.classpath
-.project
-logs/
-
-# idea
-.idea/
+## ide
+**/.idea
 *.iml
-.murphy.yml
+rebel.xml
 
-*velocity.log*
+## backend
+**/target
+**/logs
 
-### STS ###
-.apt_generated
-.factorypath
-.springBeans
-
-### IntelliJ IDEA ###
-.idea
-*.iws
-*.ipr
-*.log
-tmp/
-!DmJdbcDriver18.jar
-!kingbase8-8.6.0.jar
-
-.flattened-pom.xml
+## front
+**/*.lock
+os_del.cmd
+os_del_doc.cmd
+.svn
+derby.log
