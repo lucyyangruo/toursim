@@ -1,0 +1,63 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="org.jeecg.shop.mapper.CmShopGroupBuyingProductMapper">
+    <select id="list" resultType="org.jeecg.shop.vo.CmShopGroupBuyingProductVo">
+        select
+            sgbp.id,
+            sgbp.start_time startTime,
+            sgbp.end_time endTime,
+            sgbp.unit_price unitPrice,
+            sgbp.product_type productType,
+            sgbp.is_limit isLimit,
+            sgbp.order_deadline orderDeadline,
+            sgbp.quota,
+            sgbp.group_buying_person_num groupBuyingPersonNum,
+            sp.id productId,
+            stp.id tourismProductId,
+            sp.product_name productName,
+            stp.product_name tourismProductName,
+            -- 供应商
+            ss1.name productSupplierName,
+            ss2.name tourismProductSupplierName,
+            -- 已拼单数量
+            count(1) AS combinedNum,
+            -- 库存
+            -- sp.product_stock productStock,
+            -- stp.ticket_stock tourismProductStock,
+            sgbp.group_buying_num groupBuyingNum,
+            -- 原价
+            sp.product_price productPrice,
+            stp.ticket_price tourismProductPrice,
+            -- 商品属性
+            sp.is_virtual isVirtual
+        FROM
+            cm_shop_group_buying_product sgbp
+                LEFT JOIN cm_shop_product sp ON sp.id = sgbp.product_id
+                LEFT JOIN cm_shop_supplier ss1 ON ss1.id = sp.supplier_id
+                LEFT JOIN cm_shop_tourism_product stp ON stp.id = sgbp.product_id
+                LEFT JOIN cm_shop_supplier ss2 ON ss2.id = stp.supplier_id
+                LEFT JOIN cm_shop_group_order sgo ON sgo.group_buying_id = sgbp.id AND sgo.del_flag = 0 AND sgo.order_status = '3'
+        <where>
+            sgbp.del_flag = 0
+                AND (
+                    -- 普通商品场景的过滤条件
+                    (sp.id IS NOT NULL AND sp.del_flag = 0 AND ss1.del_flag = 0)
+                    OR
+                    -- 旅游商品场景的过滤条件
+                    (stp.id IS NOT NULL AND stp.del_flag = 0 AND ss2.del_flag = 0)
+                )
+            <if test="param.productName != null and param.productName != ''">
+                AND (sp.product_name like concat('%', #{param.productName}, '%') or stp.product_name like concat('%', #{param.productName}, '%'))
+            </if>
+        </where>
+        GROUP BY sgbp.id, sp.id, stp.id, sp.product_name, stp.product_name, ss1.name, ss2.name, sgbp.group_buying_num, sp.product_price, stp.ticket_price, sp.is_virtual,
+            sgbp.start_time,
+            sgbp.end_time,
+            sgbp.unit_price,
+            sgbp.product_type,
+            sgbp.is_limit,
+            sgbp.quota,
+            sgbp.group_buying_person_num
+
+    </select>
+</mapper>

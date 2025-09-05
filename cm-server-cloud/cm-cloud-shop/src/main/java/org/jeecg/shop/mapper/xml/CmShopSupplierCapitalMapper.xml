@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="org.jeecg.shop.mapper.CmShopSupplierCapitalMapper">
+    <select id="querySupplierFlowType" resultType="map">
+        WITH supplierCapital AS (
+            SELECT
+                count(*) as count,
+                COALESCE(SUM(CASE WHEN flow_type = '10' THEN 1 ELSE 0 END),0) AS income,
+                COALESCE(SUM(CASE WHEN flow_type = '20' THEN 1 ELSE 0 END),0) AS expenses
+            FROM
+                cm_shop_supplier_capital
+            <where>
+                and del_flag = '0'
+                <if test="param.supplierId != null and param.supplierId != ''">
+                    and supplier_id =#{param.supplierId}
+                </if>
+                <if test="param.startDay != null and param.startDay != ''">
+                    and create_time >= CONCAT(#{param.startDay}, ' 00:00:00')
+                </if>
+                <if test="param.endDay != null and param.endDay != ''">
+                    and create_time &lt; CONCAT(#{param.endDay}, ' 23:59:59')
+                </if>
+            </where>
+        )
+        SELECT '全部' AS `label`, null as `key`, count AS num FROM supplierCapital UNION ALL
+        SELECT '收入' AS `label`, '10' as `key`, income AS num FROM supplierCapital UNION ALL
+        SELECT '支出' AS `label`, '20' as `key`, expenses AS num FROM supplierCapital
+    </select>
+</mapper>

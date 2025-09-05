@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="org.jeecg.shop.mapper.CmLiveOrdersServeMapper">
+
+    <select id="pageList" resultType="org.jeecg.shop.entity.CmLiveOrdersServe">
+        SELECT b.* FROM
+        cm_live_orders a
+        right join cm_live_orders_serve b on a.id = b.orders_id
+        JOIN cm_live_serve c ON a.serve_id = c.id
+        <where>
+            <if test="shopSupplierId != null and shopSupplierId != ''">
+                and c.shop_supplier_id = #{shopSupplierId}
+            </if>
+            <if test="os.ordersId != null and os.ordersId != ''">
+                and b.orders_id = #{os.ordersId}
+            </if>
+        </where>
+    </select>
+</mapper>

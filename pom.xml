@@ -71,7 +71,7 @@
 	<modules>
         <module>cm-boot-base-core</module>
         <module>cm-module-system</module>
-		<module>cm-server-cloud</module>
+		<module>cm-server-cloud</module>:
     </modules>
 
 	<repositories>

@@ -1,0 +1,65 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="org.jeecg.shop.mapper.CmShopGroupOrderMapper">
+
+    <select id="queryPageList" resultType="org.jeecg.shop.vo.CmShopGroupOrderVo">
+        SELECT
+            go.*,
+            sp.product_name productName,
+            tp.product_name tourismmProductName,
+            gbp.product_type productType,
+            gbp.start_time startTime,
+            gbp.end_time endTime,
+            gbp.group_buying_person_num groupBuyingPersonNum,
+            COUNT( 1 ) memberNum
+        FROM
+            cm_shop_group_order go
+                LEFT JOIN cm_shop_group_buying_product gbp ON go.group_buying_id = gbp.id
+                LEFT JOIN cm_shop_product sp ON gbp.product_id = sp.id
+                LEFT JOIN cm_shop_tourism_product tp ON tp.id = gbp.product_id
+                LEFT JOIN cm_shop_group_member gm ON gm.group_order_id = go.id
+        <where>
+                <if test="param.productName != null and param.productName != ''">
+                    and  (sp.product_name like concat('%',#{param.productName},'%') or tp.product_name like concat('%',#{param.productName},'%') )
+                </if>
+        </where>
+        GROUP BY
+            go.id
+    </select>
+
+    <select id="myOrder" resultType="org.jeecg.shop.vo.CmShopMyOrderVo">
+        SELECT
+            go.id orderId,
+            go.create_time createTime,
+            ss.NAME supplierName,
+            sp.product_name productName
+        FROM
+            ( SELECT group_order_id, max( create_time ) create_time FROM cm_shop_group_member WHERE user_id = 'userId' GROUP BY group_order_id ) gm
+                JOIN cm_shop_group_order go ON go.id = gm.group_order_id
+                LEFT JOIN cm_shop_group_buying_product gbp ON gbp.id = go.group_buying_id
+                JOIN cm_shop_supplier ss ON ss.id = gbp.supplier_id
+                JOIN cm_shop_product sp ON sp.id = gbp.product_id
+        ORDER BY
+            gm.create_time DESC
+    </select>
+
+    <select id="getDetail" resultType="org.jeecg.shop.vo.CmShopGroupOrderVo">
+        SELECT
+            go.*,
+            sp.product_name productName,
+            tp.product_name tourismmProductName,
+            gbp.product_type productType,
+            gbp.start_time startTime,
+            gbp.end_time endTime,
+            gbp.group_buying_person_num groupBuyingPersonNum,
+            COUNT( 1 ) memberNum
+        FROM
+                ( SELECT * FROM cm_shop_group_order WHERE id = #{id} ) go
+                    LEFT JOIN cm_shop_group_buying_product gbp ON go.group_buying_id = gbp.id
+                    LEFT JOIN cm_shop_product sp ON gbp.product_id = sp.id
+                    LEFT JOIN cm_shop_tourism_product tp ON tp.id = gbp.product_id
+                    LEFT JOIN cm_shop_group_member gm ON gm.group_order_id = go.id
+        GROUP BY
+            go.id
+    </select>
+</mapper>

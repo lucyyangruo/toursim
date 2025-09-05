@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="org.jeecg.shop.mapper.CmShopOrderProductMapper">
+
+    <sql id="orderProduct">
+         id, product_id, product_name, image_id, deduct_stock_type, spec_type, spec_sku_id, product_sku_id,
+         product_attr, content, product_no, product_price, line_price, product_weight, is_user_grade, grade_ratio,
+         grade_product_price, grade_total_money, points_money, points_num, points_bonus, total_num, total_price,
+         total_pay_price, supplier_money, sys_money, is_comment, order_id, user_id, create_by, create_time, update_by,
+         update_time, del_flag, tenant_id
+    </sql>
+
+    <insert id="saveShopOrderProduct" useGeneratedKeys="true">
+        INSERT INTO cm_shop_order_product
+        (<include refid="orderProduct"/>)
+        SELECT
+            #{id} as id,sp.id AS product_id,sp.product_name AS product_name,pi.image_id as image_id,sp.deduct_stock_type as deduct_stock_type,
+            sp.spec_type as spec_type,sku.spec_sku_id as spec_sku_id,#{productSkuId} as product_sku_id,#{productAttr} as product_attr,sp.content as content,
+            sp.product_no as product_no,sku.product_price as product_price,sp.line_price as line_price,sku.product_weight as product_weight,
+            #{isUserGrade} as is_user_grade,#{gradeRatio} as grade_ratio,#{gradeProductPrice} as grade_product_price,#{gradeTotalMoney} as grade_total_money,#{pointsMoney} as points_money,
+            #{pointsNum} as points_num,#{pointsBonus} as points_bonus,#{totalNum} as total_num,#{totalPrice} as total_price,#{totalPayPrice} as total_pay_price,#{supplierMoney} as supplier_money,
+            #{sysMoney} as sys_money,0 as is_comment,#{orderId} as order_id,#{userId} as user_id,#{createBy} as create_by,#{createTime} as create_time,#{updateBy} as update_by,
+            #{updateTime} as update_time,0 as del_flag,#{tenantId} as tenant_id
+        FROM cm_shop_product sp JOIN cm_shop_product_image pi ON sp.id = pi.product_id JOIN cm_shop_product_sku sku ON sp.id = sku.product_id
+        WHERE sp.del_flag = 0 and sp.id =#{productId}
+    </insert>
+</mapper>
+

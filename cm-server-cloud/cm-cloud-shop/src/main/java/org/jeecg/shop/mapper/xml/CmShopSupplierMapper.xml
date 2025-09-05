@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="org.jeecg.shop.mapper.CmShopSupplierMapper">
+
+    <resultMap id="supplierInfo" type="org.jeecg.shop.vo.CmSupplierVo">
+        <id column="id" property="id" />
+        <result column="name" property="name" />
+        <result column="door_license_plate" property="doorLicensePlate" />
+        <result column="business_time" property="businessTime" />
+        <result column="product_sales" property="productSales" />
+        <result column="service_type" property="serviceType" />
+        <result column="status" property="status" />
+        <result column="supplier_id" property="supplierId" />
+        <result column="supplier_type" property="supplierType" />
+        <result column="coordinate" property="coordinate" />
+        <result column="create_time" property="createTime" />
+    </resultMap>
+
+    <select id="querySupplierListByType" resultMap="supplierInfo">
+        select id,`name`,door_license_plate,business_time,product_sales,service_type,`status`,supplier_id,supplier_type,coordinate
+        from cm_supplier_info
+        <where>
+            <if test="param.serviceType != null and param.serviceType != ''">
+                and service_type =#{param.serviceType}
+            </if>
+            <if test="param.supplierType != null and param.supplierType != ''">
+                and supplier_type =#{param.supplierType}
+            </if>
+        </where>
+        ORDER BY create_time DESC
+        limit #{param.pageNo}, #{param.pageSize}
+    </select>
+    <select id="querySupplierCountByType" resultType="java.lang.Integer">
+        select count(1) from cm_supplier_info
+        <where>
+            <if test="param.serviceType != null and param.serviceType != ''">
+                and service_type =#{param.serviceType}
+            </if>
+            <if test="param.supplierType != null and param.supplierType != ''">
+                and supplier_type =#{param.supplierType}
+            </if>
+        </where>
+    </select>
+</mapper>

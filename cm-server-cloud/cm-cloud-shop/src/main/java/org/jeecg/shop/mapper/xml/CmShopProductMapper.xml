@@ -1,0 +1,197 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="org.jeecg.shop.mapper.CmShopProductMapper">
+
+    <resultMap id="productMap" type="org.jeecg.shop.entity.CmShopProduct">
+        <id column="id" property="id" />
+        <result column="product_name" property="productName" />
+        <result column="product_price" property="productPrice" />
+        <result column="line_price" property="linePrice" />
+        <result column="high_price" property="highPrice" />
+        <result column="product_no" property="productNo" />
+        <result column="product_stock" property="productStock" />
+        <result column="video_id" property="videoId" />
+        <result column="poster_id" property="posterId" />
+        <result column="selling_point" property="sellingPoint" />
+        <result column="category_id" property="categoryId" />
+        <result column="spec_type" property="specType" />
+        <result column="deduct_stock_type" property="deductStockType" />
+        <result column="content" property="content" />
+        <result column="sales_initial" property="salesInitial" />
+        <result column="sales_actual" property="salesActual" />
+        <result column="product_sort" property="productSort" />
+        <result column="delivery_id" property="deliveryId" />
+        <result column="is_points_gift" property="isPointsGift" />
+        <result column="is_points_discount" property="isPointsDiscount" />
+        <result column="max_points_discount" property="maxPointsDiscount" />
+        <result column="is_enable_grade" property="isEnableGrade" />
+        <result column="is_alone_grade" property="isAloneGrade" />
+        <result column="alone_grade_equity" property="aloneGradeEquity" />
+        <result column="alone_grade_type" property="aloneGradeType" />
+        <result column="product_status" property="productStatus" />
+        <result column="audit_status" property="auditStatus" />
+        <result column="audit_remark" property="auditRemark" />
+        <result column="view_times" property="viewTimes" />
+        <result column="supplier_id" property="supplierId" />
+        <result column="supplier_price" property="supplierPrice" />
+        <result column="limit_num" property="limitNum" />
+        <result column="grade_ids" property="gradeIds" />
+        <result column="virtual_auto" property="virtualAuto" />
+        <result column="create_time" property="createTime" />
+        <association property="shopSku" javaType="org.jeecg.shop.entity.CmShopProductSku">
+            <id column="shopSku.id" property="id" />
+            <result column="product_id" property="productId" />
+            <result column="spec_sku_id" property="specSkuId" />
+            <result column="image_id" property="imageId" />
+            <result column="product_no" property="productNo" />
+            <result column="product_price" property="productPrice"/>
+            <result column="line_price" property="linePrice" />
+            <result column="low_price" property="lowPrice" />
+            <result column="stock_num" property="stockNum" />
+            <result column="product_sales" property="productSales" />
+            <result column="product_weight" property="productWeight" />
+            <result column="supplier_price" property="supplierPrice" />
+            <result column="app_id" property="appId" />
+        </association>
+        <association property="shopImage" javaType="org.jeecg.shop.entity.CmShopProductImage">
+            <id column="shopImage.id" property="id" />
+            <result column="product_id" property="productId" />
+            <result column="image_id" property="imageId" />
+            <result column="image_type" property="imageType" />
+            <result column="app_id" property="appId" />
+        </association>
+    </resultMap>
+
+    <sql id="productInfo">
+         sp.id,sp.product_name,sp.line_price,sp.high_price,sp.product_no,sp.product_stock,sp.video_id,sp.poster_id,sp.selling_point
+        ,sp.category_id,sp.spec_type,sp.deduct_stock_type,sp.content,sp.sales_initial,sp.sales_actual,sp.product_sort,sp.delivery_id,sp.is_points_gift
+        ,sp.is_points_discount,sp.max_points_discount,sp.is_enable_grade,sp.is_alone_grade,sp.alone_grade_equity,sp.alone_grade_type,sp.product_status
+        ,sp.audit_status,sp.audit_remark,sp.view_times,sp.supplier_id,sp.supplier_price,sp.limit_num,sp.grade_ids,sp.virtual_auto,sp.create_time
+        ,sku.id as "shopSku.id",sku.product_id,sku.spec_sku_id,sku.product_no,sku.product_price,sku.line_price,sku.low_price,sku.stock_num,sku.product_sales
+        ,sku.product_weight,sku.supplier_price,sku.app_id,pi.id as "shopImage.id",pi.product_id,pi.image_id,pi.image_type,pi.app_id
+    </sql>
+
+    <select id="getProductStatusNum" resultType="map">
+        SELECT
+            sum(CASE WHEN product_status = '10' AND audit_status = '1' THEN 1 ELSE 0 END) AS '10',
+            sum(CASE WHEN product_status = '20' AND audit_status = '1' THEN 1 ELSE 0 END) AS '20',
+            sum(CASE WHEN audit_status = '0' THEN 1 ELSE 0 END) AS '0',
+            sum(CASE WHEN audit_status = '2' THEN 1 ELSE 0 END) AS '2'
+        FROM cm_shop_product
+        <where>
+            1=1 and del_flag = '0'
+            <if test="categoryIdList != null and !categoryIdList.isEmpty()">
+                and category_id in
+                <foreach item="id" collection="categoryIdList"  open="(" separator="," close=")">
+                    #{id}
+                </foreach>
+            </if>
+            <if test="permissionSql != null and permissionSql != ''">
+                ${permissionSql}
+            </if>
+        </where>
+    </select>
+
+    <select id="queryProductInfoById" resultMap="productMap">
+        SELECT <include refid="productInfo"/> FROM cm_shop_product sp
+        JOIN cm_shop_product_image pi ON sp.id = pi.product_id
+        JOIN cm_shop_product_sku sku ON sp.id = sku.product_id
+        where 1=1 and sp.del_flag = '0' and sp.id =#{productId}
+    </select>
+
+    <select id="queryProductListByIds" resultMap="productMap">
+        SELECT <include refid="productInfo"/> FROM cm_shop_product sp
+            JOIN cm_shop_product_image pi ON sp.id = pi.product_id
+            JOIN cm_shop_product_sku sku ON sp.id = sku.product_id
+        where 1=1 and sp.del_flag = '0' and sp.id in
+        <foreach collection="productIdList" item="productId" open="(" separator="," close=")">
+            #{productId}
+        </foreach>
+    </select>
+
+    <select id="querySupplierProductListApp" resultMap="productMap">
+        SELECT <include refid="productInfo"/> FROM cm_shop_product sp
+        JOIN cm_shop_product_image pi ON sp.id = pi.product_id
+        JOIN cm_shop_product_sku sku ON sp.id = sku.product_id
+        <where>
+            1=1 and sp.del_flag = '0'
+            <if test="param.categoryIdList != null and !param.categoryIdList.isEmpty()">
+                and sp.category_id in
+                <foreach item="id" collection="param.categoryIdList" open="(" separator="," close=")">
+                    #{id}
+                </foreach>
+            </if>
+            <if test="param.supplierId != null and param.supplierId != ''">
+                and sp.supplier_id =#{param.supplierId}
+            </if>
+            <if test="param.supplierProductType != null and param.supplierProductType != ''">
+                <choose>
+                    <when test="param.supplierProductType == 'xsz'">
+                        AND sp.product_status = '10' AND sp.audit_status = '1'
+                    </when>
+                    <when test="param.supplierProductType == 'kcyj'">
+                        AND sp.audit_status = '1' AND sku.stock_num &lt;= '10'
+                    </when>
+                    <when test="param.supplierProductType == 'ysw'">
+                        AND sp.audit_status = '1' AND sku.stock_num = '0'
+                    </when>
+                    <when test="param.supplierProductType == 'yxj'">
+                        AND sp.product_status = '20' AND sp.audit_status = '1'
+                    </when>
+                    <otherwise>
+                        AND sp.product_status IS NULL
+                    </otherwise>
+                </choose>
+            </if>
+            <if test="param.productName != null and param.productName != ''">
+                and sp.product_name =#{param.productName}
+            </if>
+            <if test="param.categoryId != null and param.categoryId != ''">
+                and sp.category_id =#{categoryId}
+            </if>
+        </where>
+        ORDER BY sp.product_sort ASC
+        LIMIT #{param.pageNo}, #{param.pageSize}
+    </select>
+
+    <select id="querySupplierProductCountApp" resultType="java.lang.Integer">
+        SELECT count(1) FROM cm_shop_product sp
+        JOIN cm_shop_product_image pi ON sp.id = pi.product_id
+        JOIN cm_shop_product_sku sku ON sp.id = sku.product_id
+        <where>
+            1=1 and sp.del_flag = '0'
+            <if test="param.categoryIdList != null and !param.categoryIdList.isEmpty()">
+                and sp.category_id in
+                <foreach item="id" collection="param.categoryIdList" open="(" separator="," close=")">
+                    #{id}
+                </foreach>
+            </if>
+            <if test="param.supplierId != null and param.supplierId != ''">
+                and sp.supplier_id =#{param.supplierId}
+            </if>
+            <if test="param.supplierProductType != null and param.supplierProductType != ''">
+                <choose>
+                    <when test="param.supplierProductType == 'xsz'">
+                        AND sp.product_status = '10' AND sp.audit_status = '1'
+                    </when>
+                    <when test="param.supplierProductType == 'kcyj'">
+                        AND sp.audit_status = '1' AND sku.stock_num &lt;= '10'
+                    </when>
+                    <when test="param.supplierProductType == 'ysw'">
+                        AND sp.audit_status = '1' AND sku.stock_num = '0'
+                    </when>
+                    <when test="param.supplierProductType == 'yxj'">
+                        AND sp.product_status = '20' AND sp.audit_status = '1'
+                    </when>
+                </choose>
+            </if>
+            <if test="param.productName != null and param.productName != ''">
+                and sp.product_name =#{param.productName}
+            </if>
+            <if test="param.categoryId != null and param.categoryId != ''">
+                and sp.category_id =#{categoryId}
+            </if>
+        </where>
+    </select>
+
+</mapper>

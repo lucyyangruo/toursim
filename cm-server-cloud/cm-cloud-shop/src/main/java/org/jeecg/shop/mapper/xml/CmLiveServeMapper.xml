@@ -1,0 +1,75 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="org.jeecg.shop.mapper.CmLiveServeMapper">
+
+    <resultMap id="commentResult" type="org.jeecg.shop.entity.CmLiveServe">
+        <id property="id" column="id" jdbcType="VARCHAR"/>
+        <result property="serveItemId" column="serve_item_id" jdbcType="VARCHAR"/>
+        <result property="saleStatus" column="sale_status" jdbcType="VARCHAR"/>
+        <result property="price" column="price" jdbcType="VARCHAR"/>
+        <result property="isHot" column="is_hot" jdbcType="VARCHAR"/>
+        <result property="createTime" column="create_time" jdbcType="TIMESTAMP"/>
+        <result property="hotTimeStamp" column="hot_time_stamp" jdbcType="VARCHAR"/>
+        <result property="serviceTypeId" column="service_type_id" jdbcType="VARCHAR"/>
+        <result property="serviceTypeName" column="service_type_name" jdbcType="VARCHAR"/>
+        <result property="serveItemName" column="serve_item_name" jdbcType="VARCHAR"/>
+        <result property="serveItemImg" column="img" jdbcType="VARCHAR"/>
+        <result property="detailImg" column="detail_img" jdbcType="VARCHAR"/>
+        <result property="unit" column="unit" jdbcType="VARCHAR"/>
+        <result property="price" column="price" jdbcType="VARCHAR"/>
+        <result property="serveItemId" column="serve_item_id" jdbcType="VARCHAR"/>
+        <result property="createBy" column="create_by" jdbcType="VARCHAR"/>
+        <result property="createTime" column="create_time" jdbcType="TIMESTAMP"/>
+        <result property="contactPhone" column="contact_phone"/>
+        <result property="serviceLabel_dictText" column="service_label_dictText"/>
+        <result property="description" column="description"/>
+    </resultMap>
+
+    <resultMap id="serveItemHotResult" type="org.jeecg.shop.vo.CmServeItemHot">
+        <id property="id" column="id"/>
+        <result property="name" column="name"/>
+        <result property="price" column="price"/>
+        <result property="serviceImg" column="img"/>
+        <result property="serviceLabel" column="service_label"/>
+        <result property="unit" column="unit"/>
+        <result property="description" column="description"/>
+        <result property="supplierName" column="supplier_name"/>
+        <result property="coordinate" column="coordinate"/>
+    </resultMap>
+
+    <select id="getServiceInfoById" resultMap="commentResult">
+        select a.id, a.sale_status, c.id as service_type_id, c.name as service_type_name, b.name as serve_item_name,
+               b.img, b.unit, b.detail_img, a.price, a.serve_item_id,CASE WHEN b.service_label = '0' THEN '市场化服务' END AS service_label_dictText,
+               d.contact_phone,b.description
+        from  cm_live_serve a
+        left join cm_live_serve_item b on a.serve_item_id = b.id
+        left join cm_live_serve_type c on b.serve_type_id = c.id
+        left JOIN cm_supplier_info d ON a.shop_supplier_id = d.id
+        where a.id = #{serviceId} and a.del_flag = 0
+    </select>
+
+    <select id="queryHotServeItemList" resultMap="serveItemHotResult">
+        SELECT
+            a.id,b.NAME,b.img,b.unit,a.price,d.NAME AS supplier_name,d.coordinate,b.service_label,b.description
+        FROM cm_live_serve a
+        LEFT JOIN cm_live_serve_item b ON a.serve_item_id = b.id
+        LEFT JOIN cm_live_serve_type c ON b.serve_type_id = c.id
+        LEFT JOIN cm_supplier_info d ON a.shop_supplier_id = d.id
+        WHERE a.del_flag = 0 AND a.is_hot = 1
+        ORDER BY a.create_time DESC
+        limit #{param.pageNo}, #{param.pageSize}
+    </select>
+
+    <select id="queryHotServeItemCount" resultType="java.lang.Integer">
+        SELECT count(1)
+        FROM cm_live_serve a
+                 LEFT JOIN cm_live_serve_item b ON a.serve_item_id = b.id
+                 LEFT JOIN cm_live_serve_type c ON b.serve_type_id = c.id
+                 LEFT JOIN cm_supplier_info d ON a.shop_supplier_id = d.id
+        WHERE a.del_flag = 0 AND a.is_hot = 1
+    </select>
+    <select id="querySupplierInfo" resultMap="serveItemHotResult">
+        select b.NAME AS supplier_name,b.coordinate from cm_live_serve a join cm_supplier_info b on a.shop_supplier_id = b.supplier_id where a.id = #{serveId} limit 1
+    </select>
+
+</mapper>

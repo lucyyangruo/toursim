@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="org.jeecg.shop.mapper.CmShopGroupMemberMapper">
+
+    <select id="getmemberByOrderId" resultType="org.jeecg.shop.vo.CmShopGroupMemberVo">
+        select sgm.*, su.realname userName from (select * from cm_shop_group_member where group_order_id = #{orderId}) sgm
+                 join cm_elderly_care_system.sys_user su on su.id = sgm.user_id
+    </select>
+
+    <select id="getProductByMemberId" resultType="org.jeecg.shop.entity.CmShopProduct">
+        SELECT
+            csp.*
+        FROM
+            cm_shop_group_member csgm
+                JOIN cm_shop_group_order csgo ON csgo.id = csgm.group_order_id
+                JOIN cm_shop_group_buying_product csgbp ON csgbp.id = csgo.group_buying_id
+                JOIN cm_shop_product csp ON csp.id = csgbp.product_id
+        WHERE
+            csgm.id = #{memberId}
+    </select>
+
+    <update id="updateByOutTradeNo">
+        update cm_shop_group_member
+        set payment_status = #{paymentStatus},
+            transaction_id = #{transactionId}
+        where out_trade_no = #{outTradeNo}
+    </update>
+
+</mapper>

@@ -1,0 +1,132 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="org.jeecg.shop.mapper.CmShopOrderMapper">
+
+    <resultMap id="orderMap" type="org.jeecg.shop.vo.CmMyOrderAppVo">
+        <id column="id" property="id" />
+        <result column="order_no" property="orderNo" />
+        <result column="total_price" property="totalPrice" />
+        <result column="order_price" property="orderPrice" />
+        <result column="pay_price" property="payPrice" />
+        <result column="order_status" property="orderStatus" />
+        <result column="order_flag" property="orderFlag" />
+        <result column="order_label" property="orderLabel" />
+        <result column="pay_status" property="payStatus" />
+        <result column="delivery_status" property="deliveryStatus" />
+        <result column="receipt_status" property="receiptStatus" />
+    </resultMap>
+
+    <select id="queryOrderStatusType" resultType="map">
+        SELECT
+            count(*) AS 'all',
+                COALESCE(sum(CASE WHEN pay_status = '10' AND order_status = '10' THEN 1 ELSE 0 END),0) AS 'payment',
+                COALESCE(sum(CASE WHEN pay_status = '20' AND order_status = '10' AND delivery_status = '10' THEN 1 ELSE 0 END),0) AS 'delivery',
+                COALESCE(sum(CASE WHEN pay_status = '20' AND order_status = '10' AND delivery_status = '20' AND receipt_status = '10' THEN 1 ELSE 0 END),0) AS 'received',
+                COALESCE(sum(CASE WHEN is_comment = '0' AND order_status = '30' THEN 1 ELSE 0 END),0) AS 'comment',
+                COALESCE(sum(CASE WHEN is_comment = '1' AND order_status = '30' THEN 1 ELSE 0 END),0) AS 'six',
+                COALESCE(sum(CASE WHEN order_status = '20' THEN 1 ELSE 0 END),0) AS 'cancel',
+                COALESCE(sum(CASE WHEN order_status = '21' THEN 1 ELSE 0 END),0) AS 'cancelApply'
+        FROM cm_shop_order
+        <where>
+            1=1 and del_flag = '0'
+            <if test="orderIdList != null and !orderIdList.isEmpty()">
+                and id in
+                <foreach item="id" collection="orderIdList"  open="(" separator="," close=")">
+                    #{id}
+                </foreach>
+            </if>
+            <if test="permissionSql != null and permissionSql != ''">
+                ${permissionSql}
+            </if>
+        </where>
+    </select>
+    <select id="queryOrderIdbyCategoryIdList" resultType="java.lang.String">
+        SELECT o.id FROM cm_shop_order o JOIN cm_shop_order_product op ON o.id = op.order_id JOIN cm_shop_product p on op.product_id = p.id
+        <where>
+            1=1 and p.del_flag = '0'
+            <if test="categoryIdList != null and !categoryIdList.isEmpty()">
+                and p.category_id in
+                <foreach item="id" collection="categoryIdList"  open="(" separator="," close=")">
+                    #{id}
+                </foreach>
+            </if>
+        </where>
+    </select>
+    <select id="queryMyOrderList" resultMap="orderMap">
+        select id,order_no,total_price,order_price,pay_price,order_status,order_flag,order_label,pay_status,delivery_status,receipt_status from cm_my_order_info
+        <where>
+            and user_id = #{param.userId}
+            <if test="param.orderType != null and param.orderType != ''">
+                <choose>
+                    <when test="param.orderType == 'payment'">
+                        AND pay_status = '10' AND order_status = '10'
+                    </when>
+                    <when test="param.orderType == 'six'">
+                        AND order_status = '30'
+                    </when>
+                    <when test="param.orderType == 'afoot'">
+                        AND order_status = '10'
+                    </when>
+                </choose>
+            </if>
+        </where>
+        ORDER BY create_time DESC limit #{param.pageNo},#{param.pageSize}
+    </select>
+    <select id="queryMyOrderCount" resultType="java.lang.Integer">
+        select count(1) from cm_my_order_info
+        <where>
+            and user_id = #{param.userId}
+            <if test="param.orderType != null and param.orderType != ''">
+                <choose>
+                    <when test="param.orderType == 'payment'">
+                        AND pay_status = '10' AND order_status = '10'
+                    </when>
+                    <when test="param.orderType == 'six'">
+                        AND order_status = '30'
+                    </when>
+                    <when test="param.orderType == 'afoot'">
+                        AND order_status = '10'
+                    </when>
+                </choose>
+            </if>
+        </where>
+    </select>
+    <select id="queryShopOrderFlag" resultType="java.lang.String">
+        SELECT
+            pc.type
+        FROM
+            cm_shop_order_product op
+                JOIN cm_shop_product p ON op.product_id = p.id
+                JOIN cm_shop_product_category pc ON p.category_id = pc.id
+        WHERE
+            order_id = #{orderId} LIMIT 1
+    </select>
+    <select id="queryOrderStatusTypeNew" resultType="java.util.Map">
+        SELECT
+        count(*) AS 'all',
+        COALESCE(sum(CASE WHEN pay_status = '10' AND order_status = '10' THEN 1 ELSE 0 END),0) AS 'payment',
+        COALESCE(sum(CASE WHEN pay_status = '20' AND order_status = '10' AND delivery_status = '10' THEN 1 ELSE 0 END),0) AS 'delivery',
+        COALESCE(sum(CASE WHEN pay_status = '20' AND order_status = '10' AND delivery_status = '20' AND receipt_status = '10' THEN 1 ELSE 0 END),0) AS 'received',
+        COALESCE(sum(CASE WHEN is_comment = '0' AND order_status = '30' THEN 1 ELSE 0 END),0) AS 'comment',
+        COALESCE(sum(CASE WHEN is_comment = '1' AND order_status = '30' THEN 1 ELSE 0 END),0) AS 'six',
+        COALESCE(sum(CASE WHEN order_status = '20' THEN 1 ELSE 0 END),0) AS 'cancel',
+        COALESCE(sum(CASE WHEN order_status = '21' THEN 1 ELSE 0 END),0) AS 'cancelApply'
+        FROM cm_shop_order
+        <where>
+            1=1 and del_flag = '0'
+            <if test="orderFlag != null and orderFlag != ''">
+                and order_flag =#{orderFlag}
+            </if>
+            <if test="permissionSql != null and permissionSql != ''">
+                ${permissionSql}
+            </if>
+        </where>
+    </select>
+    <select id="querySupplierOrderStatusType" resultType="com.alibaba.fastjson.JSONObject">
+        SELECT
+            COALESCE(sum(CASE WHEN pay_status = '10' AND order_status = '10' THEN 1 ELSE 0 END),0) AS 'payment',
+            COALESCE(sum(CASE WHEN pay_status = '20' AND order_status = '10' AND delivery_status = '10' THEN 1 ELSE 0 END),0) AS 'delivery',
+            COALESCE(sum(CASE WHEN is_comment = '0' AND order_status = '30' THEN 1 ELSE 0 END),0) AS 'comment'
+        FROM cm_shop_order where supplier_id =#{supplierId} and del_flag = '0'
+    </select>
+</mapper>
