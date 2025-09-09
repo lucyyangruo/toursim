@@ -138,6 +138,31 @@ public class JeecgController<T, S extends IService<T>> {
         mv.addObject(NormalExcelConstants.EXPORT_FIELDS,exportFields);
         return mv;
     }
+    /**
+     * 导入模板下载
+     */
+    protected ModelAndView exportExcelTemplet(HttpServletRequest request, T object, Class<T> clazz) {
+        ModelAndView mv = this.exportTemplet(request,object,clazz);
+        return mv;
+    }
+
+    private ModelAndView exportTemplet(HttpServletRequest request, T object, Class<T> clazz) {
+        ExportParams exportParams=new ExportParams("下载模板","下载模板");
+        exportParams.setType(ExcelType.XSSF);
+        //map.put("title",exportParams);
+        List<Map<String, Object>> listMap = new ArrayList<Map<String, Object>>();
+        Map<String, Object> map = new HashMap<>(5);
+        //表格Title
+        map.put(NormalExcelConstants.PARAMS,exportParams);
+        //表格对应实体
+        map.put(NormalExcelConstants.CLASS,clazz);
+        listMap.add(map);
+        ModelAndView mv = new ModelAndView(new JeecgEntityExcelView());
+        //此处设置的filename无效 ,前端会重更新设置一下
+        mv.addObject(NormalExcelConstants.FILE_NAME, "下载模板");
+        mv.addObject(NormalExcelConstants.MAP_LIST, listMap);
+        return mv;
+    }
 
     /**
      * 获取对象ID
