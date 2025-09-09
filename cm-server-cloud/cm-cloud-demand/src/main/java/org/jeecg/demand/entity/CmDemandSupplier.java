@@ -1,0 +1,77 @@
+package org.jeecg.demand.entity;
+
+import java.io.Serializable;
+import java.io.UnsupportedEncodingException;
+import java.util.Date;
+import java.math.BigDecimal;
+import com.baomidou.mybatisplus.annotation.IdType;
+import com.baomidou.mybatisplus.annotation.TableId;
+import com.baomidou.mybatisplus.annotation.TableName;
+import com.baomidou.mybatisplus.annotation.TableLogic;
+import lombok.Data;
+import com.fasterxml.jackson.annotation.JsonFormat;
+import org.springframework.format.annotation.DateTimeFormat;
+import org.jeecgframework.poi.excel.annotation.Excel;
+import org.jeecg.common.aspect.annotation.Dict;
+import io.swagger.annotations.ApiModel;
+import io.swagger.annotations.ApiModelProperty;
+import lombok.EqualsAndHashCode;
+import lombok.experimental.Accessors;
+
+/**
+ * @Description: 供应
+ * @Author: jeecg-boot
+ * @Date:   2025-09-08
+ * @Version: V1.0
+ */
+@Data
+@TableName("cm_demand_supplier")
+@Accessors(chain = true)
+@EqualsAndHashCode(callSuper = false)
+@ApiModel(value="cm_demand_supplier对象", description="供应")
+public class CmDemandSupplier implements Serializable {
+    private static final long serialVersionUID = 1L;
+
+	/**id*/
+	@TableId(type = IdType.ASSIGN_ID)
+    @ApiModelProperty(value = "id")
+    private String id;
+	/**关联需求*/
+	@Excel(name = "关联需求", width = 15)
+    @ApiModelProperty(value = "关联需求")
+    private String demandId;
+	/**供应商名称*/
+	@Excel(name = "供应商名称", width = 15)
+    @ApiModelProperty(value = "供应商名称")
+    private String supplierName;
+	/**供应商联系方式*/
+	@Excel(name = "供应商联系方式", width = 15)
+    @ApiModelProperty(value = "供应商联系方式")
+    private String supplierContact;
+	/**供应内容*/
+	@Excel(name = "供应内容", width = 15)
+    @ApiModelProperty(value = "供应内容")
+    private String supplyContent;
+	/**报价*/
+	@Excel(name = "报价", width = 15)
+    @ApiModelProperty(value = "报价")
+    private BigDecimal offerPrice;
+	/**有效期限*/
+	@Excel(name = "有效期限", width = 15, format = "yyyy-MM-dd")
+	@JsonFormat(timezone = "GMT+8",pattern = "yyyy-MM-dd")
+    @DateTimeFormat(pattern="yyyy-MM-dd")
+    @ApiModelProperty(value = "有效期限")
+    private Date expiryDate;
+	/**分类*/
+	@Excel(name = "分类", width = 15)
+    @ApiModelProperty(value = "分类")
+    private String supplierType;
+	/**备选状态*/
+	@Excel(name = "备选状态", width = 15)
+    @ApiModelProperty(value = "备选状态")
+    private Integer listedFlag;
+	/**确认状态*/
+	@Excel(name = "确认状态", width = 15)
+    @ApiModelProperty(value = "确认状态")
+    private Integer chooseFlag;
+}

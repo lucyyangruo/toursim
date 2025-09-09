@@ -18,6 +18,7 @@
         <module>cm-cloud-nacos</module>
         <module>cm-cloud-system</module>
         <module>cm-cloud-shop</module>
+        <module>cm-cloud-demand</module>
     </modules>
 
 </project>

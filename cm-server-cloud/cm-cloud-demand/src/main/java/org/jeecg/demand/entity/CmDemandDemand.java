@@ -1,0 +1,87 @@
+package org.jeecg.demand.entity;
+
+import java.io.Serializable;
+import java.io.UnsupportedEncodingException;
+import java.util.Date;
+import java.math.BigDecimal;
+import com.baomidou.mybatisplus.annotation.IdType;
+import com.baomidou.mybatisplus.annotation.TableId;
+import com.baomidou.mybatisplus.annotation.TableName;
+import com.baomidou.mybatisplus.annotation.TableLogic;
+import lombok.Data;
+import com.fasterxml.jackson.annotation.JsonFormat;
+import org.springframework.format.annotation.DateTimeFormat;
+import org.jeecgframework.poi.excel.annotation.Excel;
+import org.jeecg.common.aspect.annotation.Dict;
+import io.swagger.annotations.ApiModel;
+import io.swagger.annotations.ApiModelProperty;
+import lombok.EqualsAndHashCode;
+import lombok.experimental.Accessors;
+
+/**
+ * @Description: 需求
+ * @Author: jeecg-boot
+ * @Date:   2025-09-08
+ * @Version: V1.0
+ */
+@Data
+@TableName("cm_demand_demand")
+@Accessors(chain = true)
+@EqualsAndHashCode(callSuper = false)
+@ApiModel(value="cm_demand_demand对象", description="需求")
+public class CmDemandDemand implements Serializable {
+    private static final long serialVersionUID = 1L;
+
+	/**id*/
+	@TableId(type = IdType.ASSIGN_ID)
+    @ApiModelProperty(value = "id")
+    private String id;
+	/**所属活动*/
+	@Excel(name = "所属活动", width = 15)
+    @ApiModelProperty(value = "所属活动")
+    private String activityId;
+	/**需求标题*/
+	@Excel(name = "需求标题", width = 15)
+    @ApiModelProperty(value = "需求标题")
+    private String demandTitle;
+	/**需求内容*/
+	@Excel(name = "需求内容", width = 15)
+    @ApiModelProperty(value = "需求内容")
+    private String demandContent;
+	/**需求类型*/
+	@Excel(name = "需求类型", width = 15)
+    @ApiModelProperty(value = "需求类型")
+    private String demandType;
+	/**预算*/
+	@Excel(name = "预算", width = 15)
+    @ApiModelProperty(value = "预算")
+    private String demandBudget;
+	/**开始时间*/
+	@Excel(name = "开始时间", width = 15, format = "yyyy-MM-dd")
+	@JsonFormat(timezone = "GMT+8",pattern = "yyyy-MM-dd")
+    @DateTimeFormat(pattern="yyyy-MM-dd")
+    @ApiModelProperty(value = "开始时间")
+    private Date startDate;
+	/**结束时间*/
+	@Excel(name = "结束时间", width = 15, format = "yyyy-MM-dd")
+	@JsonFormat(timezone = "GMT+8",pattern = "yyyy-MM-dd")
+    @DateTimeFormat(pattern="yyyy-MM-dd")
+    @ApiModelProperty(value = "结束时间")
+    private Date endDate;
+	/**联系方式*/
+	@Excel(name = "联系方式", width = 15)
+    @ApiModelProperty(value = "联系方式")
+    private String contact;
+	/**联系人*/
+	@Excel(name = "联系人", width = 15)
+    @ApiModelProperty(value = "联系人")
+    private String contactName;
+	/**附件*/
+	@Excel(name = "附件", width = 15)
+    @ApiModelProperty(value = "附件")
+    private String attachment;
+	/**发布人*/
+	@Excel(name = "发布人", width = 15)
+    @ApiModelProperty(value = "发布人")
+    private String publisher;
+}
