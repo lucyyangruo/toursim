@@ -475,8 +475,7 @@
                 <!--Nacos服务地址-->
                 <config.server-addr>183.201.231.23:8089</config.server-addr>
 				<!--Nacos配置中心命名空间,用于支持多环境.这里必须使用ID，不能使用名称,默认为空-->
-				<config.namespace>ce5b6795-8a1e-4860-bd7b-38881b8c6674</config.namespace>
-<!--				<config.namespace>2849a39a-be7e-4d37-8eff-9ae699b4a699</config.namespace>-->
+				<config.namespace>347f0373-054d-46f6-9276-e02e3b2c8603</config.namespace>
 				<!--Nacos配置分组名称-->
 				<config.group>DEFAULT_GROUP</config.group>
 				<!--Nacos用户名-->
