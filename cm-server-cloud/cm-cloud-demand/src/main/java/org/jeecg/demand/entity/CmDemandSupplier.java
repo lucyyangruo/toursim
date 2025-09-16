@@ -79,4 +79,25 @@ public class CmDemandSupplier implements Serializable {
 	@Excel(name = "申请人", width = 15)
     @ApiModelProperty(value = "申请人")
     private String applicant;
+    /**创建人*/
+    @ApiModelProperty(value = "创建人")
+    private String createBy;
+    /**创建时间*/
+    @JsonFormat(timezone = "GMT+8",pattern = "yyyy-MM-dd HH:mm:ss")
+    @DateTimeFormat(pattern="yyyy-MM-dd HH:mm:ss")
+    @ApiModelProperty(value = "创建时间")
+    private Date createTime;
+    /**修改人*/
+    @ApiModelProperty(value = "修改人")
+    private String updateBy;
+    /**修改时间*/
+    @JsonFormat(timezone = "GMT+8",pattern = "yyyy-MM-dd HH:mm:ss")
+    @DateTimeFormat(pattern="yyyy-MM-dd HH:mm:ss")
+    @ApiModelProperty(value = "修改时间")
+    private Date updateTime;
+    /**0表示未删除,1表示删除*/
+    @Excel(name = "0表示未删除,1表示删除", width = 15)
+    @ApiModelProperty(value = "0表示未删除,1表示删除")
+    @TableLogic
+    private Integer delFlag;
 }
