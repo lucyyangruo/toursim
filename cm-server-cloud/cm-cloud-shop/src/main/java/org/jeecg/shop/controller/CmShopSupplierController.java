@@ -108,6 +108,22 @@ public class CmShopSupplierController extends JeecgController<CmShopSupplier, IC
     }
 
     /**
+     * 添加商户
+     *
+     * @return
+     */
+    @AutoLog(value = "商户基本信息-添加商户")
+    @ApiOperation(value = "商户基本信息-添加商户", notes = "商户基本信息-添加商户")
+    @PostMapping(value = "/addSupplier")
+    public Result<String> addSupplier(@RequestBody JSONObject jsonObject) {
+        if (cmShopSupplierService.addSupplier(jsonObject)) {
+            return Result.OK("添加成功！");
+        } else {
+            return Result.error("添加失败");
+        }
+    }
+
+    /**
      * 编辑
      *
      * @return

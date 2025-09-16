@@ -1,0 +1,59 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="org.jeecg.modules.system.mapper.CmCertificationInfoMapper">
+
+
+    <insert id="saveInfo" parameterType="org.jeecg.modules.system.entity.CmCertificationInfo">
+        INSERT INTO `cm_certification_info`
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="id != null and id != ''">id,</if>
+            <if test="certificationType != null and certificationType != ''">certification_type,</if>
+            <if test="name != null and name != ''">name,</if>
+            <if test="logo != null and logo != ''">logo,</if>
+            <if test="businessLicense != null and businessLicense != ''">business_license,</if>
+            <if test="mainBusinessCategory != null and mainBusinessCategory != ''">main_business_category,</if>
+            <if test="storeType != null and storeType != ''">store_type,</if>
+            <if test="contacts != null and contacts != ''">contacts,</if>
+            <if test="telephone != null and telephone != ''">telephone,</if>
+            <if test="contactAddress != null and contactAddress != ''">contact_address,</if>
+            <if test="bankAccount != null and bankAccount != ''">bank_account,</if>
+            <if test="openingBank != null and openingBank != ''">opening_bank,</if>
+            <if test="openingBankAccount != null and openingBankAccount != ''">opening_bank_account,</if>
+            <if test="introduction != null and introduction != ''">introduction,</if>
+            <if test="photo != null and photo != ''">photo,</if>
+            <if test="mapAddress != null and mapAddress != ''">map_address,</if>
+            <if test="state != null and state != ''">state,</if>
+            <if test="rejectReason != null and rejectReason != ''">reject_reason,</if>
+            <if test="createBy != null and createBy != ''">create_by,</if>
+            <if test="createTime != null">create_time,</if>
+            <if test="updateBy != null and updateBy != ''">update_by,</if>
+            <if test="updateTime != null">update_time,</if>
+            <if test="delFlag != null">del_flag,</if>
+        </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="id != null and id != ''">#{id},</if>
+            <if test="certificationType != null and certificationType != ''">#{certificationType},</if>
+            <if test="name != null and name != ''">#{name},</if>
+            <if test="logo != null and logo != ''">#{logo},</if>
+            <if test="businessLicense != null and businessLicense != ''">#{businessLicense},</if>
+            <if test="mainBusinessCategory != null and mainBusinessCategory != ''">#{mainBusinessCategory},</if>
+            <if test="storeType != null and storeType != ''">#{storeType},</if>
+            <if test="contacts != null and contacts != ''">#{contacts},</if>
+            <if test="telephone != null and telephone != ''">#{telephone},</if>
+            <if test="contactAddress != null and contactAddress != ''">#{contactAddress},</if>
+            <if test="bankAccount != null and bankAccount != ''">#{bankAccount},</if>
+            <if test="openingBank != null and openingBank != ''">#{openingBank},</if>
+            <if test="openingBankAccount != null and openingBankAccount != ''">#{openingBankAccount},</if>
+            <if test="introduction != null and introduction != ''">#{introduction},</if>
+            <if test="photo != null and photo != ''">#{photo},</if>
+            <if test="mapAddress != null and mapAddress != ''">ST_GeomFromText(#{mapAddress}),</if>
+            <if test="state != null and state != ''">#{state},</if>
+            <if test="rejectReason != null and rejectReason != ''">#{rejectReason},</if>
+            <if test="createBy != null and createBy != ''">#{createBy},</if>
+            <if test="createTime != null">#{createTime},</if>
+            <if test="updateBy != null and updateBy != ''">#{updateBy},</if>
+            <if test="updateTime != null">#{updateTime},</if>
+            <if test="delFlag != null">#{delFlag},</if>
+        </trim>
+    </insert>
+</mapper>

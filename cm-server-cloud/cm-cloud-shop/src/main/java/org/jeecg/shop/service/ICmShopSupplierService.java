@@ -31,4 +31,6 @@ public interface ICmShopSupplierService extends IService<CmShopSupplier> {
     IPage<CmSupplierVo> querySupplierListByType(CmSupplierParam supplierParam);
 
     CmSupplierVo querySupplierById(String supplierId,String supplierType,Double latitude,Double longitude);
+
+    Boolean addSupplier(JSONObject jsonObject);
 }

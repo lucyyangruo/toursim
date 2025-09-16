@@ -509,8 +509,7 @@ public class LoginController {
 			return loginTenantError;
 		}
 
-		//2.1设置登录角色
-//		sysUserService.setLoginRole(sysUser,obj);
+		sysUserService.setLoginRole(sysUser,obj);
 
 		//3.设置登录用户信息
 		obj.put("userInfo", sysUser);

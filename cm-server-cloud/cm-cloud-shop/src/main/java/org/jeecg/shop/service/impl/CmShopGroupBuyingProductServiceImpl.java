@@ -24,7 +24,7 @@ import com.wechat.pay.java.service.refund.RefundService;
 import com.wechat.pay.java.service.refund.model.*;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.shiro.SecurityUtils;
-import org.jeecg.boot.starter.rabbitmq.client.RabbitMqClient;
+//import org.jeecg.boot.starter.rabbitmq.client.RabbitMqClient;
 import org.jeecg.common.api.vo.Result;
 import org.jeecg.common.base.BaseMap;
 import org.jeecg.common.constant.CommonConstant;
@@ -96,8 +96,8 @@ public class CmShopGroupBuyingProductServiceImpl extends ServiceImpl<CmShopGroup
     private CmShopUserCouponMapper userCouponMapper;
     @Resource
     private CmShopGroupOrderMapper groupOrderMapper;
-    @Resource
-    private RabbitMqClient rabbitMqClient;
+//    @Resource
+//    private RabbitMqClient rabbitMqClient;
     @Autowired
     private ICmShopUserService cmShopUserService;
     @Resource

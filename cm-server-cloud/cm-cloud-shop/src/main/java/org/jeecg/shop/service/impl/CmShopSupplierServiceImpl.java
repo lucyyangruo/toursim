@@ -267,4 +267,11 @@ public class CmShopSupplierServiceImpl extends ServiceImpl<CmShopSupplierMapper,
         }
         return supplierVo;
     }
+
+    @Override
+    public Boolean addSupplier(JSONObject jsonObject) {
+        CmShopSupplier supplier = JSON.parseObject(jsonObject.toJSONString(), CmShopSupplier.class);
+        cmShopSupplierMapper.insert(supplier);
+        return true;
+    }
 }

@@ -1005,8 +1005,8 @@ public class SysUserController {
         String smscode = jsonObject.getString("smscode");
 
         //获取redis验证吗
-        String captchaKey = String.format(CommonConstant.WX_CAPTCHA_DATA, phone);
-        Object captchaLogin = redisTemplate.opsForValue().get(captchaKey);
+//        String captchaKey = String.format(CommonConstant.WX_CAPTCHA_DATA, phone);
+//        Object captchaLogin = redisTemplate.opsForValue().get(captchaKey);
 
         String username = jsonObject.getString("username");
         //未设置用户名，则用手机号作为用户名
@@ -1041,16 +1041,16 @@ public class SysUserController {
             }
         }
 
-        if (captchaLogin == null) {
-            result.setMessage("手机验证码失效，请重新获取");
-            result.setSuccess(false);
-            return result;
-        }
-        if (!smscode.equals(captchaLogin.toString())) {
-            result.setMessage("手机验证码错误");
-            result.setSuccess(false);
-            return result;
-        }
+//        if (captchaLogin == null) {
+//            result.setMessage("手机验证码失效，请重新获取");
+//            result.setSuccess(false);
+//            return result;
+//        }
+//        if (!smscode.equals(captchaLogin.toString())) {
+//            result.setMessage("手机验证码错误");
+//            result.setSuccess(false);
+//            return result;
+//        }
 
         String realname = jsonObject.getString("realname");
         if (oConvertUtils.isEmpty(realname)) {

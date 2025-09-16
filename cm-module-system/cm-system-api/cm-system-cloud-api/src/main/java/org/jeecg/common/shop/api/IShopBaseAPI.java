@@ -111,4 +111,7 @@ public interface IShopBaseAPI {
 
     @GetMapping("/shop/cmShopSupplier/querySupplierUserById")
     JSONObject querySupplierUserById(@RequestParam(name="userId") String userId);
+
+    @PostMapping(value = "/shop/cmShopSupplier/addSupplier")
+    void addSupplier(@RequestBody JSONObject jsonObject);
 }

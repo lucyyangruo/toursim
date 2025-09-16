@@ -85,4 +85,10 @@ public class ShopBaseAPIFallback implements IShopBaseAPI {
     public JSONObject querySupplierUserById(String userId) {
         return null;
     }
+
+    @Override
+    public void addSupplier(JSONObject jsonObject) {
+
+    }
+
 }

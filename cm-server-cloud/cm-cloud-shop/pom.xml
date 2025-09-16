@@ -54,11 +54,11 @@
             <artifactId>alipay-sdk-java</artifactId>
             <version>${alipay.version}</version>
         </dependency>
-        <!--引入rabbitmq Starter-->
-        <dependency>
-            <groupId>org.jeecgframework.boot</groupId>
-            <artifactId>jeecg-boot-starter-rabbitmq</artifactId>
-        </dependency>
+<!--        &lt;!&ndash;引入rabbitmq Starter&ndash;&gt;-->
+<!--        <dependency>-->
+<!--            <groupId>org.jeecgframework.boot</groupId>-->
+<!--            <artifactId>jeecg-boot-starter-rabbitmq</artifactId>-->
+<!--        </dependency>-->
     </dependencies>
 
     <build>

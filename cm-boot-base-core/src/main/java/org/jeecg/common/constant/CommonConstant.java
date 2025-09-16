@@ -687,4 +687,9 @@ public interface CommonConstant {
     String SUPPLIER_SHWF_ROLE = "SHFW";
     String SUPPLIER_SHWF_MD_ROLE = "SHFW_MD";
     String SUPPLIER_LY_ROLE = "LY";
+
+    //状态
+    String STATE_DEFAULT = "01";
+    String STATE_PASS = "10";
+    String STATE_REJECT = "20";
 }
