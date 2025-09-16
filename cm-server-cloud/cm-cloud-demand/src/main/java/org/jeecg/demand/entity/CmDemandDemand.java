@@ -51,11 +51,23 @@ public class CmDemandDemand implements Serializable {
 	/**需求类型*/
 	@Excel(name = "需求类型", width = 15)
     @ApiModelProperty(value = "需求类型")
+    @Dict(dicCode = "industry_type")
     private String demandType;
+
+    /**报价类型*/
+    @Excel(name = "报价类型", width = 15)
+    @ApiModelProperty(value = "报价类型")
+    @Dict(dicCode = "quotation_type")
+    private String quotationType;
 	/**预算*/
 	@Excel(name = "预算", width = 15)
     @ApiModelProperty(value = "预算")
     private String demandBudget;
+	/**有效期类型*/
+	@Excel(name = "有效期类型", width = 15)
+    @ApiModelProperty(value = "有效期类型")
+    @Dict(dicCode = "expiration_type")
+    private String expiryDateType;
 	/**开始时间*/
 	@Excel(name = "开始时间", width = 15, format = "yyyy-MM-dd")
 	@JsonFormat(timezone = "GMT+8",pattern = "yyyy-MM-dd")
@@ -84,4 +96,18 @@ public class CmDemandDemand implements Serializable {
 	@Excel(name = "发布人", width = 15)
     @ApiModelProperty(value = "发布人")
     private String publisher;
+	/**发布人*/
+	@Excel(name = "审批状态", width = 15)
+    @ApiModelProperty(value = "审批状态")
+    @Dict(dicCode = "demand_state")
+    private String approvalStatus;
+	/**发布人*/
+	@Excel(name = "审批意见", width = 15)
+    @ApiModelProperty(value = "审批意见")
+    private String remark;
+    /**需求状态*/
+    @Excel(name = "需求状态", width = 15)
+    @ApiModelProperty(value = "需求状态")
+    @Dict(dicCode = "demandState")
+    private String demandState;
 }

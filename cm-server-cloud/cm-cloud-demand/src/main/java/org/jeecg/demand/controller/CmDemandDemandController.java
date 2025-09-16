@@ -1,18 +1,24 @@
 package org.jeecg.demand.controller;
 
 import java.util.Arrays;
+import java.util.Date;
 import java.util.List;
 import java.util.Map;
 import java.util.stream.Collectors;
 import java.io.IOException;
 import java.io.UnsupportedEncodingException;
 import java.net.URLDecoder;
+import javax.annotation.Resource;
 import javax.servlet.http.HttpServletRequest;
 import javax.servlet.http.HttpServletResponse;
 import org.jeecg.common.api.vo.Result;
 import org.jeecg.common.system.query.QueryGenerator;
+import org.jeecg.common.util.DateUtils;
 import org.jeecg.common.util.oConvertUtils;
+import org.jeecg.demand.entity.CmDemandActivity;
 import org.jeecg.demand.entity.CmDemandDemand;
+import org.jeecg.demand.params.CmDemandDemandParam;
+import org.jeecg.demand.service.ICmDemandActivityService;
 import org.jeecg.demand.service.ICmDemandDemandService;
 
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
@@ -50,7 +56,19 @@ import org.apache.shiro.authz.annotation.RequiresPermissions;
 public class CmDemandDemandController extends JeecgController<CmDemandDemand, ICmDemandDemandService> {
 	@Autowired
 	private ICmDemandDemandService cmDemandDemandService;
-	
+	 @Resource
+	 private ICmDemandActivityService activityService;
+
+	 /**
+	  * 活动列表
+	  */
+	 @ApiOperation(value="需求-活动列表", notes="需求-活动列表")
+	 @GetMapping(value = "/activityList")
+	 public Result<List<CmDemandActivity>> getActivityList() {
+		 return cmDemandDemandService.getActivityList();
+	 }
+
+
 	/**
 	 * 分页列表查询
 	 *
@@ -63,16 +81,13 @@ public class CmDemandDemandController extends JeecgController<CmDemandDemand, IC
 	//@AutoLog(value = "需求-分页列表查询")
 	@ApiOperation(value="需求-分页列表查询", notes="需求-分页列表查询")
 	@GetMapping(value = "/list")
-	public Result<IPage<CmDemandDemand>> queryPageList(CmDemandDemand cmDemandDemand,
-								   @RequestParam(name="pageNo", defaultValue="1") Integer pageNo,
-								   @RequestParam(name="pageSize", defaultValue="10") Integer pageSize,
-								   HttpServletRequest req) {
-		QueryWrapper<CmDemandDemand> queryWrapper = QueryGenerator.initQueryWrapper(cmDemandDemand, req.getParameterMap());
-		Page<CmDemandDemand> page = new Page<CmDemandDemand>(pageNo, pageSize);
-		IPage<CmDemandDemand> pageList = cmDemandDemandService.page(page, queryWrapper);
-		return Result.OK(pageList);
+	public Result<IPage<CmDemandDemandParam>> queryPageList(CmDemandDemand cmDemandDemand,
+															@RequestParam(name="pageNo", defaultValue="1") Integer pageNo,
+															@RequestParam(name="pageSize", defaultValue="10") Integer pageSize,
+															HttpServletRequest req) {
+		return cmDemandDemandService.selectList(cmDemandDemand, pageNo, pageSize);
 	}
-	
+
 	/**
 	 *   添加
 	 *
@@ -84,10 +99,25 @@ public class CmDemandDemandController extends JeecgController<CmDemandDemand, IC
 	@RequiresPermissions("demand:cm_demand_demand:add")
 	@PostMapping(value = "/add")
 	public Result<String> add(@RequestBody CmDemandDemand cmDemandDemand) {
+		String activityId = cmDemandDemand.getActivityId();
+		CmDemandActivity activity = activityService.getById(activityId);
+		Date startDate = activity.getStartDate();
+		Date endDate = activity.getEndDate();
+		Date demandStartDate = cmDemandDemand.getStartDate();
+		Date demandEndDate = cmDemandDemand.getEndDate();
+		// 判断当前时间是否在开始结束时间之内
+		if (!DateUtils.isDemandWithinActivity(startDate, endDate, demandStartDate, demandEndDate)) {
+			return Result.error("当前时间不在活动时间范围内！");
+		}
+		// todo
+		// LoginUser sysUser = (LoginUser) SecurityUtils.getSubject().getPrincipal();
+		// cmDemandDemand.setPublisher(sysUser.getId());
+		cmDemandDemand.setApprovalStatus("1");  // 待审核
+//         cmDemandDemand.setDemandState("1");
 		cmDemandDemandService.save(cmDemandDemand);
 		return Result.OK("添加成功！");
 	}
-	
+
 	/**
 	 *  编辑
 	 *
@@ -102,7 +132,7 @@ public class CmDemandDemandController extends JeecgController<CmDemandDemand, IC
 		cmDemandDemandService.updateById(cmDemandDemand);
 		return Result.OK("编辑成功!");
 	}
-	
+
 	/**
 	 *   通过id删除
 	 *
@@ -117,7 +147,7 @@ public class CmDemandDemandController extends JeecgController<CmDemandDemand, IC
 		cmDemandDemandService.removeById(id);
 		return Result.OK("删除成功!");
 	}
-	
+
 	/**
 	 *  批量删除
 	 *
@@ -132,7 +162,7 @@ public class CmDemandDemandController extends JeecgController<CmDemandDemand, IC
 		this.cmDemandDemandService.removeByIds(Arrays.asList(ids.split(",")));
 		return Result.OK("批量删除成功!");
 	}
-	
+
 	/**
 	 * 通过id查询
 	 *
@@ -162,6 +192,17 @@ public class CmDemandDemandController extends JeecgController<CmDemandDemand, IC
         return super.exportXls(request, cmDemandDemand, CmDemandDemand.class, "需求");
     }
 
+	 /**
+	  * 下载模板
+	  *
+	  * @param request
+	  */
+	 @RequiresPermissions("demand:cm_demand_demand:importExcel")
+	 @RequestMapping(value = "/downloadXls")
+	 public ModelAndView downloadXls(HttpServletRequest request, CmDemandDemand cmDemandDemand) {
+		 return super.exportExcelTemplet(request, cmDemandDemand, CmDemandDemand.class);
+	 }
+
     /**
       * 通过excel导入数据
     *
@@ -174,5 +215,17 @@ public class CmDemandDemandController extends JeecgController<CmDemandDemand, IC
     public Result<?> importExcel(HttpServletRequest request, HttpServletResponse response) {
         return super.importExcel(request, response, CmDemandDemand.class);
     }
+
+	 /**
+	  * 审批需求
+	  */
+	 @AutoLog(value = "需求-审批")
+	 @ApiOperation(value="需求-审批", notes="需求-审批")
+	 @RequiresPermissions("demand:cm_demand_demand:approval")
+	 @RequestMapping(value = "/approval", method = {RequestMethod.PUT,RequestMethod.POST})
+	 public Result<String> approval(@RequestBody CmDemandDemand cmDemandDemand) {
+		 return cmDemandDemandService.approval(cmDemandDemand);
+		 // return Result.OK("审批成功!");
+	 }
 
 }

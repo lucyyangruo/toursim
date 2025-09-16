@@ -2,9 +2,13 @@ package org.jeecg.demand.mapper;
 
 import java.util.List;
 
+import com.baomidou.mybatisplus.core.metadata.IPage;
+import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import org.apache.ibatis.annotations.Param;
 import org.jeecg.demand.entity.CmDemandDemand;
 import com.baomidou.mybatisplus.core.mapper.BaseMapper;
+import org.jeecg.demand.entity.CmDemandSupplyMarket;
+import org.jeecg.demand.params.CmDemandDemandParam;
 
 /**
  * @Description: 需求
@@ -14,4 +18,16 @@ import com.baomidou.mybatisplus.core.mapper.BaseMapper;
  */
 public interface CmDemandDemandMapper extends BaseMapper<CmDemandDemand> {
 
+    /**
+     * app获取需求列表
+     */
+    IPage<CmDemandDemand> appGetDemandList(
+            @Param("page") Page<CmDemandSupplyMarket> page,
+            @Param("demand") CmDemandDemand cmDemandDemand
+    );
+
+    /**
+     * 获取需求列表
+     */
+    IPage<CmDemandDemandParam> getList(@Param("page") Page<CmDemandDemand> page, @Param("demand") CmDemandDemand cmDemandDemand);
 }

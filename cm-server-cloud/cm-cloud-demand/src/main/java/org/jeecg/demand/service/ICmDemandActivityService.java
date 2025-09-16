@@ -1,7 +1,11 @@
 package org.jeecg.demand.service;
 
+import com.baomidou.mybatisplus.core.metadata.IPage;
+import org.jeecg.common.api.vo.Result;
 import org.jeecg.demand.entity.CmDemandActivity;
 import com.baomidou.mybatisplus.extension.service.IService;
+
+import java.util.List;
 
 /**
  * @Description: 活动
@@ -11,4 +15,13 @@ import com.baomidou.mybatisplus.extension.service.IService;
  */
 public interface ICmDemandActivityService extends IService<CmDemandActivity> {
 
+    /**
+     * 活动列表
+     */
+    Result<IPage<CmDemandActivity>> selectList(CmDemandActivity cmDemandActivity, Integer pageNo, Integer pageSize);
+
+    /**
+     * app活动列表
+     */
+    List<CmDemandActivity> appActivityList();
 }

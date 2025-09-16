@@ -147,7 +147,7 @@ public class JeecgController<T, S extends IService<T>> {
     }
 
     private ModelAndView exportTemplet(HttpServletRequest request, T object, Class<T> clazz) {
-        ExportParams exportParams=new ExportParams("下载模板","下载模板");
+        ExportParams exportParams=new ExportParams();
         exportParams.setType(ExcelType.XSSF);
         //map.put("title",exportParams);
         List<Map<String, Object>> listMap = new ArrayList<Map<String, Object>>();
@@ -156,6 +156,7 @@ public class JeecgController<T, S extends IService<T>> {
         map.put(NormalExcelConstants.PARAMS,exportParams);
         //表格对应实体
         map.put(NormalExcelConstants.CLASS,clazz);
+        map.put(NormalExcelConstants.DATA_LIST, new ArrayList<T>(0));
         listMap.add(map);
         ModelAndView mv = new ModelAndView(new JeecgEntityExcelView());
         //此处设置的filename无效 ,前端会重更新设置一下

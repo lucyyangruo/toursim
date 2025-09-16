@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="org.jeecg.demand.mapper.CmDemandSupplyMarketMapper">
+
+    <select id="getSupplyList" resultType="org.jeecg.demand.entity.CmDemandSupplyMarket">
+        SELECT * FROM cm_demand_supply_market
+        <where>
+            supply_state != '1'
+            AND ( CASE expiry_date_type WHEN 'customize' THEN expiry_date &gt;= DATE(NOW()) ELSE TRUE END )
+            <if test="market.title != null and market.title != ''">
+                AND title LIKE concat('%',#{market.title},'%')
+            </if>
+            <if test="supplyType != null and supplyType != ''">
+                AND category = #{supplyType}
+            </if>
+        </where>
+    </select>
+
+</mapper>

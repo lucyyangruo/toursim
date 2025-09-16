@@ -50,7 +50,7 @@ import org.apache.shiro.authz.annotation.RequiresPermissions;
 public class CmDemandSupplierController extends JeecgController<CmDemandSupplier, ICmDemandSupplierService> {
 	@Autowired
 	private ICmDemandSupplierService cmDemandSupplierService;
-	
+
 	/**
 	 * 分页列表查询
 	 *
@@ -67,12 +67,9 @@ public class CmDemandSupplierController extends JeecgController<CmDemandSupplier
 								   @RequestParam(name="pageNo", defaultValue="1") Integer pageNo,
 								   @RequestParam(name="pageSize", defaultValue="10") Integer pageSize,
 								   HttpServletRequest req) {
-		QueryWrapper<CmDemandSupplier> queryWrapper = QueryGenerator.initQueryWrapper(cmDemandSupplier, req.getParameterMap());
-		Page<CmDemandSupplier> page = new Page<CmDemandSupplier>(pageNo, pageSize);
-		IPage<CmDemandSupplier> pageList = cmDemandSupplierService.page(page, queryWrapper);
-		return Result.OK(pageList);
+		return cmDemandSupplierService.selectList(cmDemandSupplier, pageNo, pageSize);
 	}
-	
+
 	/**
 	 *   添加
 	 *
@@ -87,7 +84,7 @@ public class CmDemandSupplierController extends JeecgController<CmDemandSupplier
 		cmDemandSupplierService.save(cmDemandSupplier);
 		return Result.OK("添加成功！");
 	}
-	
+
 	/**
 	 *  编辑
 	 *
@@ -102,7 +99,7 @@ public class CmDemandSupplierController extends JeecgController<CmDemandSupplier
 		cmDemandSupplierService.updateById(cmDemandSupplier);
 		return Result.OK("编辑成功!");
 	}
-	
+
 	/**
 	 *   通过id删除
 	 *
@@ -117,7 +114,7 @@ public class CmDemandSupplierController extends JeecgController<CmDemandSupplier
 		cmDemandSupplierService.removeById(id);
 		return Result.OK("删除成功!");
 	}
-	
+
 	/**
 	 *  批量删除
 	 *
@@ -132,7 +129,7 @@ public class CmDemandSupplierController extends JeecgController<CmDemandSupplier
 		this.cmDemandSupplierService.removeByIds(Arrays.asList(ids.split(",")));
 		return Result.OK("批量删除成功!");
 	}
-	
+
 	/**
 	 * 通过id查询
 	 *

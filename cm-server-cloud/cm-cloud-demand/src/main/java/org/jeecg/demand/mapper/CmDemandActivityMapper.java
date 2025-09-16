@@ -3,8 +3,10 @@ package org.jeecg.demand.mapper;
 import java.util.List;
 
 import org.apache.ibatis.annotations.Param;
+import org.jeecg.common.api.vo.Result;
 import org.jeecg.demand.entity.CmDemandActivity;
 import com.baomidou.mybatisplus.core.mapper.BaseMapper;
+import org.jeecg.demand.entity.CmDemandDemand;
 
 /**
  * @Description: 活动
@@ -14,4 +16,8 @@ import com.baomidou.mybatisplus.core.mapper.BaseMapper;
  */
 public interface CmDemandActivityMapper extends BaseMapper<CmDemandActivity> {
 
+    /**
+     * app活动列表
+     */
+    List<CmDemandActivity> appActivityList();
 }

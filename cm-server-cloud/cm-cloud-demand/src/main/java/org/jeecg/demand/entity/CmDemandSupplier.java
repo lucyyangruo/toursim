@@ -69,9 +69,14 @@ public class CmDemandSupplier implements Serializable {
 	/**备选状态*/
 	@Excel(name = "备选状态", width = 15)
     @ApiModelProperty(value = "备选状态")
-    private Integer listedFlag;
-	/**确认状态*/
+    @Dict(dicCode = "supplier_state")
+    private String listedFlag;
+/*	*//**确认状态*//*
 	@Excel(name = "确认状态", width = 15)
     @ApiModelProperty(value = "确认状态")
-    private Integer chooseFlag;
+    private Integer chooseFlag;*/
+	/**确认状态*/
+	@Excel(name = "申请人", width = 15)
+    @ApiModelProperty(value = "申请人")
+    private String applicant;
 }

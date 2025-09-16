@@ -1,5 +1,7 @@
 package org.jeecg.demand.service;
 
+import com.baomidou.mybatisplus.core.metadata.IPage;
+import org.jeecg.common.api.vo.Result;
 import org.jeecg.demand.entity.CmDemandSupplier;
 import com.baomidou.mybatisplus.extension.service.IService;
 
@@ -11,4 +13,13 @@ import com.baomidou.mybatisplus.extension.service.IService;
  */
 public interface ICmDemandSupplierService extends IService<CmDemandSupplier> {
 
+    /**
+     * 供应列表
+     */
+    Result<IPage<CmDemandSupplier>> selectList(CmDemandSupplier cmDemandSupplier, Integer pageNo, Integer pageSize);
+
+    /**
+     * 意向申请
+     */
+    Result<String> appApply(CmDemandSupplier cmDemandSupplier);
 }

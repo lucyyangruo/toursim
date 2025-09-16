@@ -2,4 +2,32 @@
 <!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
 <mapper namespace="org.jeecg.demand.mapper.CmDemandDemandMapper">
 
+    <select id="appGetDemandList" resultType="org.jeecg.demand.entity.CmDemandDemand">
+        SELECT * FROM cm_demand_demand
+        <where>
+            APPROVAL_STATUS = '1'
+            AND
+            DATE(NOW()) &gt;= START_DATE AND DATE(NOW()) &lt;= END_DATE
+            <if test="demand.activityId != null and demand.activityId != null">
+                and activity_id = #{demand.activityId}
+            </if>
+            <if test="demand.demandTitle != null and demand.demandTitle != null">
+                and demand_title like concat('%',#{demand.demandTitle},'%')
+            </if>
+        </where>
+    </select>
+
+    <select id="getList" resultType="org.jeecg.demand.params.CmDemandDemandParam">
+        SELECT
+            d.*,
+            a.ACTIVITY_TITLE
+        FROM
+            `cm_demand_demand` d
+                LEFT JOIN cm_demand_activity a ON d.ACTIVITY_ID = a.ID
+        <where>
+            <if test="demand.demandTitle != null and demand.demandTitle != null">
+                and a.DEMAND_TITLE like concat('%',#{demand.demandTitle},'%')
+            </if>
+        </where>
+    </select>
 </mapper>

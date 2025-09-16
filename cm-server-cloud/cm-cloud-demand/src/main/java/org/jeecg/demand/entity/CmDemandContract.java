@@ -34,8 +34,12 @@ public class CmDemandContract implements Serializable {
 
 	/**合同编号*/
 	@TableId(type = IdType.ASSIGN_ID)
-    @ApiModelProperty(value = "合同编号")
+    @ApiModelProperty(value = "id")
     private String id;
+    /**需求*/
+    @Excel(name = "合同编号", width = 15)
+    @ApiModelProperty(value = "合同编号")
+    private String contractNo;
 	/**需求*/
 	@Excel(name = "需求", width = 15)
     @ApiModelProperty(value = "需求")

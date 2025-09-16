@@ -828,4 +828,52 @@ public class DateUtils extends PropertyEditorSupport {
         String date = format(localDateTime, format);
         return date == null ? null : NumberUtil.parseLong(date);
     }
+
+    /**
+     * 判断当前时间是否在指定时间区间内
+     * @param startDate
+     * @param endDate
+     * @return
+     */
+    public static boolean isCurrentTimeInRange(Date startDate, Date endDate) {
+        Date currentTime = new Date(); // 获取当前时间
+
+        // 创建Calendar实例用于处理日期比较
+        Calendar cal = Calendar.getInstance();
+
+        // 设置开始日期的时间为00:00:00
+        cal.setTime(startDate);
+        cal.set(Calendar.HOUR_OF_DAY, 0);
+        cal.set(Calendar.MINUTE, 0);
+        cal.set(Calendar.SECOND, 0);
+        cal.set(Calendar.MILLISECOND, 0);
+        Date normalizedStartDate = cal.getTime();
+
+        // 设置结束日期的时间为23:59:59.999
+        cal.setTime(endDate);
+        cal.set(Calendar.HOUR_OF_DAY, 23);
+        cal.set(Calendar.MINUTE, 59);
+        cal.set(Calendar.SECOND, 59);
+        cal.set(Calendar.MILLISECOND, 999);
+        Date normalizedEndDate = cal.getTime();
+
+        // 判断当前时间是否在范围内
+        return !currentTime.before(normalizedStartDate) && !currentTime.after(normalizedEndDate);
+    }
+
+    /**
+     * 判断时间范围
+     */
+    public static boolean isDemandWithinActivity(Date startDate, Date endDate,
+                                                 Date demandStartDate, Date demandEndDate) {
+        // 将Date转换为LocalDate（忽略时间部分）
+        LocalDate activityStart = startDate.toInstant().atZone(ZoneId.systemDefault()).toLocalDate();
+        LocalDate activityEnd = endDate.toInstant().atZone(ZoneId.systemDefault()).toLocalDate();
+        LocalDate demandStart = demandStartDate.toInstant().atZone(ZoneId.systemDefault()).toLocalDate();
+        LocalDate demandEnd = demandEndDate.toInstant().atZone(ZoneId.systemDefault()).toLocalDate();
+
+        // 检查需求开始日期是否不早于活动开始日期，且需求结束日期不晚于活动结束日期
+        return !demandStart.isBefore(activityStart) && !demandEnd.isAfter(activityEnd);
+    }
+
 }

@@ -170,4 +170,21 @@ public class TokenUtils {
         }
         return loginUser;
     }
+
+    /**
+     * 获取临时令牌
+     *
+     * 模拟登陆接口，获取模拟 Token
+     * @return
+     */
+    public static String getTemporaryToken() {
+        RedisUtil redisUtil = SpringContextUtils.getBean(RedisUtil.class);
+        //模拟登录生成临时Token
+        //参数说明：第一个参数是用户名、第二个参数是密码的加密串
+        String token = JwtUtil.sign("10100000006", "aceb51c9f114221bc9a9fd819aa08b1b");
+        // 设置Token缓存有效时间为 5 分钟
+        redisUtil.set(CommonConstant.PREFIX_USER_TOKEN + token, token);
+        redisUtil.expire(CommonConstant.PREFIX_USER_TOKEN + token, 5 * 60 * 1000);
+        return token;
+    }
 }

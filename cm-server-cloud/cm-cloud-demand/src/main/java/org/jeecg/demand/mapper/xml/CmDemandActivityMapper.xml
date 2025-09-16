@@ -1,5 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
 <mapper namespace="org.jeecg.demand.mapper.CmDemandActivityMapper">
-
+    <select id="appActivityList" resultType="org.jeecg.demand.entity.CmDemandActivity">
+        SELECT * FROM `cm_demand_activity` WHERE END_DATE &gt;= DATE(NOW()) AND DATE(NOW()) &gt;= START_DATE
+    </select>
 </mapper>

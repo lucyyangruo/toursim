@@ -36,6 +36,10 @@ public class CmDemandActivity implements Serializable {
 	@TableId(type = IdType.ASSIGN_ID)
     @ApiModelProperty(value = "活动ID")
     private String id;
+    /**封面图*/
+    @Excel(name = "封面图", width = 15)
+    @ApiModelProperty(value = "封面图")
+    private String cover;
 	/**活动标题*/
 	@Excel(name = "活动标题", width = 15)
     @ApiModelProperty(value = "活动标题")

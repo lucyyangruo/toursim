@@ -67,10 +67,7 @@ public class CmDemandActivityController extends JeecgController<CmDemandActivity
 								   @RequestParam(name="pageNo", defaultValue="1") Integer pageNo,
 								   @RequestParam(name="pageSize", defaultValue="10") Integer pageSize,
 								   HttpServletRequest req) {
-		QueryWrapper<CmDemandActivity> queryWrapper = QueryGenerator.initQueryWrapper(cmDemandActivity, req.getParameterMap());
-		Page<CmDemandActivity> page = new Page<CmDemandActivity>(pageNo, pageSize);
-		IPage<CmDemandActivity> pageList = cmDemandActivityService.page(page, queryWrapper);
-		return Result.OK(pageList);
+		return cmDemandActivityService.selectList(cmDemandActivity, pageNo, pageSize);
 	}
 
 	/**

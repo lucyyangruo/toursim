@@ -67,10 +67,7 @@ public class CmDemandContractController extends JeecgController<CmDemandContract
 								   @RequestParam(name="pageNo", defaultValue="1") Integer pageNo,
 								   @RequestParam(name="pageSize", defaultValue="10") Integer pageSize,
 								   HttpServletRequest req) {
-		QueryWrapper<CmDemandContract> queryWrapper = QueryGenerator.initQueryWrapper(cmDemandContract, req.getParameterMap());
-		Page<CmDemandContract> page = new Page<CmDemandContract>(pageNo, pageSize);
-		IPage<CmDemandContract> pageList = cmDemandContractService.page(page, queryWrapper);
-		return Result.OK(pageList);
+		return cmDemandContractService.selectList(cmDemandContract, pageNo, pageSize);
 	}
 
 	/**
