@@ -1,5 +1,13 @@
 package org.jeecg.shop.api;
 
+import cn.hutool.core.codec.Base64Encoder;
+import cn.hutool.crypto.SecureUtil;
+import cn.hutool.crypto.asymmetric.KeyType;
+import cn.hutool.crypto.asymmetric.RSA;
+import cn.hutool.crypto.digest.DigestUtil;
+import cn.hutool.crypto.digest.MD5;
+import cn.hutool.http.HttpUtil;
+import cn.hutool.json.JSONUtil;
 import com.alibaba.fastjson.JSON;
 import com.alibaba.fastjson.JSONArray;
 import com.alibaba.fastjson.JSONObject;
@@ -9,12 +17,16 @@ import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiOperation;
 import org.apache.shiro.SecurityUtils;
+import org.bouncycastle.crypto.digests.MD2Digest;
+import org.bouncycastle.crypto.digests.MD5Digest;
 import org.jeecg.common.api.vo.Result;
 import org.jeecg.common.constant.CommonConstant;
 import org.jeecg.common.system.vo.LoginUser;
 import org.jeecg.common.util.oConvertUtils;
 import org.jeecg.shop.constant.ShopConstant;
 import org.jeecg.shop.entity.*;
+import org.jeecg.shop.enums.OrderPayStatusEnum;
+import org.jeecg.shop.enums.OrderStatusEnum;
 import org.jeecg.shop.enums.OrderTypeEnum;
 import org.jeecg.shop.params.CmMyOrderAppParam;
 import org.jeecg.shop.params.CmSupplierParam;
@@ -29,6 +41,8 @@ import javax.validation.Valid;
 import java.math.BigDecimal;
 import java.text.SimpleDateFormat;
 import java.util.*;
+
+import static org.jeecg.shop.constant.ShopConstant.ORDER_STATUS_JXZ;
 
 @RestController
 @Api(tags="1. 商诚API")
@@ -294,8 +308,27 @@ public class ShopApi {
         if (null == result) {
             return Result.error("订单信息为空!");
         }
+        TreeMap extraData = new TreeMap();
+        extraData.put("appId","66384647e4b0148f4bb07829");
+        extraData.put("mchNo","E249974037860");
+        extraData.put("reqTime",new Date().getTime());
+        extraData.put("version","1.0");
+        extraData.put("amount",result.getOrderPrice().multiply(new BigDecimal(100)).stripTrailingZeros());
+        extraData.put("mchOrderNo",result.getOrderNo());
+        extraData.put("body","商品订单购买");
+        extraData.put("payTypeInfo","YSF_PAY");
+        extraData.put("signType","MD5");
+        StringBuilder stringBuilder = new StringBuilder();
+        extraData.forEach((key,value)->{
+            stringBuilder.append(key+"="+value+"&");
+        });
+        stringBuilder.append("key=r7yu2j8f1bjtv9d57c47y8bpobwsfj6g8ywktyvkilj40uxjgxarrocvbue2lg4d6wciropth06c8k35pywtn085v7umo0f0qnk63m92c0z0xheqlncy73z1ofrxchwi");       ;
+        System.out.println(stringBuilder.toString());
+        extraData.put("sign", DigestUtil.md5Hex(stringBuilder.toString()).toUpperCase());
+        result.setExtraData(extraData);
         return Result.OK(result);
     }
+
 
     @GetMapping(value = "/queryMyOrderListByIds")
     @ApiOperation(value="批量查询我的订单信息(已废弃)")
@@ -322,6 +355,57 @@ public class ShopApi {
         result.put("payEndTime", minutes);
         result.put("orderList", orderList);
         return Result.OK(result);
+    }
+    @GetMapping(value = "/queryPayStatement")
+    @ApiOperation(value="查询订单支付结果")
+    public Result<JSONObject> queryPayStatement(@RequestParam("orderId") String orderId){
+        JSONObject result = new JSONObject();
+        LoginUser sysUser = (LoginUser) SecurityUtils.getSubject().getPrincipal();
+        CmShopUser user = cmShopUserService.getById(sysUser.getId());
+        //查询订单信息
+        CmShopOrder order = cmShopOrderService.getById(orderId);
+
+        TreeMap extraData = new TreeMap();
+        extraData.put("appId","66384647e4b0148f4bb07829");
+        extraData.put("mchNo","E249974037860");
+        extraData.put("reqTime",new Date().getTime());
+        extraData.put("version","1.0");
+
+        extraData.put("mchOrderNo",order.getOrderNo());
+        extraData.put("busiType",1);
+
+        extraData.put("signType","MD5");
+        StringBuilder stringBuilder = new StringBuilder();
+        extraData.forEach((key,value)->{
+            stringBuilder.append(key+"="+value+"&");
+        });
+        stringBuilder.append("key=r7yu2j8f1bjtv9d57c47y8bpobwsfj6g8ywktyvkilj40uxjgxarrocvbue2lg4d6wciropth06c8k35pywtn085v7umo0f0qnk63m92c0z0xheqlncy73z1ofrxchwi");       ;
+        System.out.println(stringBuilder.toString());
+        extraData.put("sign", DigestUtil.md5Hex(stringBuilder.toString()).toUpperCase());
+        if (OrderPayStatusEnum.PAY_SUCCESS.getStatus().equals(order.getPayStatus())){
+            return Result.ok("支付成功");
+        }
+
+        String response = HttpUtil.post("https://tp.allinpay.com/pay/api/pay/query",extraData);
+
+        JSONObject jsonObject = JSON.parseObject(response);
+        if ("0".equals(jsonObject.get("code").toString())){
+            JSONObject data = (JSONObject) jsonObject.get("data");
+            Integer state = (Integer) data.get("state");
+            if (state == 2){
+                order.setOrderStatus(ORDER_STATUS_JXZ);
+                order.setPayStatus(OrderPayStatusEnum.PAY_SUCCESS.getStatus());
+                cmShopOrderService.updateById(order);
+                return Result.OK("支付成功");
+            }else{
+                order.setOrderStatus(OrderStatusEnum.NO_PAY.getStatus());
+                return Result.OK("未成功支付");
+            }
+        }else{
+            return Result.OK("无法查询该订单");
+        }
+
+
     }
 
     @GetMapping(value = "/queryOrderStatusType")
@@ -370,7 +454,7 @@ public class ShopApi {
                 .in(CmShopOrder::getId, Arrays.asList(orderId.split(",")))
                 .eq(CmShopOrder::getUserId, user.getId())
                 .eq(CmShopOrder::getPayStatus,ShopConstant.PAY_STATUS_WFG)
-                .eq(CmShopOrder::getOrderStatus,ShopConstant.ORDER_STATUS_JXZ)
+                .eq(CmShopOrder::getOrderStatus, ORDER_STATUS_JXZ)
                 .eq(CmShopOrder::getDelFlag, CommonConstant.DEL_FLAG_0));
         if (CollectionUtils.isEmpty(orderList)){
             throw new RuntimeException("订单不存在");

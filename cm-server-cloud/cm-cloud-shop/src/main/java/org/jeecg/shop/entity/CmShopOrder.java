@@ -4,6 +4,7 @@ import java.io.Serializable;
 import java.util.Date;
 import java.math.BigDecimal;
 import java.util.List;
+import java.util.Map;
 
 import com.baomidou.mybatisplus.annotation.*;
 import lombok.Data;
@@ -273,4 +274,6 @@ public class CmShopOrder implements Serializable {
     //预支付类型
     private String inPayType;
     private String remark;
+    @TableField(exist = false)
+    private Map<String,Object> extraData;
 }

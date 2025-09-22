@@ -1686,7 +1686,7 @@ public class CmShopOrderServiceImpl extends ServiceImpl<CmShopOrderMapper, CmSho
             } else {
                 ShopUserGrade grade = shopUserGradeService.getById(user.getGradeId());
                 // 折扣比例
-                discountRatio = BigDecimal.valueOf(grade.getEquity() * 0.01);
+                discountRatio = BigDecimal.valueOf(grade.getEquity()).multiply(new BigDecimal("0.01"));
             }
             BigDecimal gradeTotalPrice = null;
             BigDecimal gradeProductPrice = null;
@@ -1696,11 +1696,11 @@ public class CmShopOrderServiceImpl extends ServiceImpl<CmShopOrderMapper, CmSho
                     gradeTotalPrice = aloneGradeEquity.getBigDecimal("" + user.getGradeId()).multiply(new BigDecimal(product.getTotalNum()));
                     gradeProductPrice = aloneGradeEquity.getBigDecimal("" + user.getGradeId());
                 } else {
-                    gradeTotalPrice = product.getTotalPrice().multiply(discountRatio);
+                    gradeTotalPrice = product.getTotalPrice().multiply(discountRatio).setScale(2,RoundingMode.UP);
                     if (gradeTotalPrice.compareTo(BigDecimal.ZERO) < 0) {
                         gradeTotalPrice = BigDecimal.ZERO;
                     }
-                    gradeProductPrice = product.getTotalPrice().multiply(discountRatio);
+                    gradeProductPrice = product.getTotalPrice().multiply(discountRatio).setScale(2,RoundingMode.UP);
                 }
                 product.setIsUserGrade(true);
                 product.setGradeRatio(discountRatio);
