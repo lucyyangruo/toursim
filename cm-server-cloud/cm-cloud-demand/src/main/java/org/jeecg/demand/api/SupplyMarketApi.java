@@ -17,8 +17,10 @@ import org.jeecg.common.util.filter.SsrfFileTypeFilter;
 import org.jeecg.common.util.oConvertUtils;
 import org.jeecg.config.shiro.IgnoreAuth;
 import org.jeecg.demand.entity.CmDemandDemand;
+import org.jeecg.demand.entity.CmDemandDemandMarket;
 import org.jeecg.demand.entity.CmDemandSupplyMarket;
 import org.jeecg.demand.params.CmDemandSupplyMaketParam;
+import org.jeecg.demand.service.ICmDemandDemandMarketService;
 import org.jeecg.demand.service.ICmDemandSupplyMarketService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
@@ -49,17 +51,34 @@ public class SupplyMarketApi {
     @Resource
     private ISysBaseAPI sysBaseAPI;
 
+    @Resource
+    private ICmDemandDemandMarketService cmDemandDemandMarketService;
+
     /**
      * app添加
      *
      */
     @IgnoreAuth
-    @ApiOperation(value="app供应市场-添加", notes="app供应市场-添加")
+    @ApiOperation(value="app供应市场-添加供应", notes="app供应市场-添加供应")
     // @RequiresPermissions("demand:cm_demand_supply_market:add")
     @PostMapping(value = "/appAdd")
     public Result<String> appAdd(@RequestBody CmDemandSupplyMarket cmDemandSupplyMarket) {
         return supplyMarketService.appSaveSupply(cmDemandSupplyMarket);
     }
+
+    /**
+     * app添加
+     *
+     */
+    @IgnoreAuth
+    @ApiOperation(value="app供应市场-添加需求", notes="app供应市场-添加需求")
+    // @RequiresPermissions("demand:cm_demand_supply_market:add")
+    @PostMapping(value = "/appDemandAdd")
+    public Result<String> appDemandAdd(@RequestBody CmDemandDemandMarket cmDemandDemandMarket) {
+        return cmDemandDemandMarketService.appSaveSupply(cmDemandDemandMarket);
+    }
+
+
 
     /**
      * 获取字典

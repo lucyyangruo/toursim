@@ -82,6 +82,9 @@ public class CmDemandSupplyMarketServiceImpl extends ServiceImpl<CmDemandSupplyM
      */
     @Override
     public Result<String> approval(CmDemandSupplyMarket cmDemandSupplyMarket) {
+        if(!cmDemandSupplyMarket.getSupplyState().equals("1")){
+            throw new RuntimeException("已经审批完成");
+        }
         this.updateById(cmDemandSupplyMarket);
         return Result.ok("审批成功");
     }
