@@ -1,5 +1,8 @@
 package org.jeecg.config.shiro.filters;
 
+import cn.hutool.core.bean.BeanUtil;
+import com.alibaba.fastjson.JSONObject;
+import org.jeecg.common.util.SpringContextUtils;
 import org.jeecg.common.util.oConvertUtils;
 import org.jeecg.config.shiro.JwtToken;
 import org.jeecg.config.shiro.ignore.InMemoryIgnoreAuth;
@@ -9,6 +12,8 @@ import org.apache.shiro.web.filter.authc.BasicHttpAuthenticationFilter;
 import org.jeecg.common.config.TenantContext;
 import org.jeecg.common.constant.CommonConstant;
 import org.jeecg.common.system.util.JwtUtil;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.data.redis.core.RedisTemplate;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.RequestMethod;
@@ -17,6 +22,7 @@ import javax.servlet.ServletRequest;
 import javax.servlet.ServletResponse;
 import javax.servlet.http.HttpServletRequest;
 import javax.servlet.http.HttpServletResponse;
+import java.util.Set;
 
 /**
  * @Description: 鉴权登录拦截器
@@ -77,7 +83,21 @@ public class JwtFilter extends BasicHttpAuthenticationFilter {
 
         JwtToken jwtToken = new JwtToken(token);
         // 提交给realm进行登入，如果错误他会抛出异常并被捕获
-        getSubject(request, response).login(jwtToken);
+        try {
+            getSubject(request, response).login(jwtToken);
+        }catch (Exception e){
+           RedisTemplate redisTemplate = (RedisTemplate) SpringContextUtils.getBean("redisTemplate");
+           Set<String> keys =  redisTemplate.keys("wx.user.data*");
+           for (String key :keys){
+               JSONObject object = (JSONObject) redisTemplate.opsForValue().get(key);
+
+               if (token.equals(object.get("token"))){
+                   redisTemplate.delete(key);
+               }
+           }
+           throw e;
+        }
+
         // 如果没有抛出异常则代表登入成功，返回true
         return true;
     }

@@ -71,5 +71,9 @@ public class AppWxModel implements Serializable {
     private String realName;
     @ApiModelProperty(value = "身份证")
     private String cert;
+    @ApiModelProperty(value = "账号")
+    private String username;
+    @ApiModelProperty(value = "密码")
+    private String password;
 
 }

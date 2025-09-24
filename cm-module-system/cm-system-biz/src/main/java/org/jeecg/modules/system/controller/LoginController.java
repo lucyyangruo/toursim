@@ -1050,12 +1050,12 @@ public class LoginController {
 		if (oConvertUtils.isEmpty(openId)) {
 			if (!CommonConstant.WX_LOGIN_TYPE_MOBILE.equals(appWxModel.getLoginType()) && !CommonConstant.WX_LOGIN_TYPE_OBTAIN.equals(appWxModel.getLoginType())) {
 				openId = getOpenId(appWxModel.getCode());
+				return Result.ok(openId);
 			}
 		}
 
 		// 通过openId从Redis查询微信用户信息
 		String openIdKey = String.format(CommonConstant.WX_USER_DATA, openId);
-		Object object = redisTemplate.opsForValue().get(openIdKey);
 
 		String loginType = appWxModel.getLoginType();
 		if (CommonConstant.WX_LOGIN_TYPE_MOBILE.equals(loginType)) {
@@ -1064,18 +1064,124 @@ public class LoginController {
 		} else if (CommonConstant.WX_LOGIN_TYPE_OBTAIN.equals(loginType)) {
 			// 发送验证码
 			return handleObtainCode(appWxModel);
+		} if (CommonConstant.WX_LOGIN_TYPE_NORMAL.equals(loginType)) {
+			// 账号密码登录
+			return handleNormalLogin(appWxModel);
+		}
+		Object object = redisTemplate.opsForValue().get(openIdKey);
+		if (object == null){
+			return Result.error("没有对应的用户");
+		}else{
+			Result<JSONObject> result = new Result();
+			result.setResult((JSONObject) object);
+			result.success("登录成功");
+			return result;
 		}
 
-		if (oConvertUtils.isEmpty(object)) {
-			JSONObject jsonObject = new JSONObject();
-			jsonObject.put("openId", openId);
-			resultJson.setCode(0);
-			resultJson.setResult(jsonObject);
-			return resultJson;
-		}
 
 		// 快捷登录
-		return handleQuickLogin(object);
+	//	return handleQuickLogin(object);
+	}
+
+	private Result<JSONObject> handleNormalLogin(AppWxModel appWxModel) {
+		Result<JSONObject> result = new Result<JSONObject>();
+		String username = appWxModel.getUsername();
+		String password = appWxModel.getPassword();
+		if(isLoginFailOvertimes(username)){
+			return result.error500("该用户登录失败次数过多，请于10分钟后再次登录！");
+		}
+
+//		// step.1 验证码check
+//        String captcha = sysLoginModel.getCaptcha();
+//        if(captcha==null){
+//            result.error500("验证码无效");
+//            return result;
+//        }
+//        String lowerCaseCaptcha = captcha.toLowerCase();
+//		// 加入密钥作为混淆，避免简单的拼接，被外部利用，用户自定义该密钥即可
+//        String origin = lowerCaseCaptcha+sysLoginModel.getCheckKey()+jeecgBaseConfig.getSignatureSecret();
+//		String realKey = Md5Util.md5Encode(origin, "utf-8");
+//		Object checkCode = redisUtil.get(realKey);
+//		//当进入登录页时，有一定几率出现验证码错误 #1714
+//		if(checkCode==null || !checkCode.toString().equals(lowerCaseCaptcha)) {
+//            log.warn("验证码错误，key= {} , Ui checkCode= {}, Redis checkCode = {}", sysLoginModel.getCheckKey(), lowerCaseCaptcha, checkCode);
+//			result.error500("验证码错误");
+//			// 改成特殊的code 便于前端判断
+//			result.setCode(HttpStatus.PRECONDITION_FAILED.value());
+//			return result;
+//		}
+
+		// step.2 校验用户是否存在且有效
+		LambdaQueryWrapper<SysUser> queryWrapper = new LambdaQueryWrapper<>();
+		queryWrapper.eq(SysUser::getUsername,username);
+		SysUser sysUser = sysUserService.getOne(queryWrapper);
+		result = sysUserService.checkUserIsEffective(sysUser);
+		if(!result.isSuccess()) {
+			return result;
+		}
+
+		// step.3 校验用户名或密码是否正确
+		String userpassword = PasswordUtil.encrypt(username, password, sysUser.getSalt());
+		String syspassword = sysUser.getPassword();
+		if (!syspassword.equals(userpassword)) {
+			addLoginFailOvertimes(username);
+			result.error500("用户名或密码错误");
+			return result;
+		}
+
+		// 获取用户部门信息
+		JSONObject obj = new JSONObject(new LinkedHashMap<>());
+
+		//1.生成token
+		String token = JwtUtil.sign(username, syspassword);
+		// 设置token缓存有效时间
+		redisUtil.set(CommonConstant.PREFIX_USER_TOKEN + token, token);
+		redisUtil.expire(CommonConstant.PREFIX_USER_TOKEN + token, JwtUtil.EXPIRE_TIME * 2 / 1000);
+		obj.put("token", token);
+
+		//2.设置登录租户
+		Result<JSONObject> loginTenantError = sysUserService.setLoginTenant(sysUser, obj, username,result);
+		if (loginTenantError != null) {
+			return loginTenantError;
+		}
+
+		sysUserService.setLoginRole(sysUser,obj);
+
+		//3.设置登录用户信息
+		obj.put("userInfo", sysUser);
+
+		//4.设置登录部门
+		List<SysDepart> departs = sysDepartService.queryUserDeparts(sysUser.getId());
+		obj.put("departs", departs);
+		if (departs == null || departs.size() == 0) {
+			obj.put("multi_depart", 0);
+		} else if (departs.size() == 1) {
+			sysUserService.updateUserDepart(username, departs.get(0).getOrgCode(),null);
+			obj.put("multi_depart", 1);
+		} else {
+			//查询当前是否有登录部门
+			// update-begin--Author:wangshuai Date:20200805 for：如果用戶为选择部门，数据库为存在上一次登录部门，则取一条存进去
+			SysUser sysUserById = sysUserService.getById(sysUser.getId());
+			if(oConvertUtils.isEmpty(sysUserById.getOrgCode())){
+				sysUserService.updateUserDepart(username, departs.get(0).getOrgCode(),null);
+			}
+			// update-end--Author:wangshuai Date:20200805 for：如果用戶为选择部门，数据库为存在上一次登录部门，则取一条存进去
+			obj.put("multi_depart", 2);
+		}
+
+
+		result.setResult(obj);
+		result.success("登录成功");
+
+
+
+		// step.6  记录用户登录日志
+		LoginUser loginUser = new LoginUser();
+		BeanUtils.copyProperties(sysUser, loginUser);
+		baseCommonService.addLog("用户名: " + username + ",登录成功！", CommonConstant.LOG_TYPE_1, null,loginUser);
+		String openIdKey = String.format(CommonConstant.WX_USER_DATA, appWxModel.getOpenId());
+		redisTemplate.opsForValue().set(openIdKey, obj);
+		return result;
 	}
 
 	private String getOpenId(String code) {
@@ -1147,6 +1253,10 @@ public class LoginController {
 	}
 
 	private Result<JSONObject> handleQuickLogin(Object object) {
+		if (oConvertUtils.isEmpty(object)) {
+
+			return Result.error("没有对应的用户");
+		}
 		Result<JSONObject> resultJson = new Result<>();
 		JSONObject obj = new JSONObject();
 		CmPersonModel userModel = new CmPersonModel();

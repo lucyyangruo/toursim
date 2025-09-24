@@ -626,11 +626,12 @@ public interface CommonConstant {
    String PARENT_ID = "parentId";
 
     /**
-     * 微信登录方式（手机号：mobile 快捷登录：quick 获取验证码：obtain）
+     * 微信登录方式（手机号：mobile 快捷登录：quick  获取验证码：obtain  賬號密碼：normal）
      * */
    String WX_LOGIN_TYPE_MOBILE = "mobile";
    String WX_LOGIN_TYPE_QUICK = "quick";
    String WX_LOGIN_TYPE_OBTAIN = "obtain";
+   String WX_LOGIN_TYPE_NORMAL = "normal";
 
     /**
      * 微信用户信息缓存
