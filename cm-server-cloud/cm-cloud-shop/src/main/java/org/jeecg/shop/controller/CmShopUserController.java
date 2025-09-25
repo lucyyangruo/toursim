@@ -14,6 +14,7 @@ import org.jeecg.common.aspect.annotation.AutoLog;
 import org.jeecg.common.system.base.controller.JeecgController;
 import org.jeecg.common.system.query.QueryGenerator;
 import org.jeecg.common.system.vo.CmShopUserModel;
+import org.jeecg.config.shiro.IgnoreAuth;
 import org.jeecg.shop.entity.CmShopUser;
 import org.jeecg.shop.service.ICmShopUserService;
 import org.jeecg.shop.vo.CmShopUserVo;
@@ -86,7 +87,23 @@ public class CmShopUserController extends JeecgController<CmShopUser, ICmShopUse
 	 @AutoLog(value = "移动端商城用户信息-添加")
 	 @PostMapping(value = "/addShopUser")
 	 public Result<String> addShopUser(@RequestBody CmShopUserModel shopUserModel) {
-		 CmShopUser shopUser = new CmShopUser();
+		 CmShopUser shopUser = cmShopUserService.getById(shopUserModel.getId());
+		 if ( shopUser != null){
+			 String openId = shopUser.getOpenId();
+			 if (openId == null){
+				 openId = shopUserModel.getOpenId();
+				 cmShopUserService.updateById(shopUser);
+			 }else{
+				 if(openId.equals(shopUserModel.getOpenId())){
+					 return Result.OK("已存在用户！");
+				 }else{
+
+					 return Result.OK("无法绑定！");
+				 }
+			 }
+
+		 }
+		 shopUser = new CmShopUser();
 		 BeanUtils.copyProperties(shopUserModel, shopUser);
 		 cmShopUserService.save(shopUser);
 		 return Result.OK("添加成功！");
@@ -159,6 +176,7 @@ public class CmShopUserController extends JeecgController<CmShopUser, ICmShopUse
 	 */
 	@ApiOperation(value="移动端商城用户信息-通过id查询", notes="移动端商城用户信息-通过id查询")
 	@GetMapping(value = "/queryByopenId")
+	@IgnoreAuth
 	public Result<CmShopUser> queryByopenId(@RequestParam(name="id",required=true) String id) {
 		LambdaQueryWrapper<CmShopUser> queryWrapper = new LambdaQueryWrapper<CmShopUser>().eq(CmShopUser::getOpenId, id);
 		CmShopUser cmShopUser = cmShopUserService.getOne(queryWrapper);

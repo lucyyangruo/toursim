@@ -22,6 +22,12 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.context.annotation.Lazy;
+import org.springframework.stereotype.Component;
+
+import java.util.concurrent.ArrayBlockingQueue;
+import java.util.concurrent.BlockingQueue;
+import java.util.concurrent.ThreadPoolExecutor;
+import java.util.concurrent.TimeUnit;
 
 /**
  * 维信小程序工具类
@@ -29,10 +35,7 @@ import org.springframework.context.annotation.Lazy;
 @Configuration
 public class AppWxUtils {
 
-    @Lazy
-    @Autowired
-    private IShopBaseAPI shopBaseAPI;
-
+    private static ThreadPoolExecutor executor = new ThreadPoolExecutor(3,10,200, TimeUnit.SECONDS, new ArrayBlockingQueue<>(10));
     @Value("${wx.appId}")
     private String appId;
     @Value("${wx.secret}")
@@ -60,6 +63,7 @@ public class AppWxUtils {
             throw new BusinessException("未设置微信小程序参数");
         }
         UserTokenContext.setToken(getTemporaryToken());
+        IShopBaseAPI shopBaseAPI = SpringContextUtils.getBean(IShopBaseAPI.class);
         Result<CmShopAppWxModel> result = shopBaseAPI.getAppWxInfoById(appId);
         UserTokenContext.remove();
         CmShopAppWxModel appWx  = result.getResult();
@@ -103,6 +107,7 @@ public class AppWxUtils {
     public CmShopUserModel getUserByUnionId(String unionId) {
         if (com.baomidou.mybatisplus.core.toolkit.StringUtils.isNotBlank(unionId)) {
             UserTokenContext.setToken(getTemporaryToken());
+            IShopBaseAPI shopBaseAPI = SpringContextUtils.getBean(IShopBaseAPI.class);
             Result<CmShopUserModel> result =  shopBaseAPI.getShopUserByUnionId(unionId);
             UserTokenContext.remove();
             return result.getResult();
@@ -116,9 +121,10 @@ public class AppWxUtils {
      * @param openId
      * @return
      */
-    public CmShopUserModel getUserByOpenId(String openId) {
+    public static CmShopUserModel getUserByOpenId(String openId) {
         if (com.baomidou.mybatisplus.core.toolkit.StringUtils.isNotBlank(openId)) {
             UserTokenContext.setToken(getTemporaryToken());
+            IShopBaseAPI shopBaseAPI = SpringContextUtils.getBean(IShopBaseAPI.class);
             Result<CmShopUserModel> result =  shopBaseAPI.getShopUserByopenId(openId);
             UserTokenContext.remove();
             return result.getResult();
@@ -133,11 +139,18 @@ public class AppWxUtils {
     * @author hanbin
     * @date 2024/9/19 17:04
     */
-    public Result<String> addShopUser(CmShopUserModel shopUserModel) {
-        UserTokenContext.setToken(getTemporaryToken());
-        Result<String>  result = shopBaseAPI.addShopUser(shopUserModel);
-        UserTokenContext.remove();
-        return result;
+    public static void addShopUser(CmShopUserModel shopUserModel) {
+        executor.execute(new Runnable() {
+            @Override
+            public void run() {
+                UserTokenContext.setToken(getTemporaryToken());
+                IShopBaseAPI shopBaseAPI = SpringContextUtils.getBean(IShopBaseAPI.class);
+                Result<String>  result = shopBaseAPI.addShopUser(shopUserModel);
+                UserTokenContext.remove();
+            }
+        });
+
+
     }
 
     /**
@@ -149,6 +162,7 @@ public class AppWxUtils {
      */
     public Boolean afterReg(String userId) {
         UserTokenContext.setToken(getTemporaryToken());
+        IShopBaseAPI shopBaseAPI = SpringContextUtils.getBean(IShopBaseAPI.class);
         Result<JSONObject> result = shopBaseAPI.getSetting();
         UserTokenContext.remove();
         JSONObject setting = result.getResult();
@@ -165,6 +179,7 @@ public class AppWxUtils {
     public void setIncPoints(String userId, Integer points, String description, Boolean upgrade)
     {
         UserTokenContext.setToken(getTemporaryToken());
+        IShopBaseAPI shopBaseAPI = SpringContextUtils.getBean(IShopBaseAPI.class);
         Result<CmShopUserModel> result = shopBaseAPI.getShopUserById(userId);
         CmShopUserModel user = result.getResult();
         // 更新用户可用积分

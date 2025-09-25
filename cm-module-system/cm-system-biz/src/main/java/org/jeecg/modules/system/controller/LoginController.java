@@ -26,6 +26,7 @@ import org.jeecg.common.system.api.ISysBaseAPI;
 import org.jeecg.common.system.util.JwtUtil;
 import org.jeecg.common.system.vo.CmLiveServeProviderModel;
 import org.jeecg.common.system.vo.CmPersonModel;
+import org.jeecg.common.system.vo.CmShopUserModel;
 import org.jeecg.common.system.vo.LoginUser;
 import org.jeecg.common.util.*;
 import org.jeecg.common.util.encryption.EncryptedString;
@@ -51,6 +52,7 @@ import org.springframework.web.bind.annotation.*;
 import javax.annotation.Resource;
 import javax.servlet.http.HttpServletRequest;
 import javax.servlet.http.HttpServletResponse;
+import java.io.Serializable;
 import java.util.*;
 import java.util.regex.Pattern;
 
@@ -1070,7 +1072,7 @@ public class LoginController {
 		}
 		Object object = redisTemplate.opsForValue().get(openIdKey);
 		if (object == null){
-			return Result.error("没有对应的用户");
+			return handleQuickLogin(openId);
 		}else{
 			Result<JSONObject> result = new Result();
 			result.setResult((JSONObject) object);
@@ -1174,6 +1176,12 @@ public class LoginController {
 		result.success("登录成功");
 
 
+		CmShopUserModel cmShopUserModel = new CmShopUserModel();
+		cmShopUserModel.setId(sysUser.getId());
+		cmShopUserModel.setOpenId(appWxModel.getOpenId());
+		cmShopUserModel.setNickname(sysUser.getRealname());
+		cmShopUserModel.setMobile(sysUser.getPhone());
+		AppWxUtils.addShopUser(cmShopUserModel);
 
 		// step.6  记录用户登录日志
 		LoginUser loginUser = new LoginUser();
@@ -1252,36 +1260,56 @@ public class LoginController {
 		}
 	}
 
-	private Result<JSONObject> handleQuickLogin(Object object) {
-		if (oConvertUtils.isEmpty(object)) {
+	private Result<JSONObject> handleQuickLogin(String openId) {
 
+		JSONObject obj = new JSONObject(new LinkedHashMap<>());
+
+		CmShopUserModel userModel = AppWxUtils.getUserByOpenId(openId);
+		if (userModel == null){
 			return Result.error("没有对应的用户");
 		}
-		Result<JSONObject> resultJson = new Result<>();
-		JSONObject obj = new JSONObject();
-		CmPersonModel userModel = new CmPersonModel();
-
-		//查找用户是否存在
-		userModel = JSON.parseObject(JSONObject.toJSONString(object), CmPersonModel.class);
-		SysUser sysUser = sysUserService.getUserByPhone(userModel.getMobile());
-		if (sysUser == null) {
-			return resultJson.error500("账号已被锁定,请联系管理员!");
+		SysUser sysUser = sysUserService.getById((Serializable) userModel.getId());
+		if (sysUser == null){
+			return Result.error("没有对应的用户");
 		}
-
+		Result result = sysUserService.checkUserIsEffective(sysUser);
+		if(!result.isSuccess()) {
+			return result;
+		}
+		sysUserService.setLoginRole(sysUser,obj);
 		//生成token
 		String token = JwtUtil.sign(sysUser.getUsername(), sysUser.getPassword());
 		// 设置超时时间
 		setTokenToRedis(token);
+
+		obj.put("token", token);
 		baseCommonService.addLog("微信用户: " + sysUser.getUsername() + ",快捷登录成功[移动端]！", CommonConstant.LOG_TYPE_1, null);
 
 		obj.put("userInfo", sysUser);
-		obj.put("appUserInfo", userModel);
 		obj.put("token", token);
+		//4.设置登录部门
+		List<SysDepart> departs = sysDepartService.queryUserDeparts(sysUser.getId());
+		obj.put("departs", departs);
+		if (departs == null || departs.size() == 0) {
+			obj.put("multi_depart", 0);
+		} else if (departs.size() == 1) {
+			sysUserService.updateUserDepart(sysUser.getUsername(), departs.get(0).getOrgCode(),null);
+			obj.put("multi_depart", 1);
+		} else {
+			//查询当前是否有登录部门
+			// update-begin--Author:wangshuai Date:20200805 for：如果用戶为选择部门，数据库为存在上一次登录部门，则取一条存进去
+			SysUser sysUserById = sysUserService.getById(sysUser.getId());
+			if(oConvertUtils.isEmpty(sysUserById.getOrgCode())){
+				sysUserService.updateUserDepart(sysUser.getUsername(), departs.get(0).getOrgCode(),null);
+			}
+			// update-end--Author:wangshuai Date:20200805 for：如果用戶为选择部门，数据库为存在上一次登录部门，则取一条存进去
+			obj.put("multi_depart", 2);
+		}
 
-		resultJson.setResult(obj);
-		resultJson.setSuccess(true);
-		resultJson.setCode(200);
-		return resultJson;
+
+		result.setResult(obj);
+		result.success("登录成功");
+		return result;
 	}
 
 	private Result<JSONObject> registerNewUser(String mobile, String openIdKey, JSONObject obj) {

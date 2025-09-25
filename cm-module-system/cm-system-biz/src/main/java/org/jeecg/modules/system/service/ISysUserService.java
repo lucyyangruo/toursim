@@ -461,4 +461,5 @@ public interface ISysUserService extends IService<SysUser> {
 	List<SysUser> selectListByIds(List<String> userIds);
 
     void setLoginRole(SysUser sysUser, JSONObject obj);
+
 }

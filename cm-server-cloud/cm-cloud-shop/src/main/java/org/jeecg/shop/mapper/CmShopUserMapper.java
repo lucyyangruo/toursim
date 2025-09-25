@@ -1,6 +1,8 @@
 package org.jeecg.shop.mapper;
 
 import com.baomidou.mybatisplus.core.mapper.BaseMapper;
+import org.apache.ibatis.annotations.Param;
+import org.jeecg.common.system.vo.CmShopUserModel;
 import org.jeecg.shop.entity.CmShopUser;
 
 /**

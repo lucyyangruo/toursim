@@ -1,15 +1,20 @@
 package org.jeecg.modules.system.service.impl;
 
 import com.alibaba.fastjson.JSONObject;
+import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.baomidou.mybatisplus.core.toolkit.IdWorker;
 import org.apache.shiro.SecurityUtils;
 import org.jeecg.common.constant.CommonConstant;
 import org.jeecg.common.shop.api.IShopBaseAPI;
 import org.jeecg.common.system.vo.LoginUser;
 import org.jeecg.modules.system.entity.CmCertificationInfo;
+import org.jeecg.modules.system.entity.SysRole;
 import org.jeecg.modules.system.entity.SysUser;
+import org.jeecg.modules.system.entity.SysUserRole;
 import org.jeecg.modules.system.mapper.CmCertificationInfoMapper;
 import org.jeecg.modules.system.service.ICmCertificationInfoService;
+import org.jeecg.modules.system.service.ISysRoleService;
+import org.jeecg.modules.system.service.ISysUserRoleService;
 import org.jeecg.modules.system.service.ISysUserService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
@@ -33,6 +38,9 @@ public class CmCertificationInfoServiceImpl extends ServiceImpl<CmCertificationI
 
     @Autowired
     private ISysUserService sysUserService;
+    @Autowired
+    private ISysUserRoleService sysUserRoleService;
+    private ISysRoleService sysRoleService;
 
     @Override
     public void approve(CmCertificationInfo cmCertificationInfo) {
@@ -41,6 +49,16 @@ public class CmCertificationInfoServiceImpl extends ServiceImpl<CmCertificationI
 
             CmCertificationInfo certificationInfo = cmCertificationInfoMapper.selectById(cmCertificationInfo.getId());
             SysUser user = sysUserService.getUserByName(certificationInfo.getCreateBy());
+            SysUserRole sysUserRole  = new SysUserRole();
+            sysUserRole.setUserId(user.getId());
+
+            if ("store".equals(certificationInfo.getCertificationType())){
+                sysUserRole.setRoleId(sysRoleService.getOne(new QueryWrapper<SysRole>().eq("role_code","merchant")).getId());
+
+            }else{
+                sysUserRole.setRoleId(sysRoleService.getOne(new QueryWrapper<SysRole>().eq("role_code","company")).getId());
+            }
+            sysUserRoleService.save(sysUserRole);
             JSONObject jsonObject = new JSONObject();
             jsonObject.put("id", user.getId());
             jsonObject.put("name", certificationInfo.getName());
