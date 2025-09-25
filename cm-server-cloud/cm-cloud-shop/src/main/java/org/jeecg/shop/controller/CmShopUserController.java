@@ -90,9 +90,11 @@ public class CmShopUserController extends JeecgController<CmShopUser, ICmShopUse
 		 CmShopUser shopUser = cmShopUserService.getById(shopUserModel.getId());
 		 if ( shopUser != null){
 			 String openId = shopUser.getOpenId();
-			 if (openId == null){
+			 if (openId == null || "".equals(openId)){
 				 openId = shopUserModel.getOpenId();
+				 shopUser.setOpenId(shopUserModel.getOpenId());
 				 cmShopUserService.updateById(shopUser);
+				 return Result.OK("绑定！");
 			 }else{
 				 if(openId.equals(shopUserModel.getOpenId())){
 					 return Result.OK("已存在用户！");

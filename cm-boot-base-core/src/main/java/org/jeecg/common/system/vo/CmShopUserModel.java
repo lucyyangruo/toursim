@@ -63,7 +63,7 @@ public class CmShopUserModel implements Serializable {
 	/**城市*/
     private String city;
 	/**默认收货地址*/
-    private Integer addressId;
+    private Long addressId;
 	/**用户可用余额*/
     private BigDecimal balance;
 	/**用户可用积分*/
