@@ -2066,7 +2066,7 @@ public class SysUserServiceImpl extends ServiceImpl<SysUserMapper, SysUser> impl
     public void setLoginRole(SysUser sysUser, JSONObject obj) {
 		List<SysRole> roleList = sysRoleMapper.getRoleCodeListByUserId(sysUser.getId(), sysUser.getLoginTenantId());
 		if (oConvertUtils.isNotEmpty(roleList)){
-			obj.put("roleList", roleList);
+			obj.put("roleList", roleList.stream().map(SysRole::getRoleCode).collect(Collectors.toList()));
 		}
     }
 
