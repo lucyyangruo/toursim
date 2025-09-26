@@ -155,4 +155,12 @@ public class RestaurantApi {
         return Result.ok(orderId);
     }
 
+//    @GetMapping(value = "/queryPeripheryRestaurantList")
+//    @ApiOperation(value="分页查询周边美食列表", notes="分页查询周边美食列表")
+//    public Result<IPage<CmShopProduct>> queryPeripheryRestaurantList(CmShopProduct cmShopProduct,@RequestParam(name="pageNo", defaultValue="1") Integer pageNo, @RequestParam(name="pageSize", defaultValue="10") Integer pageSize) {
+//        cmShopProduct.setCategoryFlag(ShopConstant.SHOP_CATEGORY_CY_FLAG);
+//        cmShopProduct.setProductSpecialOffer(ShopConstant.IS_PRODUCT_SPECIAL_OFFER_Y);
+//        return Result.OK(cmShopProductService.queryPageList(pageNo, pageSize, cmShopProduct));
+//    }
+
 }

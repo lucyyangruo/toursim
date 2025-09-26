@@ -210,4 +210,7 @@ public class CmShopProduct implements Serializable {
     @TableField(exist = false)
     @ApiModelProperty(value = "小程序供应商商品列表类型（xsz：销售中 kcyj：库存预警 ysw：已售完 yxj：已下架）")
     private String supplierProductType;
+    @ApiModelProperty("路由")
+    @TableField(exist = false)
+    private String pagePath;
 }

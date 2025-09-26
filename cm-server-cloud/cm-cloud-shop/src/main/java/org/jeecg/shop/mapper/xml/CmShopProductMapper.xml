@@ -194,4 +194,15 @@
         </where>
     </select>
 
+    <select id="queryProductListBySupplierId" resultMap="productMap">
+        SELECT <include refid="productInfo"/> FROM cm_shop_product sp
+        JOIN cm_shop_product_image pi ON sp.id = pi.product_id
+        JOIN cm_shop_product_sku sku ON sp.id = sku.product_id
+        where 1=1 and sp.del_flag = '0' and sp.supplier_id =#{supplierId}
+        ORDER BY sp.create_time DESC
+        <if test="limit != null">
+            LIMIT #{limit}
+        </if>
+    </select>
+
 </mapper>

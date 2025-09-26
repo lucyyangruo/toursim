@@ -5,6 +5,7 @@ import java.util.Map;
 
 import com.alibaba.fastjson.JSONObject;
 import com.baomidou.mybatisplus.core.mapper.BaseMapper;
+import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import org.apache.ibatis.annotations.Param;
 import org.jeecg.shop.entity.CmShopProduct;
 
@@ -25,4 +26,6 @@ public interface CmShopProductMapper extends BaseMapper<CmShopProduct> {
     List<CmShopProduct> querySupplierProductListApp(@Param("param") JSONObject param);
 
     Integer querySupplierProductCountApp(@Param("param") JSONObject param);
+
+    List<CmShopProduct> queryProductListBySupplierId(@Param("supplierId") String supplierId,@Param("limit") Integer limit);
 }

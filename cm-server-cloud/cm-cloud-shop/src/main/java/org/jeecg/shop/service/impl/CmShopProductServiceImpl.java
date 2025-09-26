@@ -422,6 +422,11 @@ public class CmShopProductServiceImpl extends ServiceImpl<CmShopProductMapper, C
     }
 
     @Override
+    public List<CmShopProduct> queryProductListBySupplierId(String supplierId,Integer limit) {
+        return baseMapper.queryProductListBySupplierId(supplierId,limit);
+    }
+
+    @Override
     public IPage<CmShopProduct> querySupplierProductListApp(Integer pageNo,Integer pageSize,CmShopProduct cmShopProduct) {
         JSONObject param = new JSONObject();
         LoginUser user = (LoginUser) SecurityUtils.getSubject().getPrincipal();

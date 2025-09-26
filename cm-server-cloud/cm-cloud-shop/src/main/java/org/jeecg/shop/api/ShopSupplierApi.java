@@ -24,6 +24,7 @@ import org.jeecg.shop.constant.ShopConstant;
 import org.jeecg.shop.entity.*;
 import org.jeecg.shop.params.*;
 import org.jeecg.shop.service.*;
+import org.jeecg.shop.vo.CmSupplierVo;
 import org.jeecg.shop.vo.OrderRefundDetail;
 import org.jeecg.shop.vo.OrderRefundVo;
 import org.jeecg.shop.vo.RefundApprovalParam;
@@ -666,6 +667,19 @@ public class ShopSupplierApi {
     @PostMapping(value = "/receipt")
     public Result receipt(@RequestBody RefundApprovalParam refundApprovalParam){
         return cmShopOrderRefundService.receipt(refundApprovalParam);
+    }
+
+    @GetMapping("/queryLifeCircleSupplierList")
+    @ApiOperation(value = "查询生活圈列表")
+    public Result<IPage<CmSupplierVo>> queryLifeCircleSupplierList(CmSupplierParam supplierParam) {
+        IPage<CmSupplierVo> supplierList = cmShopSupplierService.queryLifeCircleSupplierList(supplierParam);
+        return Result.ok(supplierList);
+    }
+
+    @GetMapping("/queryLifeCircleSupplierById")
+    @ApiOperation(value = "查询生活圈商户详情")
+    public Result<CmSupplierVo> querySupplierById(CmSupplierParam supplierParam) {
+        return Result.ok(cmShopSupplierService.queryLifeCircleSupplierById(supplierParam));
     }
 
 }

@@ -679,21 +679,4 @@ public class ShopApi {
         return Result.ok("取消成功！");
     }
 
-    @GetMapping("/querySupplierListByType")
-    @ApiOperation(value = "通过分类查询供应商信息")
-    public Result<IPage<CmSupplierVo>> querySupplierListByType(CmSupplierParam supplierParam) {
-        IPage<CmSupplierVo> supplierList = supplierService.querySupplierListByType(supplierParam);
-        return Result.ok(supplierList);
-    }
-
-    @GetMapping("/querySupplierById")
-    @ApiOperation(value = "通过供应商id查询详细信息")
-    public Result<CmSupplierVo> querySupplierById(@RequestParam("supplierId") String supplierId,
-                                                  @RequestParam("supplierType")String supplierType,
-                                                  @RequestParam(name = "latitude",required = false)Double latitude,
-                                                  @RequestParam(name = "longitude",required = false)Double longitude) {
-        CmSupplierVo supplier = supplierService.querySupplierById(supplierId,supplierType,latitude,longitude);
-        return Result.ok(supplier);
-    }
-
 }

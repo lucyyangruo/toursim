@@ -120,6 +120,10 @@ public class ShiroConfig {
         filterChainDefinitionMap.put("/basic/person/checkPersonOrRelative", "anon");
         filterChainDefinitionMap.put("/sys/api/getUserById", "anon");
 
+        filterChainDefinitionMap.put("/shopSupplierApi/queryLifeCircleSupplierList", "anon");
+        filterChainDefinitionMap.put("/restaurantApi/queryPeripheryRestaurantList", "anon");
+        filterChainDefinitionMap.put("/shopApi/queryHotShopList", "anon");
+
         //filterChainDefinitionMap.put("/sys/common/view/**", "anon");//图片预览不限制token
         //filterChainDefinitionMap.put("/sys/common/download/**", "anon");//文件下载不限制token
         filterChainDefinitionMap.put("/generic/**", "anon");//pdf预览需要文件

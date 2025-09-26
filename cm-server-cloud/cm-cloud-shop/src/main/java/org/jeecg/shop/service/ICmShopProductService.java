@@ -3,6 +3,7 @@ package org.jeecg.shop.service;
 import cn.hutool.json.JSONArray;
 import com.alibaba.fastjson.JSONObject;
 import com.baomidou.mybatisplus.core.metadata.IPage;
+import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.extension.service.IService;
 import org.jeecg.shop.entity.CmShopProduct;
 import org.jeecg.shop.vo.OrderBuyParam;
@@ -38,4 +39,5 @@ public interface ICmShopProductService extends IService<CmShopProduct> {
 
     CmShopProduct queryShopOrRestaurantInfoByIdForApp(String id);
 
+    List<CmShopProduct> queryProductListBySupplierId(String supplierId,Integer limit);
 }

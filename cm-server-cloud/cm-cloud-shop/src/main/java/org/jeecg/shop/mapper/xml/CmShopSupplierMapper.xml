@@ -7,6 +7,7 @@
         <result column="name" property="name" />
         <result column="door_license_plate" property="doorLicensePlate" />
         <result column="business_time" property="businessTime" />
+        <result column="link_phone" property="linkPhone" />
         <result column="product_sales" property="productSales" />
         <result column="service_type" property="serviceType" />
         <result column="status" property="status" />
@@ -14,6 +15,8 @@
         <result column="supplier_type" property="supplierType" />
         <result column="coordinate" property="coordinate" />
         <result column="create_time" property="createTime" />
+        <result column="distance" property="distance" />
+        <result column="logo_id" property="logoId" />
     </resultMap>
 
     <select id="querySupplierListByType" resultMap="supplierInfo">
@@ -41,4 +44,37 @@
             </if>
         </where>
     </select>
+
+    <select id="queryLifeCircleSupplierList" resultMap="supplierInfo">
+        SELECT b.id,b.name,b.business_time,b.address,c.photo AS logo_id,b.status,b.product_sales,b.store_type,b.create_time,
+               ST_Distance_Sphere(c.map_address,POINT(#{param.longitude},#{param.latitude}) ) / 1000 AS distance,
+               CONCAT(ST_X(c.map_address), ',', ST_Y(c.map_address)) AS coordinate
+        FROM cm_tourism_business.cm_shop_supplier AS b
+        JOIN cm_tourism_system.cm_certification_info AS c ON c.`name` = b.`name`
+        <where>
+            certification_type = 'store' and c.del_flag = 0
+            <if test="param.supplierName != null and param.supplierName != ''">
+                AND b.name LIKE concat('%',#{param.supplierName},'%')
+            </if>
+            <if test="param.storeType != null and param.storeType != ''">
+                AND b.  = #{param.storeType}
+            </if>
+        </where>
+        <if test="param.sortType == 'sales'">
+            ORDER BY b.product_sales DESC
+        </if>
+        <if test="param.sortType == 'distance'">
+            ORDER BY distance ASC
+        </if>
+    </select>
+
+    <select id="queryLifeCircleSupplierById" resultMap="supplierInfo">
+        SELECT b.id,b.name,b.business_time,b.address,b.link_phone,c.photo AS logo_id,b.status,b.product_sales,b.store_type,b.create_time,
+        ROUND(ST_Distance_Sphere(c.map_address, POINT(#{param.longitude}, #{param.latitude})) / 1000, 1) AS distance,
+        CONCAT(ST_X(c.map_address), ',', ST_Y(c.map_address)) AS coordinate
+        FROM cm_tourism_business.cm_shop_supplier AS b
+        JOIN cm_tourism_system.cm_certification_info AS c ON c.`name` = b.`name`
+        where certification_type = 'store' and c.del_flag = 0 and b.id = #{param.supplierId}
+    </select>
+
 </mapper>

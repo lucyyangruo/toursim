@@ -289,11 +289,12 @@ public class SysPermissionController {
 				return Result.error("请登录系统！");
 			}
 			List<SysPermission> metaList = new ArrayList<>();
-			if(StringUtils.isNotEmpty(parms) && loginUser!=null && !"admin".equals(loginUser.getUsername())){
-				metaList = sysPermissionService.queryByUserOfModule(loginUser.getId(), parms);
-			} else {
-				metaList = sysPermissionService.queryByUser(loginUser.getId());
-			}
+//			if(StringUtils.isNotEmpty(parms) && loginUser!=null && !"admin".equals(loginUser.getUsername())){
+//				metaList = sysPermissionService.queryByUserOfModule(loginUser.getId(), parms);
+//			} else {
+//				metaList = sysPermissionService.queryByUser(loginUser.getId());
+//			}
+			metaList = sysPermissionService.queryByUser(loginUser.getId());
 			//添加首页路由
 			//update-begin-author:taoyan date:20200211 for: TASK #3368 【路由缓存】首页的缓存设置有问题，需要根据后台的路由配置来实现是否缓存
 

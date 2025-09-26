@@ -13,6 +13,7 @@ import org.jeecg.common.api.vo.Result;
 import org.jeecg.common.constant.CommonConstant;
 import org.jeecg.common.system.api.ISysBaseAPI;
 import org.jeecg.common.system.query.QueryGenerator;
+import org.jeecg.common.system.vo.DictModel;
 import org.jeecg.common.system.vo.LoginUser;
 import org.jeecg.common.util.IPageUtil;
 import org.jeecg.common.util.oConvertUtils;
@@ -136,142 +137,39 @@ public class CmShopSupplierServiceImpl extends ServiceImpl<CmShopSupplierMapper,
         supplier.setUsername(sysUser.getUsername());
         return SqlHelper.retBool(cmShopSupplierMapper.insert(supplier));
     }
-
-    @Override
-    public IPage<CmSupplierVo> querySupplierListByType(CmSupplierParam supplierParam) {
-        supplierParam.setPageNo((supplierParam.getPageNo() - 1) * supplierParam.getPageSize());
-        List<CmSupplierVo> supplierList = cmShopSupplierMapper.querySupplierListByType(supplierParam);
-        Integer supplierCount = cmShopSupplierMapper.querySupplierCountByType(supplierParam);
-        if (!CollectionUtils.isEmpty(supplierList)){
-            for (CmSupplierVo supplierVo : supplierList) {
-                if (CommonConstant.SUPPLIER_SHWF_ROLE.equals(supplierVo.getSupplierType())){
-                    //生活服务
-                    List<CmServeItem> serveItemList = liveServeItemService.queryLiveServeList(null,supplierVo.getId());
-                    supplierVo.setServeItemList(serveItemList);
-                } else if (CommonConstant.SUPPLIER_SHWF_MD_ROLE.equals(supplierVo.getSupplierType())) {
-                    //生活服务门店
-                    List<CmServeItem> serveItemList = liveServeItemService.queryLiveServeList(supplierVo.getId(),null);
-                    supplierVo.setServeItemList(serveItemList);
-                } else if (CommonConstant.SUPPLIER_CY_ROLE.equals(supplierVo.getSupplierType())) {
-                    //餐饮
-                }
-                if (oConvertUtils.isNotEmpty(supplierParam.getLongitude()) && oConvertUtils.isNotEmpty(supplierParam.getLatitude())){
-                    if (oConvertUtils.isNotEmpty(supplierVo.getCoordinate())){
-                        String[] coordinate = supplierVo.getCoordinate().split(",");
-                        double distance = GeoDistanceUtils.distanceBetweenGcjAndBd(supplierParam.getLatitude(),supplierParam.getLongitude(), Double.valueOf(coordinate[1]), Double.valueOf(coordinate[0]));
-                        supplierVo.setDistance(Math.round(distance * 10) / 10.0);
-                    }
-                }
-            }
-        }
-        JSONObject jo = new JSONObject();
-        jo.put(CommonConstant.PAGE_NO, supplierParam.getPageNo());
-        jo.put(CommonConstant.PAGE_SIZE, supplierParam.getPageSize());
-        jo.put(CommonConstant.COUNT, supplierCount);
-        jo.put(CommonConstant.COLLECT, supplierList);
-        return IPageUtil.conversionPageFromJson(jo, CmSupplierVo.class);
-    }
-
-    @Override
-    public CmSupplierVo querySupplierById(String supplierId,String supplierType,Double latitude,Double longitude) {
-        CmSupplierVo supplierVo = new CmSupplierVo();
-        //生活服务
-        if (CommonConstant.SUPPLIER_SHWF_ROLE.equals(supplierType)){
-            CmShopSupplier cmShopSupplier = this.getById(supplierId);
-            if (oConvertUtils.isEmpty(cmShopSupplier)){
-                return supplierVo;
-            }
-            BeanUtils.copyProperties(cmShopSupplier,supplierVo);
-            //门店店员
-            List<CmLiveStoreClerk> storeClerkList = cmLiveStoreClerkService.list(new LambdaQueryWrapper<CmLiveStoreClerk>().eq(CmLiveStoreClerk::getShopSupplierId, cmShopSupplier.getId()));
-            //服务项列表
-            List<CmServeItem> serveItemList = liveServeItemService.queryLiveServeList(null,supplierId);
-            if (!CollectionUtils.isEmpty(storeClerkList)){
-                List<CmStoreClerk> scList = storeClerkList.stream().map(clerk -> {
-                    CmStoreClerk cmStoreClerk = new CmStoreClerk();
-                    CmLiveServeProvider liveServeProvider = cmLiveServeProviderService.getById(clerk.getUserId());
-                    if (oConvertUtils.isNotEmpty(liveServeProvider)) {
-                        cmStoreClerk.setAvatar(liveServeProvider.getAvatar());
-                        cmStoreClerk.setRealName(liveServeProvider.getName());
-                    }
-                    return cmStoreClerk;
-                }).collect(Collectors.toList());
-                supplierVo.setStoreClerkList(scList);
-            }
-            supplierVo.setServeItemList(serveItemList);
-            supplierVo.setServiceType_dictText(ServeTypeEnum.getName(supplierVo.getServiceType()));
-        } else if (CommonConstant.SUPPLIER_SHWF_MD_ROLE.equals(supplierType)) {
-            //生活服务门店
-            CmLiveStore cmLiveStore = cmLiveStoreService.getById(supplierId);
-            if (oConvertUtils.isEmpty(cmLiveStore)){
-                return supplierVo;
-            }
-            CmShopSupplier cmShopSupplier = this.getById(cmLiveStore.getShopSupplierId());
-            if (oConvertUtils.isEmpty(cmShopSupplier)){
-                return supplierVo;
-            }
-            BeanUtils.copyProperties(cmShopSupplier,supplierVo);
-            //门店店员
-            List<CmLiveStoreClerk> storeClerkList = cmLiveStoreClerkService.list(new LambdaQueryWrapper<CmLiveStoreClerk>().eq(CmLiveStoreClerk::getStoreId, supplierId));
-            //服务项列表
-            List<CmServeItem> serveItemList = liveServeItemService.queryLiveServeList(supplierId,null);
-            if (!CollectionUtils.isEmpty(storeClerkList)){
-                List<CmStoreClerk> scList = storeClerkList.stream().map(clerk -> {
-                    CmStoreClerk cmStoreClerk = new CmStoreClerk();
-                    CmLiveServeProvider liveServeProvider = cmLiveServeProviderService.getById(clerk.getUserId());
-                    if (oConvertUtils.isNotEmpty(liveServeProvider)) {
-                        cmStoreClerk.setAvatar(liveServeProvider.getAvatar());
-                        cmStoreClerk.setRealName(liveServeProvider.getName());
-                    }
-                    return cmStoreClerk;
-                }).collect(Collectors.toList());
-                supplierVo.setStoreClerkList(scList);
-            }
-            supplierVo.setServeItemList(serveItemList);
-            supplierVo.setServiceType_dictText(ServeTypeEnum.getName(supplierVo.getServiceType()));
-        } else if (CommonConstant.SUPPLIER_CY_ROLE.equals(supplierType)) {
-            //餐饮
-            CmSupplierRestaurantVo restaurantVo = new CmSupplierRestaurantVo();
-            CmShopSupplier cmShopSupplier = this.getById(supplierId);
-            if (oConvertUtils.isEmpty(cmShopSupplier)){
-                return supplierVo;
-            }
-            BeanUtils.copyProperties(cmShopSupplier,supplierVo);
-            //餐饮类型
-            List<CategoryTree> treeList = cmShopProductCategoryService.queryRestaurantTypeList(ShopConstant.SHOP_CATEGORY_CY_FLAG);
-            if (!CollectionUtils.isEmpty(treeList)){
-                //餐饮列表
-                CmShopProduct cmShopProduct = new CmShopProduct();
-                cmShopProduct.setCategoryFlag(ShopConstant.SHOP_CATEGORY_CY_FLAG);
-                cmShopProduct.setSupplierId(supplierId);
-                cmShopProduct.setCategoryId(treeList.get(0).getId());
-                List<CmShopProduct> productList = productService.queryPageList(1, 10, cmShopProduct).getRecords();
-                //评价列表
-                QueryWrapper<CmShopProductComment> wrapper = new QueryWrapper<>();
-                wrapper.eq("supplier_id",supplierId);
-                wrapper.orderByDesc("create_time");
-                wrapper.last("limit 10");
-                List<CmShopProductComment> commentList = productCommentService.list(wrapper);
-                restaurantVo.setProductList(productList);
-                restaurantVo.setCommentList(commentList);
-            }
-            restaurantVo.setTypeList(treeList);
-            supplierVo.setRestaurantData(restaurantVo);
-        }
-        if (oConvertUtils.isNotEmpty(longitude) && oConvertUtils.isNotEmpty(latitude)){
-            if (oConvertUtils.isNotEmpty(supplierVo.getCoordinate())){
-                String[] coordinate = supplierVo.getCoordinate().split(",");
-                double distance = GeoDistanceUtils.distanceBetweenGcjAndBd(latitude,longitude, Double.valueOf(coordinate[1]), Double.valueOf(coordinate[0]));
-                supplierVo.setDistance(Math.round(distance * 10) / 10.0);
-            }
-        }
-        return supplierVo;
-    }
-
     @Override
     public Boolean addSupplier(JSONObject jsonObject) {
         CmShopSupplier supplier = JSON.parseObject(jsonObject.toJSONString(), CmShopSupplier.class);
         cmShopSupplierMapper.insert(supplier);
         return true;
+    }
+
+    @Override
+    public IPage<CmSupplierVo> queryLifeCircleSupplierList(CmSupplierParam supplierParam) {
+        IPage<CmSupplierVo> supplier = baseMapper.queryLifeCircleSupplierList(new Page<>(supplierParam.getPageNo(), supplierParam.getPageSize()),supplierParam);
+        if (!CollectionUtils.isEmpty(supplier.getRecords())){
+            for (CmSupplierVo vo : supplier.getRecords()) {
+                List<CmShopProduct> list = productService.queryProductListBySupplierId(vo.getId(),2);
+                vo.setProductList(list);
+            }
+        }
+        return supplier;
+    }
+
+    @Override
+    public CmSupplierVo queryLifeCircleSupplierById(CmSupplierParam supplierParam) {
+        CmSupplierVo supplier =  baseMapper.queryLifeCircleSupplierById(supplierParam);
+        if (oConvertUtils.isNotEmpty(supplier)){
+            Map<String, String> storeTypeMap = sysBaseAPI.queryEnableDictItemsByCode("store_type").stream().collect(Collectors.toMap(DictModel::getValue, DictModel::getText));
+            supplier.setStoreType_dictText(storeTypeMap.get(supplier.getStoreType()));
+            List<CmShopProduct> list = productService.queryProductListBySupplierId(supplier.getId(),null);
+            if (!CollectionUtils.isEmpty(list)){
+                for (CmShopProduct product : list) {
+                    product.setPagePath("https://www.xxxxxx.com/wl/#/xxx");
+                }
+            }
+            supplier.setProductList(list);
+        }
+        return supplier;
     }
 }
