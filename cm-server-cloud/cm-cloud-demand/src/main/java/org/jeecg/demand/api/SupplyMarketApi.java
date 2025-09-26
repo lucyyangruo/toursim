@@ -3,31 +3,23 @@ package org.jeecg.demand.api;
 import com.baomidou.mybatisplus.core.metadata.IPage;
 import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiOperation;
-import org.apache.shiro.authz.annotation.RequiresPermissions;
-import org.checkerframework.checker.units.qual.A;
 import org.jeecg.common.api.vo.Result;
-import org.jeecg.common.aspect.annotation.AutoLog;
-import org.jeecg.common.constant.CommonConstant;
 import org.jeecg.common.constant.SymbolConstant;
 import org.jeecg.common.exception.JeecgBootException;
 import org.jeecg.common.system.api.ISysBaseAPI;
 import org.jeecg.common.system.vo.DictModel;
 import org.jeecg.common.util.CommonUtils;
-import org.jeecg.common.util.filter.SsrfFileTypeFilter;
 import org.jeecg.common.util.oConvertUtils;
 import org.jeecg.config.shiro.IgnoreAuth;
-import org.jeecg.demand.entity.CmDemandDemand;
 import org.jeecg.demand.entity.CmDemandDemandMarket;
+import org.jeecg.demand.entity.CmDemandSupplier;
 import org.jeecg.demand.entity.CmDemandSupplyMarket;
-import org.jeecg.demand.params.CmDemandSupplyMaketParam;
 import org.jeecg.demand.service.ICmDemandDemandMarketService;
 import org.jeecg.demand.service.ICmDemandSupplyMarketService;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
 import org.springframework.web.multipart.MultipartHttpServletRequest;
-
 import javax.annotation.Resource;
 import javax.servlet.http.HttpServletRequest;
 import javax.servlet.http.HttpServletResponse;
@@ -55,10 +47,9 @@ public class SupplyMarketApi {
     private ICmDemandDemandMarketService cmDemandDemandMarketService;
 
     /**
-     * app添加
+     * app添加供应
      *
      */
-    @IgnoreAuth
     @ApiOperation(value="app供应市场-添加供应", notes="app供应市场-添加供应")
     // @RequiresPermissions("demand:cm_demand_supply_market:add")
     @PostMapping(value = "/appAdd")
@@ -67,10 +58,9 @@ public class SupplyMarketApi {
     }
 
     /**
-     * app添加
+     * app添加需求
      *
      */
-    @IgnoreAuth
     @ApiOperation(value="app供应市场-添加需求", notes="app供应市场-添加需求")
     // @RequiresPermissions("demand:cm_demand_supply_market:add")
     @PostMapping(value = "/appDemandAdd")
@@ -78,12 +68,9 @@ public class SupplyMarketApi {
         return cmDemandDemandMarketService.appSaveSupply(cmDemandDemandMarket);
     }
 
-
-
     /**
      * 获取字典
      */
-    @IgnoreAuth
     @ApiOperation(value="app字典", notes="app字典")
     @GetMapping(value = "/getAppDictByCode")
     public Result<List<DictModel>> getAppDictByCode(String code) {
@@ -93,8 +80,7 @@ public class SupplyMarketApi {
     /**
      * 文件上传
      */
-    @IgnoreAuth
-    @ApiOperation(value="app字典", notes="app字典")
+    @ApiOperation(value="app文件上传", notes="app文件上传")
     @PostMapping(value = "/upload")
     public Result<?> upload(HttpServletRequest request, HttpServletResponse response) {
         Result<?> result = new Result<>();
@@ -145,10 +131,38 @@ public class SupplyMarketApi {
      * 获取供应详情
      */
     @IgnoreAuth
-    @ApiOperation(value = "app供应列表", notes = "app供应列表")
+    @ApiOperation(value = "app获取供应详情", notes = "app获取供应详情")
     @GetMapping(value = "/getSupplyById")
     public Result<CmDemandSupplyMarket> getSupplyDetail(@RequestParam("id") String id) {
-        return Result.ok(supplyMarketService.getById(id));
+        return Result.ok(supplyMarketService.getSupplyDetail(id));
     }
+
+    /**
+     * app获取需求详情
+     */
+    @IgnoreAuth
+    @ApiOperation(value = "app获取需求详情", notes = "app获取需求详情")
+    @GetMapping(value = "/getDemandById")
+    public Result<CmDemandDemandMarket> getDemandById(@RequestParam("id") String id) {
+        return Result.ok(cmDemandDemandMarketService.getDemandDetail(id));
+    }
+
+    /**
+     * app获取需求列表
+     */
+    @IgnoreAuth
+    @ApiOperation(value="app需求列表", notes="app需求列表")
+    @GetMapping(value = "/getDemandList")
+    public Result<IPage<CmDemandDemandMarket>> getDemandList(
+            CmDemandDemandMarket cmDemandSupplyMarket,
+            @RequestParam(name = "pageNo", defaultValue = "1") Integer pageNo,
+            @RequestParam(name = "pageSize", defaultValue = "10") Integer pageSize,
+            @RequestParam(name = "supplyType") String supplyType,
+            HttpServletRequest req
+    ) {
+        return cmDemandDemandMarketService.getAppDemandList(cmDemandSupplyMarket, pageNo, pageSize, supplyType);
+    }
+
+
 
 }

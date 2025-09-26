@@ -4,7 +4,9 @@ import com.baomidou.mybatisplus.core.metadata.IPage;
 import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiOperation;
 import org.apache.shiro.SecurityUtils;
+import org.apache.shiro.authz.annotation.RequiresPermissions;
 import org.jeecg.common.api.vo.Result;
+import org.jeecg.common.constant.CommonConstant;
 import org.jeecg.common.system.api.ISysBaseAPI;
 import org.jeecg.common.system.vo.LoginUser;
 import org.jeecg.common.util.DateUtils;
@@ -15,11 +17,13 @@ import org.jeecg.demand.entity.CmDemandSupplier;
 import org.jeecg.demand.service.ICmDemandActivityService;
 import org.jeecg.demand.service.ICmDemandDemandService;
 import org.jeecg.demand.service.ICmDemandSupplierService;
+import org.jeecg.demand.service.impl.CmDemandDemandServiceImpl;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.web.bind.annotation.*;
 import javax.annotation.Resource;
 import java.util.Date;
 import java.util.List;
+import java.util.Map;
 
 /**
  * Created with IntelliJ IDEA.
@@ -46,7 +50,6 @@ public class DemandApi {
     /**
      * 新增需求
      */
-    @IgnoreAuth
     @ApiOperation(value="app需求添加", notes="app需求添加")
     @PostMapping(value = "/appAdd")
     public Result<String> add(@RequestBody CmDemandDemand cmDemandDemand) {
@@ -56,17 +59,18 @@ public class DemandApi {
         Date endDate = activity.getEndDate();
         Date demandStartDate = cmDemandDemand.getStartDate();
         Date demandEndDate = cmDemandDemand.getEndDate();
-        // 判断当前时间是否在开始结束时间之内
-      /*  if (!DateUtils.isCurrentTimeInRange(startDate, endDate)) {
-            return Result.error("当前时间不在活动时间范围内！");
-        }*/
+        // 判断需求时间是否在活动时间范围内
         if (!DateUtils.isDemandWithinActivity(startDate, endDate, demandStartDate, demandEndDate)) {
             return Result.error("当前时间不在活动时间范围内！");
         }
-        // todo
-        // LoginUser sysUser = (LoginUser) SecurityUtils.getSubject().getPrincipal();
-        // cmDemandDemand.setPublisher(sysUser.getId());
+        // 判断当前时间是否在需求开始结束时间之内
+        if (!DateUtils.isCurrentTimeInRange(demandStartDate, demandEndDate)) {
+            return Result.error("当前时间不在需求时间范围内！");
+        }
+        LoginUser sysUser = (LoginUser) SecurityUtils.getSubject().getPrincipal();
+        cmDemandDemand.setPublisher(sysUser.getId());
         cmDemandDemand.setApprovalStatus("1");  // 待审核
+        cmDemandDemand.setDelFlag(CommonConstant.DEL_FLAG_0);
 //         cmDemandDemand.setDemandState("1");
         demandService.save(cmDemandDemand);
         return Result.OK("添加成功！");
@@ -99,11 +103,37 @@ public class DemandApi {
     /**
      * 意向申请
      */
-    @IgnoreAuth
     @ApiOperation(value="app意向申请", notes="app意向申请")
     @PostMapping(value = "/appApply")
     public Result<String> appApply(@RequestBody CmDemandSupplier cmDemandSupplier) {
         return supplierService.appApply(cmDemandSupplier);
+    }
+
+    /**
+     * app需求详情
+     */
+    @ApiOperation(value="app需求详情", notes="app需求详情")
+    @PostMapping(value = "/getAppDemandDetail")
+    public Result<Map<String, Object>> getAppDemandDetail(@RequestParam("id") String id) {
+        return demandService.getAppDemandDetail(id);
+    }
+
+    /**
+     * 判断用户是否申请
+     */
+    @ApiOperation(value="app判断用户是否申请", notes="app判断用户是否申请")
+    @GetMapping(value = "/isApply")
+    public Result<Map<String, Object>> isApply(@RequestParam("id") String id) {
+        return Result.OK(supplierService.isApply(id));
+    }
+
+    /**
+     * 个人中心需求、供应数量
+     */
+    @ApiOperation(value="app获取需求供应数量", notes="app获取需求供应数量")
+    @GetMapping(value = "/getDemandSupplyCount")
+    public Result<Map<String, Object>> getDemandSupplyCount() {
+        return Result.OK(demandService.getDemandSupplyCount());
     }
 
 }

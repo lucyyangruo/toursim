@@ -77,6 +77,9 @@ public class ShiroConfig {
             }
         }
 
+        // 供需关系
+        filterChainDefinitionMap.put("/demand/cmDemandDemand/updateDemandStatus", "anon"); //需求状态定时执行
+
         // 配置不会被拦截的链接 顺序判断
         filterChainDefinitionMap.put("/sys/cas/client/validateLogin", "anon"); //cas验证登录
         filterChainDefinitionMap.put("/sys/randomImage/**", "anon"); //登录验证码接口排除

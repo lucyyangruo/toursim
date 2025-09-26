@@ -81,6 +81,7 @@ public class CmDemandContractController extends JeecgController<CmDemandContract
 	@RequiresPermissions("demand:cm_demand_contract:add")
 	@PostMapping(value = "/add")
 	public Result<String> add(@RequestBody CmDemandContract cmDemandContract) {
+		cmDemandContract.setDelFlag(0);
 		cmDemandContractService.save(cmDemandContract);
 		return Result.OK("添加成功！");
 	}

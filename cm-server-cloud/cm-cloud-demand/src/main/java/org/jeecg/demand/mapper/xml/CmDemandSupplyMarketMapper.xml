@@ -5,7 +5,7 @@
     <select id="getSupplyList" resultType="org.jeecg.demand.entity.CmDemandSupplyMarket">
         SELECT * FROM cm_demand_supply_market
         <where>
-            supply_state != '1'
+            supply_state != '1' AND del_flag = '0'
             AND ( CASE expiry_date_type WHEN 'customize' THEN expiry_date &gt;= DATE(NOW()) ELSE TRUE END )
             <if test="market.title != null and market.title != ''">
                 AND title LIKE concat('%',#{market.title},'%')
@@ -14,6 +14,18 @@
                 AND category = #{supplyType}
             </if>
         </where>
+        order by create_time desc
+    </select>
+
+    <select id="getPage" resultType="org.jeecg.demand.entity.CmDemandSupplyMarket">
+        select * from cm_demand_supply_market
+        <where>
+            del_flag = '0'
+            <if test="market.title = null and market.title != ''">
+                and title like concat('%',#{market.title},'%')
+            </if>
+        </where>
+        order by create_time desc
     </select>
 
 </mapper>

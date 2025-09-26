@@ -11,13 +11,18 @@ import java.net.URLDecoder;
 import javax.annotation.Resource;
 import javax.servlet.http.HttpServletRequest;
 import javax.servlet.http.HttpServletResponse;
+
+import org.apache.shiro.SecurityUtils;
 import org.jeecg.common.api.vo.Result;
 import org.jeecg.common.system.query.QueryGenerator;
+import org.jeecg.common.system.vo.LoginUser;
 import org.jeecg.common.util.DateUtils;
 import org.jeecg.common.util.oConvertUtils;
 import org.jeecg.demand.entity.CmDemandActivity;
 import org.jeecg.demand.entity.CmDemandDemand;
+import org.jeecg.demand.params.CandidatesSubmitParams;
 import org.jeecg.demand.params.CmDemandDemandParam;
+import org.jeecg.demand.params.candidateParam;
 import org.jeecg.demand.service.ICmDemandActivityService;
 import org.jeecg.demand.service.ICmDemandDemandService;
 
@@ -109,10 +114,14 @@ public class CmDemandDemandController extends JeecgController<CmDemandDemand, IC
 		if (!DateUtils.isDemandWithinActivity(startDate, endDate, demandStartDate, demandEndDate)) {
 			return Result.error("当前时间不在活动时间范围内！");
 		}
-		// todo
-		// LoginUser sysUser = (LoginUser) SecurityUtils.getSubject().getPrincipal();
-		// cmDemandDemand.setPublisher(sysUser.getId());
+		// 判断当前时间是否在需求开始结束时间之内
+		if (!DateUtils.isCurrentTimeInRange(demandStartDate, demandEndDate)) {
+			return Result.error("当前时间不在需求时间范围内！");
+		}
+		LoginUser sysUser = (LoginUser) SecurityUtils.getSubject().getPrincipal();
+		cmDemandDemand.setPublisher(sysUser.getId());
 		cmDemandDemand.setApprovalStatus("1");  // 待审核
+		cmDemandDemand.setDelFlag(0);
 //         cmDemandDemand.setDemandState("1");
 		cmDemandDemandService.save(cmDemandDemand);
 		return Result.OK("添加成功！");
@@ -129,8 +138,8 @@ public class CmDemandDemandController extends JeecgController<CmDemandDemand, IC
 	@RequiresPermissions("demand:cm_demand_demand:edit")
 	@RequestMapping(value = "/edit", method = {RequestMethod.PUT,RequestMethod.POST})
 	public Result<String> edit(@RequestBody CmDemandDemand cmDemandDemand) {
-		cmDemandDemandService.updateById(cmDemandDemand);
-		return Result.OK("编辑成功!");
+		return cmDemandDemandService.update(cmDemandDemand);
+		// return Result.OK("编辑成功!");
 	}
 
 	/**
@@ -144,8 +153,8 @@ public class CmDemandDemandController extends JeecgController<CmDemandDemand, IC
 	@RequiresPermissions("demand:cm_demand_demand:delete")
 	@DeleteMapping(value = "/delete")
 	public Result<String> delete(@RequestParam(name="id",required=true) String id) {
-		cmDemandDemandService.removeById(id);
-		return Result.OK("删除成功!");
+		return cmDemandDemandService.remove(id);
+		// return Result.OK("删除成功!");
 	}
 
 	/**
@@ -159,8 +168,8 @@ public class CmDemandDemandController extends JeecgController<CmDemandDemand, IC
 	@RequiresPermissions("demand:cm_demand_demand:deleteBatch")
 	@DeleteMapping(value = "/deleteBatch")
 	public Result<String> deleteBatch(@RequestParam(name="ids",required=true) String ids) {
-		this.cmDemandDemandService.removeByIds(Arrays.asList(ids.split(",")));
-		return Result.OK("批量删除成功!");
+		return this.cmDemandDemandService.removeBatch(Arrays.asList(ids.split(",")));
+		// return Result.OK("批量删除成功!");
 	}
 
 	/**
@@ -228,4 +237,58 @@ public class CmDemandDemandController extends JeecgController<CmDemandDemand, IC
 		 // return Result.OK("审批成功!");
 	 }
 
-}
+	 /**
+	  * 定时更新需求状态
+	  */
+	 @ApiOperation(value="更新状态", notes="更新状态")
+	 @PutMapping("/updateDemandStatus")
+	 public Result<String> updateDemandStatus() {
+		 return cmDemandDemandService.updateDemandStatus();
+	 }
+
+	 /**
+	  * 获取候选列表
+	  */
+	 @ApiOperation(value="获取候选列表", notes="获取候选列表")
+	 @GetMapping("/getCandidateList")
+	 public Result<?> getCandidateList(@RequestParam("demandId") String demandId) {
+		 return cmDemandDemandService.getCandidateList(demandId);
+	 }
+
+	 /**
+	  * 候选提交
+	  */
+	 @ApiOperation(value="候选提交", notes="候选提交")
+	 @PostMapping("/supplierSubmit")
+	 public Result<String> candidateSubmit(@RequestBody candidateParam param) {
+		 return cmDemandDemandService.candidateSubmit(param);
+	 }
+
+	 /**
+	  * 候选确认
+	  */
+	 @ApiOperation(value="候选确认", notes="候选确认")
+	 @GetMapping("/confirmSupplier")
+	 public Result<?> confirmSupplier(String demandId) {
+		 return cmDemandDemandService.confirmSupplier(demandId);
+	 }
+
+	 /**
+	  * 合同 需求下拉列表
+	  */
+	 @ApiOperation(value="需求下拉列表", notes="需求下拉列表")
+     @GetMapping("/queryDemandList")
+     public Result<?> queryDemandList() {
+		 return cmDemandDemandService.queryDemandList();
+	 }
+
+	 /**
+	  * 提交候选
+	  */
+	 @ApiOperation(value="提交候选", notes="提交候选")
+	 @PostMapping("/submitCandidates")
+	 public Result<?> submitCandidates(@RequestBody CandidatesSubmitParams candidatesSubmitParams) {
+		 return cmDemandDemandService.submitCandidates(candidatesSubmitParams);
+	 }
+
+ }

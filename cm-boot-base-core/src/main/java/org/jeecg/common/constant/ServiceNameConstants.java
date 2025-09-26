@@ -43,6 +43,10 @@ public interface ServiceNameConstants {
 	 */
 	String SERVICE_SHOP = "cm-shop";
 	/**
+	 * 供需关系系统模块
+	 */
+	String SERVICE_DEMAND = "cm-demand";
+	/**
 	 * gateway通过header传递根路径 basePath
 	 */
 	String X_GATEWAY_BASE_PATH = "X_GATEWAY_BASE_PATH";

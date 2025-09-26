@@ -81,6 +81,7 @@ public class CmDemandActivityController extends JeecgController<CmDemandActivity
 	@RequiresPermissions("demand:cm_demand_activity:add")
 	@PostMapping(value = "/add")
 	public Result<String> add(@RequestBody CmDemandActivity cmDemandActivity) {
+		cmDemandActivity.setDelFlag(0);
 		cmDemandActivityService.save(cmDemandActivity);
 		return Result.OK("添加成功！");
 	}
@@ -96,8 +97,8 @@ public class CmDemandActivityController extends JeecgController<CmDemandActivity
 	@RequiresPermissions("demand:cm_demand_activity:edit")
 	@RequestMapping(value = "/edit", method = {RequestMethod.PUT,RequestMethod.POST})
 	public Result<String> edit(@RequestBody CmDemandActivity cmDemandActivity) {
-		cmDemandActivityService.updateById(cmDemandActivity);
-		return Result.OK("编辑成功!");
+		return cmDemandActivityService.update(cmDemandActivity);
+		// return Result.OK("编辑成功!");
 	}
 
 	/**
@@ -111,8 +112,7 @@ public class CmDemandActivityController extends JeecgController<CmDemandActivity
 	@RequiresPermissions("demand:cm_demand_activity:delete")
 	@DeleteMapping(value = "/delete")
 	public Result<String> delete(@RequestParam(name="id",required=true) String id) {
-		cmDemandActivityService.removeById(id);
-		return Result.OK("删除成功!");
+		return cmDemandActivityService.remove(id);
 	}
 
 	/**
@@ -126,8 +126,8 @@ public class CmDemandActivityController extends JeecgController<CmDemandActivity
 	@RequiresPermissions("demand:cm_demand_activity:deleteBatch")
 	@DeleteMapping(value = "/deleteBatch")
 	public Result<String> deleteBatch(@RequestParam(name="ids",required=true) String ids) {
-		this.cmDemandActivityService.removeByIds(Arrays.asList(ids.split(",")));
-		return Result.OK("批量删除成功!");
+		return this.cmDemandActivityService.removeBatch(Arrays.asList(ids.split(",")));
+		// return Result.OK("批量删除成功!");
 	}
 
 	/**

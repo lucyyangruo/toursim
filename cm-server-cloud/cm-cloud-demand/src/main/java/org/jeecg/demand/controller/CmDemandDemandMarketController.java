@@ -10,6 +10,7 @@ import java.net.URLDecoder;
 import javax.servlet.http.HttpServletRequest;
 import javax.servlet.http.HttpServletResponse;
 import org.jeecg.common.api.vo.Result;
+import org.jeecg.common.constant.CommonConstant;
 import org.jeecg.common.system.query.QueryGenerator;
 import org.jeecg.common.util.oConvertUtils;
 import org.jeecg.config.shiro.IgnoreAuth;
@@ -52,7 +53,7 @@ import org.apache.shiro.authz.annotation.RequiresPermissions;
 public class CmDemandDemandMarketController extends JeecgController<CmDemandDemandMarket, ICmDemandDemandMarketService> {
 	@Autowired
 	private ICmDemandDemandMarketService cmDemandDemandMarketService;
-	
+
 	/**
 	 * 分页列表查询
 	 *
@@ -70,13 +71,13 @@ public class CmDemandDemandMarketController extends JeecgController<CmDemandDema
 								   @RequestParam(name="pageNo", defaultValue="1") Integer pageNo,
 								   @RequestParam(name="pageSize", defaultValue="10") Integer pageSize,
 								   HttpServletRequest req) {
-		QueryWrapper<CmDemandDemandMarket> queryWrapper = QueryGenerator.initQueryWrapper(cmDemandDemandMarket, req.getParameterMap());
-		queryWrapper.lambda().orderByDesc(CmDemandDemandMarket::getCreateTime);
-		Page<CmDemandDemandMarket> page = new Page<CmDemandDemandMarket>(pageNo, pageSize);
-		IPage<CmDemandDemandMarket> pageList = cmDemandDemandMarketService.page(page, queryWrapper);
+		// QueryWrapper<CmDemandDemandMarket> queryWrapper = QueryGenerator.initQueryWrapper(cmDemandDemandMarket, req.getParameterMap());
+		// queryWrapper.lambda().orderByDesc(CmDemandDemandMarket::getCreateTime);
+		Page<CmDemandDemandMarket> page = new Page<>(pageNo, pageSize);
+		IPage<CmDemandDemandMarket> pageList = cmDemandDemandMarketService.getPage(page, cmDemandDemandMarket);
 		return Result.OK(pageList);
 	}
-	
+
 	/**
 	 *   添加
 	 *
@@ -89,10 +90,11 @@ public class CmDemandDemandMarketController extends JeecgController<CmDemandDema
 	@PostMapping(value = "/add")
 	public Result<String> add(@RequestBody CmDemandDemandMarket cmDemandDemandMarket) {
 		cmDemandDemandMarket.setDemandState("1");
+		cmDemandDemandMarket.setDelFlag(CommonConstant.DEL_FLAG_0);
 		cmDemandDemandMarketService.save(cmDemandDemandMarket);
 		return Result.OK("添加成功！");
 	}
-	
+
 	/**
 	 *  编辑
 	 *
@@ -107,7 +109,7 @@ public class CmDemandDemandMarketController extends JeecgController<CmDemandDema
 		cmDemandDemandMarketService.updateById(cmDemandDemandMarket);
 		return Result.OK("编辑成功!");
 	}
-	
+
 	/**
 	 *   通过id删除
 	 *
@@ -122,7 +124,7 @@ public class CmDemandDemandMarketController extends JeecgController<CmDemandDema
 		cmDemandDemandMarketService.removeById(id);
 		return Result.OK("删除成功!");
 	}
-	
+
 	/**
 	 *  批量删除
 	 *
@@ -137,7 +139,7 @@ public class CmDemandDemandMarketController extends JeecgController<CmDemandDema
 		this.cmDemandDemandMarketService.removeByIds(Arrays.asList(ids.split(",")));
 		return Result.OK("批量删除成功!");
 	}
-	
+
 	/**
 	 * 通过id查询
 	 *

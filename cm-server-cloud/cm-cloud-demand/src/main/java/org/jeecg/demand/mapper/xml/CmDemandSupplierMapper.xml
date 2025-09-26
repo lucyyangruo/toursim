@@ -2,4 +2,76 @@
 <!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
 <mapper namespace="org.jeecg.demand.mapper.CmDemandSupplierMapper">
 
+    <update id="candidateNonUpdate">
+        UPDATE cm_demand_supplier SET LISTED_FLAG = '1'
+        WHERE DEMAND_ID = #{demandId} AND ID NOT IN
+        <foreach collection="list" item="item" index="index" separator="," open="(" close=")">
+            #{item}
+        </foreach>
+    </update>
+
+    <update id="candidateUpdate">
+        UPDATE cm_demand_supplier SET LISTED_FLAG = '2'
+        WHERE DEMAND_ID = #{demandId} AND ID IN
+        <foreach collection="list" item="item" index="index" separator="," open="(" close=")">
+            #{item}
+        </foreach>
+    </update>
+
+    <update id="updateConfirm">
+        update cm_demand_supplier set LISTED_FLAG = '3'
+        WHERE DEMAND_ID = #{demandId} AND LISTED_FLAG = '2'
+    </update>
+
+    <update id="updateNonConfirm">
+        update cm_demand_supplier set LISTED_FLAG = '4'
+        WHERE DEMAND_ID = #{demandId} AND LISTED_FLAG = '1'
+    </update>
+
+    <update id="candidateAllNonUpdate">
+        update cm_demand_supplier set LISTED_FLAG = '1' where DEMAND_ID = #{demandId}
+    </update>
+
+    <update id="submitCandidates">
+        update cm_demand_supplier set LISTED_FLAG = '5' where DEMAND_ID = #{demandId} and ID != #{supplierId} and LISTED_FLAG = '3'
+    </update>
+
+    <select id="page" resultType="org.jeecg.demand.entity.CmDemandSupplier">
+        SELECT
+            s.*,
+            d.DEMAND_TITLE demandTitle,
+            a.ACTIVITY_TITLE activityTitle
+        FROM
+            cm_demand_supplier s
+                LEFT JOIN cm_demand_demand d ON s.DEMAND_ID = d.ID
+                LEFT JOIN cm_demand_activity a ON a.ID = d.ACTIVITY_ID
+        <where>
+            s.del_flag = '0'
+            <if test="supplier.supplierName != null and supplier.supplierName != ''">
+                and s.SUPPLIER_NAME like concat('%',#{supplier.supplierName},'%')
+            </if>
+        </where>
+        order by create_time desc
+    </select>
+
+    <select id="selectedList" resultType="org.jeecg.demand.entity.CmDemandSupplier">
+        SELECT
+            *
+        FROM
+            cm_demand_supplier
+        <where>
+            DEMAND_ID = #{supplier.demandId}
+            AND del_flag = '0'
+            AND LISTED_FLAG = '3'
+            <if test="supplier.supplierName != null and supplier.supplierName != ''">
+                and SUPPLIER_NAME like concat('%',#{supplier.supplierName},'%')
+            </if>
+        </where>
+
+    </select>
+
+    <select id="selectcandidateListByDemandId" resultType="org.jeecg.demand.entity.CmDemandSupplier">
+        select SUPPLIER_NAME from cm_demand_supplier where DEMAND_ID = #{demandId}
+        and (LISTED_FLAG = '3' or LISTED_FLAG = '5')
+    </select>
 </mapper>

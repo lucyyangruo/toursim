@@ -1,6 +1,7 @@
 package org.jeecg.demand.service;
 
 import com.baomidou.mybatisplus.core.metadata.IPage;
+import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import org.jeecg.common.api.vo.Result;
 import org.jeecg.common.system.vo.DictModel;
 import org.jeecg.demand.entity.CmDemandSupplyMarket;
@@ -41,4 +42,9 @@ public interface ICmDemandSupplyMarketService extends IService<CmDemandSupplyMar
      * 供应审批
      */
     Result<String> approval(CmDemandSupplyMarket cmDemandSupplyMarket);
+
+    /**
+     * 详情
+     */
+    CmDemandSupplyMarket getSupplyDetail(String id);
 }

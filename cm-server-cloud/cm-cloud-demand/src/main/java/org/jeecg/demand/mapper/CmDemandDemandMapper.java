@@ -30,4 +30,14 @@ public interface CmDemandDemandMapper extends BaseMapper<CmDemandDemand> {
      * 获取需求列表
      */
     IPage<CmDemandDemandParam> getList(@Param("page") Page<CmDemandDemand> page, @Param("demand") CmDemandDemand cmDemandDemand);
+
+    /**
+     * 定时更新需求状态
+     */
+    void updateDemandStatus();
+
+    /**
+     * 需求候选确认
+     */
+    void updateConfirm(@Param("demandId") String demandId);
 }

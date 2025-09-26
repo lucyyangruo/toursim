@@ -24,4 +24,19 @@ public interface ICmDemandActivityService extends IService<CmDemandActivity> {
      * app活动列表
      */
     List<CmDemandActivity> appActivityList();
+
+    /**
+     * 活动更新
+     */
+    Result<String> update(CmDemandActivity cmDemandActivity);
+
+    /**
+     * 删除活动
+     */
+    Result<String> remove(String id);
+
+    /**
+     * 批量删除
+     */
+    Result<String> removeBatch(List<String> list);
 }

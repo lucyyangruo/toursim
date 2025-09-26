@@ -4,10 +4,8 @@ import java.io.Serializable;
 import java.io.UnsupportedEncodingException;
 import java.util.Date;
 import java.math.BigDecimal;
-import com.baomidou.mybatisplus.annotation.IdType;
-import com.baomidou.mybatisplus.annotation.TableId;
-import com.baomidou.mybatisplus.annotation.TableName;
-import com.baomidou.mybatisplus.annotation.TableLogic;
+
+import com.baomidou.mybatisplus.annotation.*;
 import lombok.Data;
 import com.fasterxml.jackson.annotation.JsonFormat;
 import org.springframework.format.annotation.DateTimeFormat;
@@ -48,6 +46,10 @@ public class CmDemandSupplier implements Serializable {
 	@Excel(name = "供应商联系方式", width = 15)
     @ApiModelProperty(value = "供应商联系方式")
     private String supplierContact;
+    /**联系人*/
+    @Excel(name = "联系人", width = 15)
+    @ApiModelProperty(value = "联系人")
+    private String contact;
 	/**供应内容*/
 	@Excel(name = "供应内容", width = 15)
     @ApiModelProperty(value = "供应内容")
@@ -56,6 +58,10 @@ public class CmDemandSupplier implements Serializable {
 	@Excel(name = "报价", width = 15)
     @ApiModelProperty(value = "报价")
     private BigDecimal offerPrice;
+    /**附件*/
+    @Excel(name = "附件", width = 15)
+    @ApiModelProperty(value = "附件")
+    private String attachment;
 	/**有效期限*/
 	@Excel(name = "有效期限", width = 15, format = "yyyy-MM-dd")
 	@JsonFormat(timezone = "GMT+8",pattern = "yyyy-MM-dd")
@@ -75,7 +81,7 @@ public class CmDemandSupplier implements Serializable {
 	@Excel(name = "确认状态", width = 15)
     @ApiModelProperty(value = "确认状态")
     private Integer chooseFlag;*/
-	/**确认状态*/
+	/**申请人*/
 	@Excel(name = "申请人", width = 15)
     @ApiModelProperty(value = "申请人")
     private String applicant;
@@ -100,4 +106,12 @@ public class CmDemandSupplier implements Serializable {
     @ApiModelProperty(value = "0表示未删除,1表示删除")
     @TableLogic
     private Integer delFlag;
+
+    // 关联需求
+    @TableField(exist = false)
+    private String demandTitle;
+    // 关联活动
+    @TableField(exist = false)
+    private String activityTitle;
+
 }

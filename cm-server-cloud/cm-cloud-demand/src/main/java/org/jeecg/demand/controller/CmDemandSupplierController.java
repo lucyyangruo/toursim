@@ -81,6 +81,7 @@ public class CmDemandSupplierController extends JeecgController<CmDemandSupplier
 	@RequiresPermissions("demand:cm_demand_supplier:add")
 	@PostMapping(value = "/add")
 	public Result<String> add(@RequestBody CmDemandSupplier cmDemandSupplier) {
+		cmDemandSupplier.setDelFlag(0);
 		cmDemandSupplierService.save(cmDemandSupplier);
 		return Result.OK("添加成功！");
 	}
@@ -171,5 +172,26 @@ public class CmDemandSupplierController extends JeecgController<CmDemandSupplier
     public Result<?> importExcel(HttpServletRequest request, HttpServletResponse response) {
         return super.importExcel(request, response, CmDemandSupplier.class);
     }
+
+	 /**
+	  * 合同-供应列表
+	  */
+	 /*@ApiOperation(value="合同-供应列表", notes="合同-供应列表")
+	 @GetMapping(value = "/querySupplierList")
+	 public Result<CmDemandSupplier> querySupplierList(@RequestParam("demandId") String demandId) {
+		 return cmDemandSupplierService.querySupplierList(demandId);
+	 }*/
+
+	 /**
+	  * 确认中选列表
+	  */
+	 @GetMapping("/selectedList")
+	 public Result<IPage<CmDemandSupplier>> selectedList(
+			 @RequestParam(name="pageNo", defaultValue="1") Integer pageNo,
+			 @RequestParam(name="pageSize", defaultValue="10") Integer pageSize,
+			 CmDemandSupplier cmDemandSupplier
+	 ) {
+		 return cmDemandSupplierService.selectedList(cmDemandSupplier, pageNo, pageSize);
+	 }
 
 }

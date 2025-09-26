@@ -2,10 +2,19 @@
 <!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
 <mapper namespace="org.jeecg.demand.mapper.CmDemandDemandMapper">
 
+    <update id="updateDemandStatus">
+        UPDATE cm_demand_demand SET demand_state = '5'
+        WHERE (demand_state = '1' AND DATE(NOW()) > END_DATE) or (demand_state = null and APPROVAL_STATUS = '1' and DATE(NOW()) > END_DATE)
+    </update>
+
+    <update id="updateConfirm">
+        update cm_demand_demand set demand_state = '2' where ID = #{demandId}
+    </update>
+
     <select id="appGetDemandList" resultType="org.jeecg.demand.entity.CmDemandDemand">
         SELECT * FROM cm_demand_demand
         <where>
-            APPROVAL_STATUS = '1'
+            APPROVAL_STATUS = '2' AND del_flag = '0'
             AND
             DATE(NOW()) &gt;= START_DATE AND DATE(NOW()) &lt;= END_DATE
             <if test="demand.activityId != null and demand.activityId != null">
@@ -15,6 +24,7 @@
                 and demand_title like concat('%',#{demand.demandTitle},'%')
             </if>
         </where>
+        ORDER BY create_time desc
     </select>
 
     <select id="getList" resultType="org.jeecg.demand.params.CmDemandDemandParam">
@@ -25,9 +35,11 @@
             `cm_demand_demand` d
                 LEFT JOIN cm_demand_activity a ON d.ACTIVITY_ID = a.ID
         <where>
+            d.del_flag = '0'
             <if test="demand.demandTitle != null and demand.demandTitle != null">
                 and a.DEMAND_TITLE like concat('%',#{demand.demandTitle},'%')
             </if>
         </where>
+        order by create_time desc
     </select>
 </mapper>
