@@ -37,7 +37,7 @@
         <where>
             d.del_flag = '0'
             <if test="demand.demandTitle != null and demand.demandTitle != null">
-                and a.DEMAND_TITLE like concat('%',#{demand.demandTitle},'%')
+                and d.DEMAND_TITLE like concat('%',#{demand.demandTitle},'%')
             </if>
         </where>
         order by create_time desc
