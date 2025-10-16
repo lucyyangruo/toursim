@@ -659,10 +659,12 @@ public interface CommonConstant {
     String ROLE_DEFAULT_USER = "test";
 
     /**
-     * 角色标识（老人：1，亲属人员：2）
+     * 角色标识（未登录：notLogin,游客：tourist，商户：merchant，企业：company）
      */
-    String ROLE_FLAG_ELDER = "1";
-    String ROLE_FLAG_RELATIVE_USER = "2";
+    String ROLE_FLAG_NOT_LOGIN_USER = "notLogin";
+    String ROLE_FLAG_TOURIST_USER = "tourist";
+    String ROLE_FLAG_MERCHANT_USER = "merchant";
+    String ROLE_FLAG_COMPANY_USER = "company";
 
     /**
      * 小程序配置类型（tab：页签、page：页面）

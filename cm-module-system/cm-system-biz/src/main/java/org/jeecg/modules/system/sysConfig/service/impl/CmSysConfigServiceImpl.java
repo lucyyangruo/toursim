@@ -40,10 +40,14 @@ public class CmSysConfigServiceImpl extends ServiceImpl<CmSysConfigMapper, CmSys
             for (CmSysConfig cmSysConfig : roleList) {
                 JSONObject jo = new JSONObject();
                 String roleName = "";
-                if (CommonConstant.ROLE_FLAG_ELDER.equals(cmSysConfig.getRoleFlag())){
-                    roleName = "老人";
-                }else if (CommonConstant.ROLE_FLAG_RELATIVE_USER.equals(cmSysConfig.getRoleFlag())){
-                    roleName = "亲属人员";
+                if (CommonConstant.ROLE_FLAG_NOT_LOGIN_USER.equals(cmSysConfig.getRoleFlag())){
+                    roleName = "未登录";
+                } else if (CommonConstant.ROLE_FLAG_TOURIST_USER.equals(cmSysConfig.getRoleFlag())){
+                    roleName = "游客";
+                }else if (CommonConstant.ROLE_FLAG_MERCHANT_USER.equals(cmSysConfig.getRoleFlag())){
+                    roleName = "商户";
+                }else if (CommonConstant.ROLE_FLAG_COMPANY_USER.equals(cmSysConfig.getRoleFlag())){
+                    roleName = "企业";
                 }
                 jo.put("id", cmSysConfig.getId());
                 jo.put("roleFlag", cmSysConfig.getRoleFlag());

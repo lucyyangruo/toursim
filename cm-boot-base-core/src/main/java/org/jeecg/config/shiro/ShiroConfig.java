@@ -106,6 +106,7 @@ public class ShiroConfig {
         filterChainDefinitionMap.put("/basic/person/queryPersonInfoByUserId", "anon");//通过用户Id查询老人信息
         filterChainDefinitionMap.put("/basic/person/addPersonInfo", "anon");
         filterChainDefinitionMap.put("/care/sms/template/verifyPhone", "anon");
+        filterChainDefinitionMap.put("/sys/user/queryPublicConfigure", "anon");
 
         //医疗接口排除
         filterChainDefinitionMap.put("/patientApi/**", "anon");

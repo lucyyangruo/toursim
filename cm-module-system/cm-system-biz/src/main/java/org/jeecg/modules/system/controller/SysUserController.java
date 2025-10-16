@@ -1917,7 +1917,6 @@ public class SysUserController {
 //        return Result.ok(sysDepartService.selectDeptTreeList(dept));
 //    }
 
-
     @GetMapping("/queryUserInfo")
     @Transactional
     public Result<JSONObject> queryUserInfo() {
@@ -1942,6 +1941,29 @@ public class SysUserController {
             return Result.error("查询用户信息失败：" + e.getMessage());
         }
     }
+
+
+    /**
+     * 查询小程序配置信息（tab/page）
+     * @return
+     */
+    @GetMapping("/queryPublicConfigure")
+    public Result<JSONObject> queryPublicConfigure(@RequestParam(name = "roleFlag", required = false) String roleFlag) {
+        JSONObject result = new JSONObject();
+        JSONObject jo = new JSONObject();
+        LambdaQueryWrapper<CmSysConfig> queryWrapper = new LambdaQueryWrapper<CmSysConfig>()
+                .eq(CmSysConfig::getRoleFlag, oConvertUtils.isEmpty(roleFlag) ? CommonConstant.ROLE_FLAG_NOT_LOGIN_USER : roleFlag)
+                .orderByAsc(CmSysConfig::getOrderNum);
+        List<CmSysConfig> configList = sysConfigService.list(queryWrapper);
+        Map<String, Object> tabMap = createTabMap(configList);
+        String tab = JSON.toJSONString(tabMap);
+        jo.put("tab", tab);
+        Map<String, Object> pageMap = createPageMap(configList);
+        jo.put("page", pageMap);
+        result.put("sysConfig", jo);
+        return Result.OK(result);
+    }
+
 
     private JSONObject getUserInfoFields(LoginUser loginUser) throws IllegalAccessException {
         JSONObject userInfo = new JSONObject();
@@ -1973,25 +1995,16 @@ public class SysUserController {
             return;
         }
         for (String role : roleList) {
-            if (CommonConstant.ROLE_ELDER.equals(role)) {
-                //查询老人配置信息
-                handleElderRole(userId, userInfo, roleConfig, CommonConstant.ROLE_FLAG_ELDER);
-                //查询移动端用户信息（临时使用可随时去掉）
+            if (CommonConstant.ROLE_FLAG_TOURIST_USER.equals(role)) {
+                //查询游客配置信息
+//                configureRoleInfo(roleConfig, role);
+            } else if (CommonConstant.ROLE_FLAG_MERCHANT_USER.equals(role)) {
+                //查询商户用户信息
                 handleAppUserRole(userId, userInfo);
-            } else if (CommonConstant.ROLE_VOLUNTEER.equals(role)) {
-                //查询志愿者配置信息
-                handleVolunteerRole(userId, userInfo);
-            } else if (CommonConstant.ROLE_APP_USER.equals(role)) {
-                //查询移动端用户配置信息
-                handleAppUserRole(userId, userInfo);
-            } else if (CommonConstant.ROLE_RELATIVE_USER.equals(role)) {
-                // 查询亲属人员配置信息
-                handleRelativeRole(userId, userInfo, roleConfig, CommonConstant.ROLE_FLAG_RELATIVE_USER);
-                //查询移动端用户信息（临时使用可随时去掉）
-                handleAppUserRole(userId, userInfo);
-            } else if (CommonConstant.ROLE_SUPPLIER.equals(role) || CommonConstant.ROLE_CY_SUPPLIER.equals(role) || CommonConstant.ROLE_SHFW_SUPPLIER.equals(role)){
-                // 查询商户用户信息
-                handleSupplierRole(userId, userInfo);
+                //查询商户配置信息
+//                configureRoleInfo(roleConfig, role);
+            } else if (CommonConstant.ROLE_FLAG_COMPANY_USER.equals(role)) {
+                //查询企业用户信息
             }
         }
     }
@@ -2002,26 +2015,11 @@ public class SysUserController {
         configureRoleInfo(roleConfig, roleFlag);
     }
 
-    private void handleVolunteerRole(String userId, JSONObject userInfo) {
-        JSONObject volunteerPerson = volunteerBaseAPI.queryVolunteerUserById(userId);
-        userInfo.put("volunteerPerson", volunteerPerson);
-    }
-
-    private void handleSupplierRole(String userId, JSONObject userInfo) {
-        JSONObject supplierUser = shopBaseAPI.querySupplierUserById(userId);
-        userInfo.put("supplierUser", supplierUser);
-    }
-
     private void handleAppUserRole(String userId, JSONObject userInfo) {
         JSONObject appUserPerson = shopBaseAPI.queryShopUserByUserId(userId);
         userInfo.put("appUserPerson", appUserPerson);
     }
 
-    private void handleRelativeRole(String userId, JSONObject userInfo, JSONObject roleConfig, String roleFlag) {
-        JSONObject relativePerson = basicBaseAPI.queryRelativeByUserId(userId);
-        userInfo.put("relativePerson", relativePerson);
-        configureRoleInfo(roleConfig, roleFlag);
-    }
 
     private void configureRoleInfo(JSONObject roleConfig, String roleFlag) {
         List<CmSysConfig> configList = sysConfigService.list(new LambdaQueryWrapper<CmSysConfig>().eq(CmSysConfig::getRoleFlag, roleFlag).orderByAsc(CmSysConfig::getOrderNum));

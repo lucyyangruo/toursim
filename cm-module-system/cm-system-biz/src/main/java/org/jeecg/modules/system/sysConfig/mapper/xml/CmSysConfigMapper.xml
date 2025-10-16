@@ -21,6 +21,6 @@
     </select>
 
     <select id="querySysConfigRoleList" resultType="org.jeecg.modules.system.sysConfig.entity.CmSysConfig">
-        select id,role_flag from cm_sys_config where del_flag='0' GROUP BY role_flag
+        select MIN(id) as id,role_flag from cm_sys_config where del_flag='0' GROUP BY role_flag
     </select>
 </mapper>
