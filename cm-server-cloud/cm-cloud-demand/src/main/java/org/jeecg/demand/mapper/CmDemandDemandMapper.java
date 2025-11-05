@@ -40,4 +40,14 @@ public interface CmDemandDemandMapper extends BaseMapper<CmDemandDemand> {
      * 需求候选确认
      */
     void updateConfirm(@Param("demandId") String demandId);
+
+    /**
+     * 超过10天自动完成需求
+     */
+    void updateDemandByTime(@Param("demandIds") List<String> demandIds);
+
+    /**
+     * 获取待更新列表
+     */
+    List<CmDemandDemand> ListgetBeUpdateList();
 }

@@ -1,5 +1,6 @@
 package org.jeecg.demand.service.impl;
 
+import cn.hutool.core.date.DateUtil;
 import cn.hutool.core.util.ObjectUtil;
 import cn.hutool.core.util.StrUtil;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
@@ -36,6 +37,9 @@ import org.springframework.transaction.annotation.Transactional;
 
 import javax.annotation.Resource;
 import java.text.SimpleDateFormat;
+import java.time.Duration;
+import java.time.LocalDateTime;
+import java.time.ZoneId;
 import java.util.*;
 import java.util.stream.Collectors;
 
@@ -248,7 +252,23 @@ public class CmDemandDemandServiceImpl extends ServiceImpl<CmDemandDemandMapper,
      */
     @Override
     public Result<String> updateDemandStatus() {
+        // 更新需求状态
         baseMapper.updateDemandStatus();
+        // todo 需求超过15天，自动完成需求
+        LocalDateTime currentDateTime = LocalDateTime.now();
+        List<String> demandIds = new ArrayList<>();
+        List<CmDemandDemand> list = baseMapper.ListgetBeUpdateList();
+        for (CmDemandDemand demandDemand : list) {
+            Date createTime = demandDemand.getCreateTime();
+            LocalDateTime inputDateTime = createTime.toInstant().atZone(ZoneId.systemDefault()).toLocalDateTime();
+            // 判断距今是否超过10天
+            // if (DateUtil.betweenDay(createTime, new Date(), true) >= 10) {
+            if (Duration.between(inputDateTime, currentDateTime).toDays() > 10) {
+                demandIds.add(demandDemand.getId());
+            }
+        }
+        // 更新需求状态
+        baseMapper.updateDemandByTime(demandIds);
         return Result.ok("更新完成");
     }
 
@@ -379,6 +399,19 @@ public class CmDemandDemandServiceImpl extends ServiceImpl<CmDemandDemandMapper,
         supplierMapper.updateById(supplier);
         supplierMapper.submitCandidates(supplierId, demandId);  // 入选未确认
         return Result.ok("提交成功");
+    }
+
+    /**
+     * 消息推送
+     */
+    @Override
+    public Result<?> demandPushMsg() {
+        String userId = ((LoginUser) SecurityUtils.getSubject().getPrincipal()).getId();
+        // todo 获取权限
+        // LoginUser user = (LoginUser) SecurityUtils.getSubject().getPrincipal();
+
+
+        return null;
     }
 
 }

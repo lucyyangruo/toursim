@@ -42,4 +42,19 @@
         </where>
         order by create_time desc
     </select>
+    <select id="ListgetBeUpdateList" resultType="org.jeecg.demand.entity.CmDemandDemand">
+        SELECT d.*
+        FROM cm_demand_demand d
+                 LEFT JOIN cm_demand_supplier s ON s.DEMAND_ID = d.ID
+        WHERE d.APPROVAL_STATUS = '2' AND (d.demand_state = '1' || d.demand_state = '3')
+        GROUP BY d.ID
+        HAVING COUNT(1) > 0
+    </select>
+
+    <update id="updateDemandByTime">
+        update cm_demand_demand SET demand_state = '4' WHERE ID IN
+        <foreach item="id" collection="demandIds"  open="(" separator="," close=")">
+            #{id}
+        </foreach>
+    </update>
 </mapper>

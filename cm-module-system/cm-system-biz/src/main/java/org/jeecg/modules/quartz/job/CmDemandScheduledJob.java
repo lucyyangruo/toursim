@@ -23,6 +23,7 @@ public class CmDemandScheduledJob implements Job {
     public void execute(JobExecutionContext jobExecutionContext) throws JobExecutionException {
         log.info("需求状态更新任务开始执行...");
         try {
+            // System.out.println("????");
             demandBaseAPI.updateDemandStatus();
             log.info("需求状态更新任务执行完成。");
         } catch (Exception e) {

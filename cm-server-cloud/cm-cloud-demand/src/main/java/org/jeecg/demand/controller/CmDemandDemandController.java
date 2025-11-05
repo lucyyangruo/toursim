@@ -291,4 +291,13 @@ public class CmDemandDemandController extends JeecgController<CmDemandDemand, IC
 		 return cmDemandDemandService.submitCandidates(candidatesSubmitParams);
 	 }
 
+	 /**
+	  * 消息推送
+	  */
+	 @ApiOperation(value="消息推送", notes="消息推送")
+	 @GetMapping("/demandPushMsg")
+	 public Result<?> demandPushMsg() {
+		 return cmDemandDemandService.demandPushMsg();
+	 }
+
  }

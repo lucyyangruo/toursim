@@ -94,4 +94,9 @@ public interface ICmDemandDemandService extends IService<CmDemandDemand> {
      * 提交候选
      */
     Result<?> submitCandidates(CandidatesSubmitParams candidatesSubmitParams);
+
+    /**
+     * 消息推送
+     */
+    Result<?> demandPushMsg();
 }
