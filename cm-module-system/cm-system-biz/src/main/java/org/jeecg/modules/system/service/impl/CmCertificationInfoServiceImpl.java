@@ -71,6 +71,7 @@ public class CmCertificationInfoServiceImpl extends ServiceImpl<CmCertificationI
             jsonObject.put("description", certificationInfo.getIntroduction());
             jsonObject.put("storeType", certificationInfo.getStoreType());
             jsonObject.put("username", certificationInfo.getCreateBy());
+            jsonObject.put("revenueSplit", certificationInfo.getRevenueSplit());
 
             shopBaseAPI.addSupplier(jsonObject);
         }

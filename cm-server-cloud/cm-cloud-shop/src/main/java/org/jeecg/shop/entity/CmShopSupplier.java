@@ -208,4 +208,6 @@ public class CmShopSupplier implements Serializable {
     @ApiModelProperty(value = "服务售后详情")
     private String serviceRefundDetails;
     private String sysOrgId;
+    //分成比例%
+    private Integer revenueSplit;
 }

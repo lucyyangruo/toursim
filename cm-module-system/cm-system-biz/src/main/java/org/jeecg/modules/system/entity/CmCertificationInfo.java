@@ -128,4 +128,7 @@ public class CmCertificationInfo implements Serializable {
     @ApiModelProperty(value = "0表示未删除,1表示删除")
     @TableLogic
     private Integer delFlag;
+
+    @TableField(exist = false)
+    private Integer revenueSplit;
 }
