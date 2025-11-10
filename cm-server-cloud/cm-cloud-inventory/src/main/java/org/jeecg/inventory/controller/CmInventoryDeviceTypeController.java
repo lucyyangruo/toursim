@@ -175,4 +175,10 @@ public class CmInventoryDeviceTypeController extends JeecgController<CmInventory
         return super.importExcel(request, response, CmInventoryDeviceType.class);
     }
 
+	@GetMapping("/queryDeviceTypeList")
+	public Result<?> queryDeviceTypeList(){
+		List<CmInventoryDeviceType> y = cmInventoryDeviceTypeService.list(new QueryWrapper<CmInventoryDeviceType>().lambda().eq(CmInventoryDeviceType::getEnable, "Y"));
+		return Result.ok(y);
+	}
+
 }

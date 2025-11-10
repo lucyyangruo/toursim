@@ -45,8 +45,9 @@ public class CmInventoryDevice implements Serializable {
     @ApiModelProperty(value = "设备品牌")
     private String brand;
 	/**设备分类id*/
-	@Excel(name = "设备分类id", width = 15)
-    @ApiModelProperty(value = "设备分类id")
+	@Excel(name = "设备分类", width = 15)
+    @ApiModelProperty(value = "设备分类")
+    @Dict(dictTable = "cm_inventory_device_type", dicCode = "id", dicText = "type",ds = "slave")
     private String classification;
 	/**设备价格*/
 	@Excel(name = "设备价格", width = 15)

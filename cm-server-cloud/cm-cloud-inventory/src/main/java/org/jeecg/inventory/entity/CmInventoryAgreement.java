@@ -39,6 +39,7 @@ public class CmInventoryAgreement implements Serializable {
 	/**供应商id*/
 	@Excel(name = "供应商id", width = 15)
     @ApiModelProperty(value = "供应商id")
+    @Dict(dictTable = "cm_inventory_supplier", dicCode = "id", dicText = "name",ds = "slave")
     private String supplierId;
 	/**协议名称*/
 	@Excel(name = "协议名称", width = 15)
@@ -47,6 +48,7 @@ public class CmInventoryAgreement implements Serializable {
 	/**合作类型*/
 	@Excel(name = "合作类型", width = 15)
     @ApiModelProperty(value = "合作类型")
+    @Dict(dicCode = "cooperationType")
     private String contractType;
 	/**签订日期*/
 	@Excel(name = "签订日期", width = 15, format = "yyyy-MM-dd")

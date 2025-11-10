@@ -175,4 +175,10 @@ public class CmInventorySupplierController extends JeecgController<CmInventorySu
         return super.importExcel(request, response, CmInventorySupplier.class);
     }
 
+	@GetMapping("/querySupplierList")
+	public Result<?> querySupplierList(CmInventorySupplier cmInventorySupplier){
+		List<CmInventorySupplier> list = cmInventorySupplierService.list(new QueryWrapper<CmInventorySupplier>(cmInventorySupplier).lambda().select(CmInventorySupplier::getId,CmInventorySupplier::getName));
+		return Result.ok(list);
+	}
+
 }

@@ -43,6 +43,7 @@ public class CmInventoryDeviceType implements Serializable {
 	/**是否启用*/
 	@Excel(name = "是否启用", width = 15)
     @ApiModelProperty(value = "是否启用")
+    @Dict(dicCode = "enable_or_not")
     private String enable;
 	/**备注*/
 	@Excel(name = "备注", width = 15)

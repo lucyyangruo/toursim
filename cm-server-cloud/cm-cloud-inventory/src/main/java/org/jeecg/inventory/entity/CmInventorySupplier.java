@@ -52,6 +52,10 @@ public class CmInventorySupplier implements Serializable {
 	@Excel(name = "联系人", width = 15)
     @ApiModelProperty(value = "联系人")
     private String contact;
+    /**联系人电话*/
+    @Excel(name = "联系人电话", width = 15)
+    @ApiModelProperty(value = "联系人电话")
+    private String phone;
 	/**地址*/
 	@Excel(name = "地址", width = 15)
     @ApiModelProperty(value = "地址")
