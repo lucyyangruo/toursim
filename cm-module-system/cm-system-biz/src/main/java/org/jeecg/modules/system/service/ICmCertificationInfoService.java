@@ -1,6 +1,8 @@
 package org.jeecg.modules.system.service;
 
+import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.baomidou.mybatisplus.extension.service.IService;
+import org.jeecg.common.api.vo.Result;
 import org.jeecg.modules.system.entity.CmCertificationInfo;
 
 /**
@@ -15,4 +17,8 @@ public interface ICmCertificationInfoService extends IService<CmCertificationInf
 
     void saveInfo(CmCertificationInfo cmCertificationInfo);
 
+    /**
+     * 已认证企业列表
+     */
+    Result<IPage<CmCertificationInfo>> certifiedEnterpriseList(CmCertificationInfo certificationInfo, Integer pageNo, Integer pageSize);
 }

@@ -66,17 +66,22 @@ public class CmDemandDemandMarketServiceImpl extends ServiceImpl<CmDemandDemandM
         return Result.ok(pageList);
     }
 
+    /**
+     * 详情
+     */
     @Override
     public CmDemandDemandMarket getDemandDetail(String id) {
         CmDemandDemandMarket market = getById(id);
-        List<DictModel> models = sysBaseAPI.queryDictItemsByCode("industry_type");
+        /*List<DictModel> models = sysBaseAPI.queryDictItemsByCode("industry_type");
         String category = "";
         for (DictModel model : models) {
             if (model.getValue().equals(market.getCategory())) {
                 category = model.getText();
             }
-        }
-        market.setCategory(category);
+        }*/
+        market.setCategory(sysBaseAPI.translateDict("industry_type", market.getCategory()));
+        market.setReleaseType(sysBaseAPI.translateDict("release_type", market.getReleaseType()));
+        market.setServiceType(sysBaseAPI.translateDict("service_type", market.getServiceType()));
         return market;
     }
 }

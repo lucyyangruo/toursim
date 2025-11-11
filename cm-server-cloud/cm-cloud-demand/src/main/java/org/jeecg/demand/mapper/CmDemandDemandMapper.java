@@ -50,4 +50,14 @@ public interface CmDemandDemandMapper extends BaseMapper<CmDemandDemand> {
      * 获取待更新列表
      */
     List<CmDemandDemand> ListgetBeUpdateList();
+
+    /**
+     * 小程序待推送需求列表
+     */
+    List<CmDemandDemand> getDemandListTobeConfirmed(@Param("userId") String userId);
+
+    /**
+     * 后台消息推送
+     */
+    List<CmDemandDemand> getUnfinishedDemandList();
 }

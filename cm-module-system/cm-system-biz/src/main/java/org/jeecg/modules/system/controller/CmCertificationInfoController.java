@@ -22,6 +22,7 @@ import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import lombok.extern.slf4j.Slf4j;
 
+import org.jeecg.config.shiro.IgnoreAuth;
 import org.jeecg.modules.system.entity.CmCertificationInfo;
 import org.jeecg.modules.system.service.ICmCertificationInfoService;
 import org.jeecgframework.poi.excel.ExcelImportUtil;
@@ -56,7 +57,7 @@ public class CmCertificationInfoController extends JeecgController<CmCertificati
 	private ICmCertificationInfoService cmCertificationInfoService;
 
 	String[] roleCodes = {"tourist","merchant", "company"};
-	
+
 	/**
 	 * 分页列表查询
 	 *
@@ -82,7 +83,7 @@ public class CmCertificationInfoController extends JeecgController<CmCertificati
 		IPage<CmCertificationInfo> pageList = cmCertificationInfoService.page(page, queryWrapper);
 		return Result.OK(pageList);
 	}
-	
+
 	/**
 	 *   添加
 	 *
@@ -97,7 +98,7 @@ public class CmCertificationInfoController extends JeecgController<CmCertificati
 		cmCertificationInfoService.saveInfo(cmCertificationInfo);
 		return Result.OK("添加成功！");
 	}
-	
+
 	/**
 	 *  编辑
 	 *
@@ -142,7 +143,7 @@ public class CmCertificationInfoController extends JeecgController<CmCertificati
 		cmCertificationInfoService.removeById(id);
 		return Result.OK("删除成功!");
 	}
-	
+
 	/**
 	 *  批量删除
 	 *
@@ -157,7 +158,7 @@ public class CmCertificationInfoController extends JeecgController<CmCertificati
 		this.cmCertificationInfoService.removeByIds(Arrays.asList(ids.split(",")));
 		return Result.OK("批量删除成功!");
 	}
-	
+
 	/**
 	 * 通过id查询
 	 *
@@ -199,5 +200,17 @@ public class CmCertificationInfoController extends JeecgController<CmCertificati
     public Result<?> importExcel(HttpServletRequest request, HttpServletResponse response) {
         return super.importExcel(request, response, CmCertificationInfo.class);
     }
+
+	 /**
+	  * 已认证企业列表
+	  */
+	 @IgnoreAuth
+	 @ApiOperation(value="已认证企业列表", notes="已认证企业列表")
+	 @GetMapping(value = "/certifiedEnterpriseList")
+	 public Result<IPage<CmCertificationInfo>> certifiedEnterpriseList(CmCertificationInfo certificationInfo,
+											  @RequestParam(name="pageNo", defaultValue="1") Integer pageNo,
+											  @RequestParam(name="pageSize", defaultValue="10") Integer pageSize) {
+		 return cmCertificationInfoService.certifiedEnterpriseList(certificationInfo, pageNo, pageSize);
+	 }
 
 }

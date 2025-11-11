@@ -2,8 +2,11 @@ package org.jeecg.modules.system.service.impl;
 
 import com.alibaba.fastjson.JSONObject;
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
+import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.baomidou.mybatisplus.core.toolkit.IdWorker;
+import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import org.apache.shiro.SecurityUtils;
+import org.jeecg.common.api.vo.Result;
 import org.jeecg.common.constant.CommonConstant;
 import org.jeecg.common.shop.api.IShopBaseAPI;
 import org.jeecg.common.system.vo.LoginUser;
@@ -40,6 +43,7 @@ public class CmCertificationInfoServiceImpl extends ServiceImpl<CmCertificationI
     private ISysUserService sysUserService;
     @Autowired
     private ISysUserRoleService sysUserRoleService;
+    @Autowired
     private ISysRoleService sysRoleService;
 
     @Override
@@ -54,7 +58,6 @@ public class CmCertificationInfoServiceImpl extends ServiceImpl<CmCertificationI
 
             if ("store".equals(certificationInfo.getCertificationType())){
                 sysUserRole.setRoleId(sysRoleService.getOne(new QueryWrapper<SysRole>().eq("role_code","merchant")).getId());
-
             }else{
                 sysUserRole.setRoleId(sysRoleService.getOne(new QueryWrapper<SysRole>().eq("role_code","company")).getId());
             }
@@ -88,5 +91,15 @@ public class CmCertificationInfoServiceImpl extends ServiceImpl<CmCertificationI
         LoginUser user = (LoginUser) SecurityUtils.getSubject().getPrincipal();
         cmCertificationInfo.setCreateBy(user.getUsername());
         cmCertificationInfoMapper.saveInfo(cmCertificationInfo);
+    }
+
+    /**
+     * 已认证企业列表
+     */
+    @Override
+    public Result<IPage<CmCertificationInfo>> certifiedEnterpriseList(CmCertificationInfo certificationInfo, Integer pageNo, Integer pageSize) {
+        Page<CmCertificationInfo> page = new Page<>(pageNo, pageSize);
+        IPage<CmCertificationInfo> pageList = this.baseMapper.certifiedEnterpriseList(page, certificationInfo);
+        return Result.OK(pageList);
     }
 }

@@ -54,6 +54,7 @@ public class CmCertificationInfo implements Serializable {
 	/**主营类别*/
 	@Excel(name = "主营类别", width = 15)
     @ApiModelProperty(value = "主营类别")
+    @Dict(dicCode = "business_type")
     private String mainBusinessCategory;
 	/**店铺类别*/
 	@Excel(name = "店铺类别", width = 15)

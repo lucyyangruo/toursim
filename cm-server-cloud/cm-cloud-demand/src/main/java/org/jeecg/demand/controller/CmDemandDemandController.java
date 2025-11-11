@@ -294,10 +294,19 @@ public class CmDemandDemandController extends JeecgController<CmDemandDemand, IC
 	 /**
 	  * 消息推送
 	  */
-	 @ApiOperation(value="消息推送", notes="消息推送")
+	 @ApiOperation(value="后台消息推送", notes="后台消息推送")
 	 @GetMapping("/demandPushMsg")
 	 public Result<?> demandPushMsg() {
 		 return cmDemandDemandService.demandPushMsg();
+	 }
+
+	 /**
+	  * 小程序消息推送
+	  */
+	 @ApiOperation(value="小程序消息推送", notes="小程序消息推送")
+	 @GetMapping("/miniDemandPushMsg")
+	 public Result<?> miniDemandPushMsg() {
+		 return cmDemandDemandService.miniDemandPushMsg();
 	 }
 
  }

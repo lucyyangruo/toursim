@@ -56,4 +56,12 @@
             <if test="delFlag != null">#{delFlag},</if>
         </trim>
     </insert>
+
+    <select id="certifiedEnterpriseList" resultType="org.jeecg.modules.system.entity.CmCertificationInfo">
+        select * from cm_certification_info
+        <where>
+            state = '10' and certification_type = 'company'
+            <if test="info.name != null and info.name != ''">and name like concat('%',#{info.name},'%')</if>
+        </where>
+    </select>
 </mapper>

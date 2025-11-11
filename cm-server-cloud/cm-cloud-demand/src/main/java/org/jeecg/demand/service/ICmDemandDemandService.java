@@ -99,4 +99,9 @@ public interface ICmDemandDemandService extends IService<CmDemandDemand> {
      * 消息推送
      */
     Result<?> demandPushMsg();
+
+    /**
+     * 小程序消息推送
+     */
+    Result<?> miniDemandPushMsg();
 }

@@ -11,6 +11,7 @@ import org.jeecg.common.util.oConvertUtils;
 import org.jeecg.inventory.entity.CategoryTree;
 import org.jeecg.inventory.entity.CmInventoryProductCategory;
 import org.jeecg.inventory.mapper.CmInventoryProductCategoryMapper;
+import org.jeecg.inventory.params.CategoryTreeModel;
 import org.jeecg.inventory.service.ICmInventoryProductCategoryService;
 import org.springframework.beans.BeanUtils;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -19,10 +20,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.util.CollectionUtils;
 
-import java.util.ArrayList;
-import java.util.Arrays;
-import java.util.List;
-import java.util.Map;
+import java.util.*;
 import java.util.stream.Collectors;
 
 /**
@@ -43,6 +41,7 @@ public class CmInventoryProductCategoryServiceImpl extends ServiceImpl<CmInvento
         cmShopProductCategory.setHasChild(ICmInventoryProductCategoryService.NOCHILD);
         if (oConvertUtils.isEmpty(cmShopProductCategory.getParentId())) {
             cmShopProductCategory.setParentId(ICmInventoryProductCategoryService.ROOT_PID_VALUE);
+             cmShopProductCategory.setParentIds(ICmInventoryProductCategoryService.ROOT_PID_VALUE);
         } else {
             //如果当前节点父ID不为空 则设置父节点的hasChildren 为1
             CmInventoryProductCategory parent = baseMapper.selectById(cmShopProductCategory.getParentId());
@@ -50,6 +49,7 @@ public class CmInventoryProductCategoryServiceImpl extends ServiceImpl<CmInvento
                 parent.setHasChild("1");
                 baseMapper.updateById(parent);
             }
+            cmShopProductCategory.setParentIds(parent.getParentIds() + parent.getId());
         }
         baseMapper.insert(cmShopProductCategory);
         initProductCategoryRedis(cmShopProductCategory.getType());
@@ -319,6 +319,52 @@ public class CmInventoryProductCategoryServiceImpl extends ServiceImpl<CmInvento
     @Override
     public List<CategoryTree> queryRestaurantTypeList(String type) {
         return queryCategoryListByParentId(ROOT_PID_VALUE,type);
+    }
+
+    /**
+     * 树结构
+     */
+    @Override
+    public List<CategoryTreeModel> getProductCategoryTreeList(String parentId, String primaryKey) {
+        // 查询所有未删除的商品分类
+        List<CmInventoryProductCategory> list = baseMapper.selectList(
+                new LambdaQueryWrapper<CmInventoryProductCategory>()
+                        .eq(CmInventoryProductCategory::getDelFlag, CommonConstant.DEL_FLAG_0)
+        );
+
+        // 1. 转换所有分类为树形模型，建立ID与模型的映射（便于快速查找父节点）
+        Map<String, CategoryTreeModel> treeModelMap = new HashMap<>();
+        List<CategoryTreeModel> allNodes = new ArrayList<>();
+        for (CmInventoryProductCategory category : list) {
+            CategoryTreeModel treeModel = new CategoryTreeModel(category);
+            treeModelMap.put(category.getId(), treeModel);
+            allNodes.add(treeModel);
+        }
+
+        // 2. 构建父子关系，筛选根节点（根节点父ID = 传入的parentId）
+        List<CategoryTreeModel> rootNodes = new ArrayList<>();
+        if (!CollectionUtils.isEmpty(allNodes)) {
+            for (CategoryTreeModel node : allNodes) {
+                String nodeParentId = node.getParentId();
+                // 匹配当前层级的根节点
+                if (ROOT_PID_VALUE.equals(nodeParentId)) {
+                    rootNodes.add(node);
+                } else {
+                    // 查找父节点，添加当前节点到父节点的子列表
+                    CategoryTreeModel parentNode = treeModelMap.get(nodeParentId);
+                    if (parentNode != null) {
+                        parentNode.getChildren().add(node);
+                        // 子节点按sort升序排序（数字越小越靠前）
+                        parentNode.getChildren().sort(Comparator.comparingInt(CategoryTreeModel::getSort));
+                    }
+                }
+            }
+        }
+
+        // 3. 根节点按sort升序排序
+        rootNodes.sort(Comparator.comparingInt(CategoryTreeModel::getSort));
+
+        return rootNodes;
     }
 
     private List<CategoryTree> queryCategoryListByParentId(String parentId,String type) {

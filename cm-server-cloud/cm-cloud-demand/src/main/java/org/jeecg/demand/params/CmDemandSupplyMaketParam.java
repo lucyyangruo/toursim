@@ -36,6 +36,15 @@ public class CmDemandSupplyMaketParam {
     @ApiModelProperty(value = "图片")
     private String picture;
     private List<String> pictureList;
+    /**服务类型*/
+    @ApiModelProperty(value = "发布类型")
+    @Dict(dicCode = "release_type")
+    private String releaseType;
+    /**服务类型*/
+    @Excel(name = "服务类型", width = 15)
+    @ApiModelProperty(value = "服务类型")
+    @Dict(dicCode = "service_type")
+    private String serviceType;
     /**所属分类*/
     @ApiModelProperty(value = "所属分类")
     @Dict(dicCode = "industry_type")

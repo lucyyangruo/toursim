@@ -4,11 +4,11 @@
 
     <update id="updateDemandStatus">
         UPDATE cm_demand_demand SET demand_state = '5'
-        WHERE (demand_state = '1' AND DATE(NOW()) > END_DATE) or (demand_state = null and APPROVAL_STATUS = '1' and DATE(NOW()) > END_DATE)
+        WHERE (demand_state = '1' AND DATE(NOW()) > END_DATE) or (demand_state = '3' and DATE(NOW()) > END_DATE) or (demand_state = null and APPROVAL_STATUS = '1' and DATE(NOW()) > END_DATE)
     </update>
 
     <update id="updateConfirm">
-        update cm_demand_demand set demand_state = '2' where ID = #{demandId}
+        update cm_demand_demand set demand_state = '3' where ID = #{demandId}
     </update>
 
     <select id="appGetDemandList" resultType="org.jeecg.demand.entity.CmDemandDemand">
@@ -48,7 +48,25 @@
                  LEFT JOIN cm_demand_supplier s ON s.DEMAND_ID = d.ID
         WHERE d.APPROVAL_STATUS = '2' AND (d.demand_state = '1' || d.demand_state = '3')
         GROUP BY d.ID
-        HAVING COUNT(1) > 0
+        HAVING COUNT(s.DEMAND_ID) > 0
+    </select>
+
+    <select id="getDemandListTobeConfirmed" resultType="org.jeecg.demand.entity.CmDemandDemand">
+        SELECT * FROM cm_demand_demand WHERE APPROVAL_STATUS = '2' AND demand_state = '3'
+        UNION ALL
+        SELECT dd.* FROM cm_demand_demand dd LEFT JOIN cm_demand_supplier ds ON dd.ID = ds.DEMAND_ID
+        WHERE dd.PUBLISHER = #{userId} AND dd.APPROVAL_STATUS = '2' AND dd.demand_state = '1'
+        GROUP BY dd.ID
+        HAVING count(ds.DEMAND_ID) > 0
+    </select>
+
+    <select id="getUnfinishedDemandList" resultType="org.jeecg.demand.entity.CmDemandDemand">
+        SELECT * FROM cm_demand_demand WHERE APPROVAL_STATUS = '2' AND demand_state = '3'
+        UNION ALL
+        SELECT dd.* FROM cm_demand_demand dd LEFT JOIN cm_demand_supplier ds ON dd.ID = ds.DEMAND_ID
+        WHERE dd.APPROVAL_STATUS = '2' AND dd.demand_state = '1'
+        GROUP BY dd.ID
+        HAVING count(ds.DEMAND_ID) > 0
     </select>
 
     <update id="updateDemandByTime">

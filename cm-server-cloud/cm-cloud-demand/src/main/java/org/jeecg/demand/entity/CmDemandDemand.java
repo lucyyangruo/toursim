@@ -59,6 +59,11 @@ public class CmDemandDemand implements Serializable {
     @ApiModelProperty(value = "报价类型")
     @Dict(dicCode = "quotation_type")
     private String quotationType;
+    /**服务类型*/
+    @Excel(name = "服务类型", width = 15)
+    @ApiModelProperty(value = "服务类型")
+    @Dict(dicCode = "service_type")
+    private String serviceType;
 	/**预算*/
 	@Excel(name = "预算", width = 15)
     @ApiModelProperty(value = "预算")

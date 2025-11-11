@@ -9,6 +9,8 @@ import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import kotlin.jvm.internal.Lambda;
 import org.apache.shiro.SecurityUtils;
+import org.apache.shiro.subject.Subject;
+import org.jeecg.common.api.CommonAPI;
 import org.jeecg.common.api.vo.Result;
 import org.jeecg.common.config.mqtoken.UserTokenContext;
 import org.jeecg.common.system.api.ISysBaseAPI;
@@ -60,6 +62,8 @@ public class CmDemandDemandServiceImpl extends ServiceImpl<CmDemandDemandMapper,
     private CmDemandSupplyMarketMapper supplyMarketMapper;
     @Resource
     private ISysBaseAPI sysBaseAPI;
+    @Resource
+    private CommonAPI commonAPI;
 
     /**
      * 审批
@@ -78,13 +82,6 @@ public class CmDemandDemandServiceImpl extends ServiceImpl<CmDemandDemandMapper,
         } else {
             return Result.error("审批失败，当前状态不可审批");
         }
-        /*if (!"5".equals(demand.getDemandState())) {
-            cmDemandDemand.setDemandState("1"); // 需求状态：招募中
-            this.updateById(cmDemandDemand);
-            return Result.ok("审批成功");
-        } else {
-            return Result.error("审批失败，需求已失效");
-        }*/
     }
 
     /**
@@ -155,7 +152,7 @@ public class CmDemandDemandServiceImpl extends ServiceImpl<CmDemandDemandMapper,
         String endDate = DateUtils.date2Str(demand.getEndDate(), format);
         String contact = demand.getContact();
         String contactName = demand.getContactName();
-        List<DictModel> models = sysBaseAPI.queryDictItemsByCode("industry_type");
+        /*List<DictModel> models = sysBaseAPI.queryDictItemsByCode("industry_type");
         String demandType = "";
         for (DictModel model : models) {
             if (model.getValue().equals(demand.getDemandType())) {
@@ -168,9 +165,9 @@ public class CmDemandDemandServiceImpl extends ServiceImpl<CmDemandDemandMapper,
             if (model.getValue().equals(demand.getDemandState())) {
                 demandStateText = model.getText();
             }
-        }
+        }*/
         Map<String, Object> demandMap = new HashMap<>();
-        demandMap.put("demandType", demandType);
+        demandMap.put("demandType", sysBaseAPI.translateDict("industry_type", demand.getDemandType()));
         demandMap.put("demandBudget", demand.getDemandBudget());
         demandMap.put("deadline", startDate + "-" + endDate);
         demandMap.put("contact", contactName + "-" + contact);
@@ -178,7 +175,8 @@ public class CmDemandDemandServiceImpl extends ServiceImpl<CmDemandDemandMapper,
         demandMap.put("demandTitle", demand.getDemandTitle());
         demandMap.put("attachment", demand.getAttachment());
         demandMap.put("demandState", demand.getDemandState());
-        demandMap.put("demandStateText", demandStateText);
+        demandMap.put("demandStateText", sysBaseAPI.translateDict("demandState", demand.getDemandState()));
+        demandMap.put("serviceType", sysBaseAPI.translateDict("service_type", demand.getServiceType()));
 
         LoginUser sysUser = (LoginUser) SecurityUtils.getSubject().getPrincipal();
         String userId = sysUser.getId();
@@ -254,21 +252,20 @@ public class CmDemandDemandServiceImpl extends ServiceImpl<CmDemandDemandMapper,
     public Result<String> updateDemandStatus() {
         // 更新需求状态
         baseMapper.updateDemandStatus();
-        // todo 需求超过15天，自动完成需求
-        LocalDateTime currentDateTime = LocalDateTime.now();
+        // todo 需求超过10天，自动完成需求
+        /*LocalDateTime currentDateTime = LocalDateTime.now();
         List<String> demandIds = new ArrayList<>();
         List<CmDemandDemand> list = baseMapper.ListgetBeUpdateList();
         for (CmDemandDemand demandDemand : list) {
             Date createTime = demandDemand.getCreateTime();
             LocalDateTime inputDateTime = createTime.toInstant().atZone(ZoneId.systemDefault()).toLocalDateTime();
             // 判断距今是否超过10天
-            // if (DateUtil.betweenDay(createTime, new Date(), true) >= 10) {
             if (Duration.between(inputDateTime, currentDateTime).toDays() > 10) {
                 demandIds.add(demandDemand.getId());
             }
         }
         // 更新需求状态
-        baseMapper.updateDemandByTime(demandIds);
+        baseMapper.updateDemandByTime(demandIds);*/
         return Result.ok("更新完成");
     }
 
@@ -407,11 +404,28 @@ public class CmDemandDemandServiceImpl extends ServiceImpl<CmDemandDemandMapper,
     @Override
     public Result<?> demandPushMsg() {
         String userId = ((LoginUser) SecurityUtils.getSubject().getPrincipal()).getId();
-        // todo 获取权限
-        // LoginUser user = (LoginUser) SecurityUtils.getSubject().getPrincipal();
+        Set<String> userAuths = commonAPI.queryUserAuths(userId);
+        if (userAuths.contains("demand:cm_demand_demand:add")) { // 权限判断
+            // 未完成的需求列表
+            List<CmDemandDemand> list = baseMapper.getUnfinishedDemandList();
+            return Result.ok(list);
+        } else {
+            return Result.error("无权限，无需推送");
+        }
+    }
 
-
-        return null;
+    /**
+     * 小程序消息推送
+     */
+    @Override
+    public Result<?> miniDemandPushMsg() {
+        LoginUser user = (LoginUser) SecurityUtils.getSubject().getPrincipal();
+        if (ObjectUtil.isEmpty(user)) {
+            return Result.error("用户未登录");
+        }
+        String userId = user.getId();
+        List<CmDemandDemand> demandList = baseMapper.getDemandListTobeConfirmed(userId);
+        return Result.ok(demandList);
     }
 
 }

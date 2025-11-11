@@ -6,6 +6,7 @@ import org.jeecg.common.exception.JeecgBootException;
 import org.jeecg.common.system.vo.SelectTreeModel;
 import org.jeecg.inventory.entity.CategoryTree;
 import org.jeecg.inventory.entity.CmInventoryProductCategory;
+import org.jeecg.inventory.params.CategoryTreeModel;
 
 import java.util.List;
 
@@ -22,7 +23,7 @@ public interface ICmInventoryProductCategoryService extends IService<CmInventory
 
 	/**树节点有子节点状态值*/
 	public static final String HASCHILD = "1";
-	
+
 	/**树节点无子节点状态值*/
 	public static final String NOCHILD = "0";
 
@@ -32,7 +33,7 @@ public interface ICmInventoryProductCategoryService extends IService<CmInventory
 	 * @param cmInventoryProductCategory
 	 */
 	void addCmInventoryProductCategory(CmInventoryProductCategory cmInventoryProductCategory);
-	
+
 	/**
    * 修改节点
    *
@@ -40,7 +41,7 @@ public interface ICmInventoryProductCategoryService extends IService<CmInventory
    * @throws JeecgBootException
    */
 	void updateCmInventoryProductCategory(CmInventoryProductCategory cmInventoryProductCategory) throws JeecgBootException;
-	
+
 	/**
 	 * 删除节点
 	 *
@@ -89,4 +90,9 @@ public interface ICmInventoryProductCategoryService extends IService<CmInventory
 	List<CategoryTree> queryCategoryListById(String categoryId,String type);
 
 	List<CategoryTree> queryRestaurantTypeList(String type);
+
+	/**
+	 * 树结构
+	 */
+	List<CategoryTreeModel> getProductCategoryTreeList(String parentId, String primaryKey);
 }

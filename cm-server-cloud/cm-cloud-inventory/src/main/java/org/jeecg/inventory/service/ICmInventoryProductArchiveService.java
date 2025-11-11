@@ -1,0 +1,20 @@
+package org.jeecg.inventory.service;
+
+import com.baomidou.mybatisplus.core.metadata.IPage;
+import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
+import org.jeecg.inventory.entity.CmInventoryProductArchive;
+import com.baomidou.mybatisplus.extension.service.IService;
+
+/**
+ * @Description: 商品档案
+ * @Author: jeecg-boot
+ * @Date:   2025-11-10
+ * @Version: V1.0
+ */
+public interface ICmInventoryProductArchiveService extends IService<CmInventoryProductArchive> {
+
+    /**
+     * 获取列表
+     */
+    IPage<CmInventoryProductArchive> getPage(Page<CmInventoryProductArchive> page, CmInventoryProductArchive cmInventoryProductArchive);
+}

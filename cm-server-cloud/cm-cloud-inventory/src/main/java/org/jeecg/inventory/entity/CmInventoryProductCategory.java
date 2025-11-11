@@ -38,6 +38,10 @@ public class CmInventoryProductCategory implements Serializable {
 	@Excel(name = "上级分类id", width = 15)
     @ApiModelProperty(value = "上级分类id")
     private String parentId;
+    /**上级分类id*/
+    @Excel(name = "上级id", width = 15)
+    @ApiModelProperty(value = "上级id")
+    private String parentIds;
 	/**分类图片id*/
 	@Excel(name = "分类图片id", width = 15)
     @ApiModelProperty(value = "分类图片id")

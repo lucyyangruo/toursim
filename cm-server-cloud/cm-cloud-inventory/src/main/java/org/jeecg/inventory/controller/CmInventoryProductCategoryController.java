@@ -17,6 +17,7 @@ import org.jeecg.common.system.vo.SelectTreeModel;
 import org.jeecg.common.util.oConvertUtils;
 import org.jeecg.inventory.entity.CategoryTree;
 import org.jeecg.inventory.entity.CmInventoryProductCategory;
+import org.jeecg.inventory.params.CategoryTreeModel;
 import org.jeecg.inventory.service.ICmInventoryProductCategoryService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.*;
@@ -293,5 +294,27 @@ public class CmInventoryProductCategoryController extends JeecgController<CmInve
    public Result<List<CategoryTree>> queryCategoryTreeList(@RequestParam(name = "type",required = false) String type) {
        return Result.OK(cmInventoryProductCategoryService.queryCategoryTreeList(type));
    }
+
+    /**
+     * 树结构
+     */
+    @GetMapping(value = "/getProductCategoryTreeList")
+    public Result<List<CategoryTreeModel>> getProductCategoryTreeList(@RequestParam(name = "pid",required = false) String parentId, @RequestParam(name = "primaryKey", required = false) String primaryKey) {
+        return Result.OK(cmInventoryProductCategoryService.getProductCategoryTreeList(parentId, primaryKey));
+    }
+
+    /*public Result<List<SysDepartTreeModel>> queryDepartTreeSync(@RequestParam(name = "pid", required = false) String parentId,@RequestParam(name = "ids", required = false) String ids, @RequestParam(name = "primaryKey", required = false) String primaryKey) {
+        Result<List<SysDepartTreeModel>> result = new Result<>();
+        try {
+            List<SysDepartTreeModel> list = sysDepartService.queryTreeListByPid(parentId,ids, primaryKey);
+            result.setResult(list);
+            result.setSuccess(true);
+        } catch (Exception e) {
+            log.error(e.getMessage(),e);
+            result.setSuccess(false);
+            result.setMessage("查询失败");
+        }
+        return result;
+    }*/
 
 }
