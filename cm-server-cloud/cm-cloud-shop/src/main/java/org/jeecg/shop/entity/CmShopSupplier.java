@@ -209,5 +209,6 @@ public class CmShopSupplier implements Serializable {
     private String serviceRefundDetails;
     private String sysOrgId;
     //分成比例%
+    @TableField(exist = false)
     private Integer revenueSplit;
 }

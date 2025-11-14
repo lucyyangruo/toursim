@@ -83,7 +83,7 @@ public class CmShopSupplierController extends JeecgController<CmShopSupplier, IC
                 throw new RuntimeException("商户用户名为空");
             }
             List<String> strings = sysBaseAPI.getRoleIdsByUsername(username);
-            supplier.setSelectedroles(strings);
+//            supplier.setSelectedroles(strings);
 
             List<String> departParentIdsByUsername = sysBaseAPI.getDepartIdsByUsername(username);
             supplier.setSelecteddeparts(departParentIdsByUsername);
@@ -269,6 +269,13 @@ public class CmShopSupplierController extends JeecgController<CmShopSupplier, IC
             }
         }
         return jo;
+    }
+
+
+    @GetMapping(value = "/querySupplierList")
+    public Result<List<CmShopSupplier>> querySupplierList() {
+        List<CmShopSupplier> list = cmShopSupplierService.list();
+        return Result.OK(list);
     }
 
 }

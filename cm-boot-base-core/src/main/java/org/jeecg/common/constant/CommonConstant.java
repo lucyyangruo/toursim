@@ -695,4 +695,8 @@ public interface CommonConstant {
     String STATE_DEFAULT = "01";
     String STATE_PASS = "10";
     String STATE_REJECT = "20";
+
+    //开户审核状态
+    String OPEN_ACCOUNT_AUDIT_SUCCESS = "3";
+    String OPEN_ACCOUNT_AUDIT_FAIL = "2";
 }

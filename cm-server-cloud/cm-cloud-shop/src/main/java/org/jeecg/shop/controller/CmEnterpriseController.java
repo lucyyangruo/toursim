@@ -1,0 +1,100 @@
+package org.jeecg.shop.controller;
+
+import org.jeecg.common.api.vo.Result;
+import org.jeecg.common.system.api.ISysBaseAPI;
+import org.jeecg.exterior.api.ICmMemberApi;
+import org.jeecg.exterior.params.*;
+import org.jeecg.exterior.vo.*;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.validation.annotation.Validated;
+import org.springframework.web.bind.annotation.*;
+import org.springframework.web.multipart.MultipartFile;
+
+@RestController
+@RequestMapping("/cmEnterprise")
+public class CmEnterpriseController {
+
+    @Autowired
+    private ICmMemberApi memberApi;
+    @Autowired
+    private ISysBaseAPI sysBaseAPI;
+
+    /**
+     * 企业会员实名开户
+     * @param param
+     * @return
+     */
+    @PostMapping("/openAnAccount")
+    public Result<CmEnterpriseMemberVo> openAnAccount(@Validated @RequestBody CmEnterpriseRealNameParam param) {
+        return Result.ok(memberApi.openAnAccount(param));
+    }
+
+    /**
+     * 企业会员实名开户结果通知
+     * @return
+     */
+    @PostMapping("/openAccountNotify")
+    public void openAccountNotify(@RequestBody String messageBody){
+        sysBaseAPI.openAccountNotify(messageBody);
+    }
+
+
+    /**
+     * 文件上传接口
+     * @param file
+     * @param fileType
+     * @return
+     */
+    @PostMapping("/payUpload")
+    public Result<CmMemberUploadVo> payUpload(@RequestParam("file") MultipartFile file, @RequestParam("fileType") String fileType) {
+        return Result.ok(memberApi.payUpload(file, fileType));
+    }
+
+    /**
+     * 会员资料补录
+     * @param param
+     * @return
+     */
+    @PostMapping("/memberInfoSupplement")
+    public Result<CmEnterpriseMemberVo> memberInfoSupplement(@Validated @RequestBody CmMemberInfoSupplementParam param) {
+        return Result.ok(memberApi.memberInfoSupplement(param));
+    }
+
+    /**
+     * 线上协议签约
+     * @param param
+     * @return
+     */
+    @PostMapping("/protocolSign")
+    public Result<CmProtocolSignVo> protocolSign(@Validated @RequestBody CmProtocolSignParam param) {
+        return Result.ok(memberApi.protocolSign(param));
+    }
+
+    /**
+     * 会员信息查询
+     * @return
+     */
+    @PostMapping("/queryMemberInfo")
+    public Result<CmMemberInfoVo> queryMemberInfo(@RequestBody CmMemberInfoParam param) {
+        return Result.ok(memberApi.queryMemberInfo(param));
+    }
+
+    /**
+     * 会员绑定手机号申请
+     * @return
+     */
+    @PostMapping("/applyBindPhone")
+    public Result<CmApplyBindPhoneVo> applyBindPhone(@Validated @RequestBody CmApplyBindPhoneParam param) {
+        return Result.ok(memberApi.applyBindPhone(param));
+    }
+
+    /**
+     * 确认绑定/解绑手机号
+     * @return
+     */
+    @PostMapping("/confirmPhoneBinding")
+    public Result<CmConfirmPhoneBindingVo> confirmPhoneBinding(@Validated @RequestBody CmConfirmPhoneBindingParam param) {
+        return Result.ok(memberApi.confirmPhoneBinding(param));
+    }
+
+}

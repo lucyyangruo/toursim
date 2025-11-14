@@ -129,7 +129,12 @@ public class CmCertificationInfo implements Serializable {
     @ApiModelProperty(value = "0表示未删除,1表示删除")
     @TableLogic
     private Integer delFlag;
-
     @TableField(exist = false)
     private Integer revenueSplit;
+    @ApiModelProperty(value = "开户状态")
+    private String openAccountState;
+    @ApiModelProperty(value = "审核时间")
+    private String openAccountAuditTime;
+    @ApiModelProperty(value = "失败原因")
+    private String openAccountAuditResult;
 }

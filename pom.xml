@@ -72,7 +72,8 @@
         <module>cm-boot-base-core</module>
         <module>cm-module-system</module>
 		<module>cm-server-cloud</module>
-    </modules>
+		<module>cm-module-exterior</module>
+	</modules>
 
 	<repositories>
 		<repository>
@@ -472,16 +473,17 @@
             <properties>
                 <!--当前环境-->
                 <profile.name>dev</profile.name>
-                <!--Nacos服务地址-->
-                <config.server-addr>183.201.231.23:8089</config.server-addr>
-				<!--Nacos配置中心命名空间,用于支持多环境.这里必须使用ID，不能使用名称,默认为空-->
-				<config.namespace>2d299e5f-d380-4ac7-867d-9308ed1c7ea5</config.namespace>
-				<!--Nacos配置分组名称-->
+<!--                <config.server-addr>183.201.231.23:8089</config.server-addr>-->
+<!--				<config.namespace>0be0ef19-0145-4ed7-a15d-3a24c9702463</config.namespace>-->
+<!--				<config.group>DEFAULT_GROUP</config.group>-->
+<!--				<config.username>nacos</config.username>-->
+<!--				<config.password>chengMai@123..</config.password>-->
+
+				<config.server-addr>192.168.10.83:8848</config.server-addr>
+				<config.namespace>8103d3aa-7a11-441f-84cb-cb6be7a2c44b</config.namespace>
 				<config.group>DEFAULT_GROUP</config.group>
-				<!--Nacos用户名-->
 				<config.username>nacos</config.username>
-				<!--Nacos密码-->
-				<config.password>chengMai@123..</config.password>
+				<config.password>nacos</config.password>
             </properties>
         </profile>
 		<!-- 测试Nacos开启鉴权、设置分组和命名空间
@@ -523,7 +525,7 @@
                 <!--Nacos服务地址-->
                 <config.server-addr>183.201.231.23:8089</config.server-addr>
 				<!--Nacos配置中心命名空间,用于支持多环境.这里必须使用ID，不能使用名称,默认为空-->
-				<config.namespace>347f0373-054d-46f6-9276-e02e3b2c8603</config.namespace>
+				<config.namespace>0be0ef19-0145-4ed7-a15d-3a24c9702463</config.namespace>
 				<!--Nacos配置分组名称-->
 				<config.group>DEFAULT_GROUP</config.group>
 				<!--Nacos用户名-->

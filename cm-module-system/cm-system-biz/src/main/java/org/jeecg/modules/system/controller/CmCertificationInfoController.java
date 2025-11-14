@@ -1,5 +1,7 @@
 package org.jeecg.modules.system.controller;
 
+import java.time.LocalDateTime;
+import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
@@ -11,6 +13,8 @@ import java.net.URLDecoder;
 import javax.servlet.http.HttpServletRequest;
 import javax.servlet.http.HttpServletResponse;
 
+import com.alibaba.fastjson.JSONObject;
+import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import org.apache.shiro.SecurityUtils;
 import org.jeecg.common.api.vo.Result;
 import org.jeecg.common.constant.CommonConstant;
@@ -25,6 +29,7 @@ import lombok.extern.slf4j.Slf4j;
 import org.jeecg.config.shiro.IgnoreAuth;
 import org.jeecg.modules.system.entity.CmCertificationInfo;
 import org.jeecg.modules.system.service.ICmCertificationInfoService;
+import org.jeecg.modules.system.vo.OpenAccountNotifyVo;
 import org.jeecgframework.poi.excel.ExcelImportUtil;
 import org.jeecgframework.poi.excel.def.NormalExcelConstants;
 import org.jeecgframework.poi.excel.entity.ExportParams;
@@ -213,4 +218,33 @@ public class CmCertificationInfoController extends JeecgController<CmCertificati
 		 return cmCertificationInfoService.certifiedEnterpriseList(certificationInfo, pageNo, pageSize);
 	 }
 
-}
+	 /**
+	  * 企业会员实名开户结果通知
+	  * @return
+	  */
+	@PostMapping(value = "/openAccountNotify")
+	public void openAccountNotify(@RequestBody String messageBody){
+		JSONObject param = JSON.parseObject(messageBody);
+		JSONObject bizData = param.getJSONObject("bizData");
+		OpenAccountNotifyVo openAccountNotifyVo = JSON.parseObject(bizData.toJSONString(), OpenAccountNotifyVo.class);
+		CmCertificationInfo certificationInfo = cmCertificationInfoService.getById(openAccountNotifyVo.getSignNum());
+		CmCertificationInfo updateCertification = new CmCertificationInfo();
+		if (oConvertUtils.isNotEmpty(certificationInfo)) {
+			if (CommonConstant.OPEN_ACCOUNT_AUDIT_SUCCESS.equals(openAccountNotifyVo.getAuditResult())) {
+				updateCertification.setOpenAccountAuditResult(openAccountNotifyVo.getAuditResultMsg());
+			}
+			try {
+				DateTimeFormatter inputFormatter = DateTimeFormatter.ofPattern("yyyyMMddHHmmss");
+				LocalDateTime dateTime = LocalDateTime.parse(openAccountNotifyVo.getAuditTime(), inputFormatter);
+				DateTimeFormatter outputFormatter = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss");
+				updateCertification.setOpenAccountAuditTime(dateTime.format(outputFormatter));
+			} catch (Exception e) {
+				updateCertification.setOpenAccountAuditTime(openAccountNotifyVo.getAuditTime());
+			}
+			updateCertification.setId(certificationInfo.getId());
+			updateCertification.setOpenAccountState(openAccountNotifyVo.getAuditResult());
+			cmCertificationInfoService.updateById(updateCertification);
+		}
+	}
+
+ }

@@ -525,5 +525,10 @@ public class SysBaseAPIFallback implements ISysBaseAPI {
         return null;
     }
 
+    @Override
+    public void openAccountNotify(String messageBody) {
+
+    }
+
 
 }

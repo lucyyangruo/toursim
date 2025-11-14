@@ -19,6 +19,7 @@ import org.jeecg.modules.system.service.ICmCertificationInfoService;
 import org.jeecg.modules.system.service.ISysRoleService;
 import org.jeecg.modules.system.service.ISysUserRoleService;
 import org.jeecg.modules.system.service.ISysUserService;
+import org.jeecg.modules.system.vo.OpenAccountNotifyVo;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
@@ -102,4 +103,5 @@ public class CmCertificationInfoServiceImpl extends ServiceImpl<CmCertificationI
         IPage<CmCertificationInfo> pageList = this.baseMapper.certifiedEnterpriseList(page, certificationInfo);
         return Result.OK(pageList);
     }
+
 }

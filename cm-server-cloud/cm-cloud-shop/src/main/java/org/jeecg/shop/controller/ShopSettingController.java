@@ -101,4 +101,24 @@ public class ShopSettingController {
         settingUtils.saveSetting(SettingEnum.TRADE.getKey(), jsonData, 0);
         return Result.OK("添加成功！");
     }
+
+    /**
+     * 分账设置查询
+     * @return
+     */
+    @GetMapping(value = "/queryDistribution")
+    public Result<JSONObject> queryDistribution() {
+        JSONObject vo = settingUtils.getSetting(SettingEnum.DISTRIBUTION.getKey(), 0);
+        return Result.OK(vo);
+    }
+
+    /**
+     * 分账设置
+     * @return
+     */
+    @PostMapping(value = "/setDistribution")
+    public Result<String> distribution(@RequestBody JSONObject jsonData, Long appId){
+        settingUtils.saveSetting(SettingEnum.DISTRIBUTION.getKey(), jsonData, 0);
+        return Result.OK("添加成功！");
+    }
 }

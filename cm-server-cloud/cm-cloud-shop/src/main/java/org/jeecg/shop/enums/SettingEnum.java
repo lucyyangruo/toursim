@@ -17,6 +17,7 @@ public enum SettingEnum {
     STORAGE("storage", "上传设置", "StorageVo"),
     SMS("sms", "短信设置", "SmsVo"),
     TRADE("trade", "交易设置", "TradeVo"),
+    DISTRIBUTION("distribution", "分账设置", "DistributionVo"),
     MPSERVICE("mp_service", "客服设置", "MpServiceVo"),
     PRINTING("printer", "打印机设置", "PrinterVo"),
     GETPHONE("getPhone", "获取手机号", "GetPhoneVo"),

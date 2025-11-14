@@ -21,4 +21,5 @@ spring:
     import:
       - optional:nacos:cm.yaml
       - optional:nacos:cm-business-dev.yaml
+      - optional:nacos:cm-payment-dev.yaml
       - optional:nacos:${spring.application.name}.yaml

@@ -877,4 +877,7 @@ public interface ISysBaseAPI extends CommonAPI {
 
     @RequestMapping(value = "/sys/user/updateUser", method = RequestMethod.POST)
     String updateUser(@RequestBody JSONObject jsonObject);
+
+    @PostMapping(value = "/sys/system/cmCertificationInfo/openAccountNotify")
+    void openAccountNotify(@RequestBody String messageBody);
 }

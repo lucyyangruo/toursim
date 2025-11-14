@@ -17,6 +17,7 @@ import java.time.temporal.ChronoUnit;
 import java.util.Calendar;
 import java.util.Date;
 import java.util.GregorianCalendar;
+import java.util.Random;
 
 import static cn.hutool.core.date.TemporalAccessorUtil.format;
 
@@ -655,6 +656,11 @@ public class DateUtils extends PropertyEditorSupport {
 
     public static Long getCurrentTimestamp() {
         return Long.valueOf(DateUtils.yyyymmddhhmmss.get().format(new Date()));
+    }
+
+    public static String genReqTraceNum()
+    {
+        return new SimpleDateFormat(DateUtils.yyyymmddhhmmss.get().format(new Date())).format(new Date()) + (new Random().nextInt(9000) + 1000);
     }
 
     /**

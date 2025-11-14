@@ -4,6 +4,7 @@ import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.baomidou.mybatisplus.extension.service.IService;
 import org.jeecg.common.api.vo.Result;
 import org.jeecg.modules.system.entity.CmCertificationInfo;
+import org.jeecg.modules.system.vo.OpenAccountNotifyVo;
 
 /**
  * @Description: cm_certification_info
