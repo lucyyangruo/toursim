@@ -1,7 +1,10 @@
 package org.jeecg.inventory.service;
 
+import com.baomidou.mybatisplus.core.metadata.IPage;
+import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import org.jeecg.inventory.entity.CmInventoryAgreement;
 import com.baomidou.mybatisplus.extension.service.IService;
+import org.jeecg.inventory.params.CmInventoryAgreementParam;
 
 /**
  * @Description: cm_inventory_agreement
@@ -11,4 +14,8 @@ import com.baomidou.mybatisplus.extension.service.IService;
  */
 public interface ICmInventoryAgreementService extends IService<CmInventoryAgreement> {
 
+    /**
+     * 分页查询
+     */
+    IPage<CmInventoryAgreementParam> getPage(Page<CmInventoryAgreement> page, CmInventoryAgreementParam cmInventoryAgreement);
 }

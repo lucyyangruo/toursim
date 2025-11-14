@@ -4,6 +4,7 @@ import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import org.jeecg.inventory.entity.CmInventoryProductArchive;
 import org.jeecg.inventory.mapper.CmInventoryProductArchiveMapper;
+import org.jeecg.inventory.params.CmInventoryProductArchiveParam;
 import org.jeecg.inventory.service.ICmInventoryProductArchiveService;
 import org.springframework.stereotype.Service;
 
@@ -22,7 +23,7 @@ public class CmInventoryProductArchiveServiceImpl extends ServiceImpl<CmInventor
      * 获取列表
      */
     @Override
-    public IPage<CmInventoryProductArchive> getPage(Page<CmInventoryProductArchive> page, CmInventoryProductArchive cmInventoryProductArchive) {
+    public IPage<CmInventoryProductArchiveParam> getPage(Page<CmInventoryProductArchive> page, CmInventoryProductArchive cmInventoryProductArchive) {
         return this.baseMapper.getPage(page, cmInventoryProductArchive);
     }
 

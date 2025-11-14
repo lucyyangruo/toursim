@@ -9,7 +9,10 @@ import java.io.UnsupportedEncodingException;
 import java.net.URLDecoder;
 import javax.servlet.http.HttpServletRequest;
 import javax.servlet.http.HttpServletResponse;
+
+import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import org.jeecg.common.api.vo.Result;
+import org.jeecg.common.constant.CommonConstant;
 import org.jeecg.common.system.query.QueryGenerator;
 import org.jeecg.common.util.oConvertUtils;
 import org.jeecg.inventory.entity.CmInventoryDeviceType;
@@ -50,7 +53,7 @@ import org.apache.shiro.authz.annotation.RequiresPermissions;
 public class CmInventoryDeviceTypeController extends JeecgController<CmInventoryDeviceType, ICmInventoryDeviceTypeService> {
 	@Autowired
 	private ICmInventoryDeviceTypeService cmInventoryDeviceTypeService;
-	
+
 	/**
 	 * 分页列表查询
 	 *
@@ -67,12 +70,12 @@ public class CmInventoryDeviceTypeController extends JeecgController<CmInventory
 								   @RequestParam(name="pageNo", defaultValue="1") Integer pageNo,
 								   @RequestParam(name="pageSize", defaultValue="10") Integer pageSize,
 								   HttpServletRequest req) {
-		QueryWrapper<CmInventoryDeviceType> queryWrapper = QueryGenerator.initQueryWrapper(cmInventoryDeviceType, req.getParameterMap());
-		Page<CmInventoryDeviceType> page = new Page<CmInventoryDeviceType>(pageNo, pageSize);
-		IPage<CmInventoryDeviceType> pageList = cmInventoryDeviceTypeService.page(page, queryWrapper);
+		// QueryWrapper<CmInventoryDeviceType> queryWrapper = QueryGenerator.initQueryWrapper(cmInventoryDeviceType, req.getParameterMap());
+		Page<CmInventoryDeviceType> page = new Page<>(pageNo, pageSize);
+		IPage<CmInventoryDeviceType> pageList = cmInventoryDeviceTypeService.getPage(page, cmInventoryDeviceType);
 		return Result.OK(pageList);
 	}
-	
+
 	/**
 	 *   添加
 	 *
@@ -87,7 +90,7 @@ public class CmInventoryDeviceTypeController extends JeecgController<CmInventory
 		cmInventoryDeviceTypeService.save(cmInventoryDeviceType);
 		return Result.OK("添加成功！");
 	}
-	
+
 	/**
 	 *  编辑
 	 *
@@ -102,7 +105,7 @@ public class CmInventoryDeviceTypeController extends JeecgController<CmInventory
 		cmInventoryDeviceTypeService.updateById(cmInventoryDeviceType);
 		return Result.OK("编辑成功!");
 	}
-	
+
 	/**
 	 *   通过id删除
 	 *
@@ -117,7 +120,7 @@ public class CmInventoryDeviceTypeController extends JeecgController<CmInventory
 		cmInventoryDeviceTypeService.removeById(id);
 		return Result.OK("删除成功!");
 	}
-	
+
 	/**
 	 *  批量删除
 	 *
@@ -132,7 +135,7 @@ public class CmInventoryDeviceTypeController extends JeecgController<CmInventory
 		this.cmInventoryDeviceTypeService.removeByIds(Arrays.asList(ids.split(",")));
 		return Result.OK("批量删除成功!");
 	}
-	
+
 	/**
 	 * 通过id查询
 	 *
@@ -180,5 +183,18 @@ public class CmInventoryDeviceTypeController extends JeecgController<CmInventory
 		List<CmInventoryDeviceType> y = cmInventoryDeviceTypeService.list(new QueryWrapper<CmInventoryDeviceType>().lambda().eq(CmInventoryDeviceType::getEnable, "Y"));
 		return Result.ok(y);
 	}
+
+	 /**
+	  * 下拉选项列表
+	  */
+	 @GetMapping("/getDeviceTypeSelectList")
+	 public Result<?> getDeviceTypeSelectList(){
+		 LambdaQueryWrapper<CmInventoryDeviceType> wrapper = new QueryWrapper<CmInventoryDeviceType>()
+				 .lambda()
+				 .eq(CmInventoryDeviceType::getEnable, "Y")
+				 .eq(CmInventoryDeviceType::getDelFlag, CommonConstant.DEL_FLAG_0);
+		 List<CmInventoryDeviceType> y = cmInventoryDeviceTypeService.list(wrapper);
+		 return Result.ok(y);
+	 }
 
 }

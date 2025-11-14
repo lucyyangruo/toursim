@@ -50,7 +50,7 @@ import org.apache.shiro.authz.annotation.RequiresPermissions;
 public class CmInventoryWarehouseController extends JeecgController<CmInventoryWarehouse, ICmInventoryWarehouseService> {
 	@Autowired
 	private ICmInventoryWarehouseService cmInventoryWarehouseService;
-	
+
 	/**
 	 * 分页列表查询
 	 *
@@ -67,12 +67,12 @@ public class CmInventoryWarehouseController extends JeecgController<CmInventoryW
 								   @RequestParam(name="pageNo", defaultValue="1") Integer pageNo,
 								   @RequestParam(name="pageSize", defaultValue="10") Integer pageSize,
 								   HttpServletRequest req) {
-		QueryWrapper<CmInventoryWarehouse> queryWrapper = QueryGenerator.initQueryWrapper(cmInventoryWarehouse, req.getParameterMap());
-		Page<CmInventoryWarehouse> page = new Page<CmInventoryWarehouse>(pageNo, pageSize);
-		IPage<CmInventoryWarehouse> pageList = cmInventoryWarehouseService.page(page, queryWrapper);
+		// QueryWrapper<CmInventoryWarehouse> queryWrapper = QueryGenerator.initQueryWrapper(cmInventoryWarehouse, req.getParameterMap());
+		Page<CmInventoryWarehouse> page = new Page<>(pageNo, pageSize);
+		IPage<CmInventoryWarehouse> pageList = cmInventoryWarehouseService.getPage(page, cmInventoryWarehouse);
 		return Result.OK(pageList);
 	}
-	
+
 	/**
 	 *   添加
 	 *
@@ -84,10 +84,10 @@ public class CmInventoryWarehouseController extends JeecgController<CmInventoryW
 	@RequiresPermissions("inventory:cm_inventory_warehouse:add")
 	@PostMapping(value = "/add")
 	public Result<String> add(@RequestBody CmInventoryWarehouse cmInventoryWarehouse) {
-		cmInventoryWarehouseService.save(cmInventoryWarehouse);
-		return Result.OK("添加成功！");
+		return cmInventoryWarehouseService.saveWarehouse(cmInventoryWarehouse);
+		/// return Result.OK("添加成功！");
 	}
-	
+
 	/**
 	 *  编辑
 	 *
@@ -99,10 +99,10 @@ public class CmInventoryWarehouseController extends JeecgController<CmInventoryW
 	@RequiresPermissions("inventory:cm_inventory_warehouse:edit")
 	@RequestMapping(value = "/edit", method = {RequestMethod.PUT,RequestMethod.POST})
 	public Result<String> edit(@RequestBody CmInventoryWarehouse cmInventoryWarehouse) {
-		cmInventoryWarehouseService.updateById(cmInventoryWarehouse);
-		return Result.OK("编辑成功!");
+		return cmInventoryWarehouseService.updateWarehouseById(cmInventoryWarehouse);
+		// return Result.OK("编辑成功!");
 	}
-	
+
 	/**
 	 *   通过id删除
 	 *
@@ -117,7 +117,7 @@ public class CmInventoryWarehouseController extends JeecgController<CmInventoryW
 		cmInventoryWarehouseService.removeById(id);
 		return Result.OK("删除成功!");
 	}
-	
+
 	/**
 	 *  批量删除
 	 *
@@ -132,7 +132,7 @@ public class CmInventoryWarehouseController extends JeecgController<CmInventoryW
 		this.cmInventoryWarehouseService.removeByIds(Arrays.asList(ids.split(",")));
 		return Result.OK("批量删除成功!");
 	}
-	
+
 	/**
 	 * 通过id查询
 	 *

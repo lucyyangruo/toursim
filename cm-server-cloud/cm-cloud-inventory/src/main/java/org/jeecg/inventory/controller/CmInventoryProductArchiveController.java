@@ -13,6 +13,7 @@ import org.jeecg.common.api.vo.Result;
 import org.jeecg.common.system.query.QueryGenerator;
 import org.jeecg.common.util.oConvertUtils;
 import org.jeecg.inventory.entity.CmInventoryProductArchive;
+import org.jeecg.inventory.params.CmInventoryProductArchiveParam;
 import org.jeecg.inventory.service.ICmInventoryProductArchiveService;
 
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
@@ -63,14 +64,14 @@ public class CmInventoryProductArchiveController extends JeecgController<CmInven
 	//@AutoLog(value = "商品档案-分页列表查询")
 	@ApiOperation(value="商品档案-分页列表查询", notes="商品档案-分页列表查询")
 	@GetMapping(value = "/list")
-	public Result<IPage<CmInventoryProductArchive>> queryPageList(CmInventoryProductArchive cmInventoryProductArchive,
+	public Result<IPage<CmInventoryProductArchiveParam>> queryPageList(CmInventoryProductArchive cmInventoryProductArchive,
 								   @RequestParam(name="pageNo", defaultValue="1") Integer pageNo,
 								   @RequestParam(name="pageSize", defaultValue="10") Integer pageSize,
 								   HttpServletRequest req) {
 		// QueryWrapper<CmInventoryProductArchive> queryWrapper = QueryGenerator.initQueryWrapper(cmInventoryProductArchive, req.getParameterMap());
 		Page<CmInventoryProductArchive> page = new Page<>(pageNo, pageSize);
 		// IPage<CmInventoryProductArchive> pageList = cmInventoryProductArchiveService.page(page, queryWrapper);
-		IPage<CmInventoryProductArchive> pageList = cmInventoryProductArchiveService.getPage(page, cmInventoryProductArchive);
+		IPage<CmInventoryProductArchiveParam> pageList = cmInventoryProductArchiveService.getPage(page, cmInventoryProductArchive);
 		return Result.OK(pageList);
 	}
 

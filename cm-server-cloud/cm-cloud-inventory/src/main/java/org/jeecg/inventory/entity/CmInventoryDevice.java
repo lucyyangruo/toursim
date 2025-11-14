@@ -58,9 +58,9 @@ public class CmInventoryDevice implements Serializable {
     @ApiModelProperty(value = "图片")
     private String image;
 	/**购入时间*/
-	@Excel(name = "购入时间", width = 20, format = "yyyy-MM-dd HH:mm:ss")
-	@JsonFormat(timezone = "GMT+8",pattern = "yyyy-MM-dd HH:mm:ss")
-    @DateTimeFormat(pattern="yyyy-MM-dd HH:mm:ss")
+	@Excel(name = "购入时间", width = 20, format = "yyyy-MM-dd")
+	@JsonFormat(timezone = "GMT+8",pattern = "yyyy-MM-dd")
+    @DateTimeFormat(pattern="yyyy-MM-dd")
     @ApiModelProperty(value = "购入时间")
     private Date purchaseDate;
 	/**设备状态*/

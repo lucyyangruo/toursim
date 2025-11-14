@@ -3,6 +3,7 @@ package org.jeecg.inventory.service.impl;
 import com.alibaba.fastjson.JSONObject;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
+import com.baomidou.mybatisplus.core.toolkit.IdWorker;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import org.jeecg.common.constant.CommonConstant;
 import org.jeecg.common.exception.JeecgBootException;
@@ -37,11 +38,13 @@ public class CmInventoryProductCategoryServiceImpl extends ServiceImpl<CmInvento
 
     @Override
     public void addCmInventoryProductCategory(CmInventoryProductCategory cmShopProductCategory) {
+        String id = String.valueOf(IdWorker.getId());
+        cmShopProductCategory.setId(id);
         //新增时设置hasChild为0
         cmShopProductCategory.setHasChild(ICmInventoryProductCategoryService.NOCHILD);
         if (oConvertUtils.isEmpty(cmShopProductCategory.getParentId())) {
             cmShopProductCategory.setParentId(ICmInventoryProductCategoryService.ROOT_PID_VALUE);
-             cmShopProductCategory.setParentIds(ICmInventoryProductCategoryService.ROOT_PID_VALUE);
+            cmShopProductCategory.setParentIds(ICmInventoryProductCategoryService.ROOT_PID_VALUE + "," + id);
         } else {
             //如果当前节点父ID不为空 则设置父节点的hasChildren 为1
             CmInventoryProductCategory parent = baseMapper.selectById(cmShopProductCategory.getParentId());
@@ -49,7 +52,7 @@ public class CmInventoryProductCategoryServiceImpl extends ServiceImpl<CmInvento
                 parent.setHasChild("1");
                 baseMapper.updateById(parent);
             }
-            cmShopProductCategory.setParentIds(parent.getParentIds() + parent.getId());
+            cmShopProductCategory.setParentIds(parent.getParentIds() + "," + id);
         }
         baseMapper.insert(cmShopProductCategory);
         initProductCategoryRedis(cmShopProductCategory.getType());

@@ -13,6 +13,7 @@ import org.jeecg.common.api.vo.Result;
 import org.jeecg.common.system.query.QueryGenerator;
 import org.jeecg.common.util.oConvertUtils;
 import org.jeecg.inventory.entity.CmInventoryAgreement;
+import org.jeecg.inventory.params.CmInventoryAgreementParam;
 import org.jeecg.inventory.service.ICmInventoryAgreementService;
 
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
@@ -50,7 +51,7 @@ import org.apache.shiro.authz.annotation.RequiresPermissions;
 public class CmInventoryAgreementController extends JeecgController<CmInventoryAgreement, ICmInventoryAgreementService> {
 	@Autowired
 	private ICmInventoryAgreementService cmInventoryAgreementService;
-	
+
 	/**
 	 * 分页列表查询
 	 *
@@ -63,16 +64,16 @@ public class CmInventoryAgreementController extends JeecgController<CmInventoryA
 	//@AutoLog(value = "cm_inventory_agreement-分页列表查询")
 	@ApiOperation(value="cm_inventory_agreement-分页列表查询", notes="cm_inventory_agreement-分页列表查询")
 	@GetMapping(value = "/list")
-	public Result<IPage<CmInventoryAgreement>> queryPageList(CmInventoryAgreement cmInventoryAgreement,
+	public Result<IPage<CmInventoryAgreementParam>> queryPageList(CmInventoryAgreementParam cmInventoryAgreement,
 								   @RequestParam(name="pageNo", defaultValue="1") Integer pageNo,
 								   @RequestParam(name="pageSize", defaultValue="10") Integer pageSize,
 								   HttpServletRequest req) {
-		QueryWrapper<CmInventoryAgreement> queryWrapper = QueryGenerator.initQueryWrapper(cmInventoryAgreement, req.getParameterMap());
-		Page<CmInventoryAgreement> page = new Page<CmInventoryAgreement>(pageNo, pageSize);
-		IPage<CmInventoryAgreement> pageList = cmInventoryAgreementService.page(page, queryWrapper);
+		// QueryWrapper<CmInventoryAgreement> queryWrapper = QueryGenerator.initQueryWrapper(cmInventoryAgreement, req.getParameterMap());
+		Page<CmInventoryAgreement> page = new Page<>(pageNo, pageSize);
+		IPage<CmInventoryAgreementParam> pageList = cmInventoryAgreementService.getPage(page, cmInventoryAgreement);
 		return Result.OK(pageList);
 	}
-	
+
 	/**
 	 *   添加
 	 *
@@ -87,7 +88,7 @@ public class CmInventoryAgreementController extends JeecgController<CmInventoryA
 		cmInventoryAgreementService.save(cmInventoryAgreement);
 		return Result.OK("添加成功！");
 	}
-	
+
 	/**
 	 *  编辑
 	 *
@@ -102,7 +103,7 @@ public class CmInventoryAgreementController extends JeecgController<CmInventoryA
 		cmInventoryAgreementService.updateById(cmInventoryAgreement);
 		return Result.OK("编辑成功!");
 	}
-	
+
 	/**
 	 *   通过id删除
 	 *
@@ -117,7 +118,7 @@ public class CmInventoryAgreementController extends JeecgController<CmInventoryA
 		cmInventoryAgreementService.removeById(id);
 		return Result.OK("删除成功!");
 	}
-	
+
 	/**
 	 *  批量删除
 	 *
@@ -132,7 +133,7 @@ public class CmInventoryAgreementController extends JeecgController<CmInventoryA
 		this.cmInventoryAgreementService.removeByIds(Arrays.asList(ids.split(",")));
 		return Result.OK("批量删除成功!");
 	}
-	
+
 	/**
 	 * 通过id查询
 	 *

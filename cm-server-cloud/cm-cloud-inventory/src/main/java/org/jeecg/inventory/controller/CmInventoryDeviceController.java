@@ -50,7 +50,7 @@ import org.apache.shiro.authz.annotation.RequiresPermissions;
 public class CmInventoryDeviceController extends JeecgController<CmInventoryDevice, ICmInventoryDeviceService> {
 	@Autowired
 	private ICmInventoryDeviceService cmInventoryDeviceService;
-	
+
 	/**
 	 * 分页列表查询
 	 *
@@ -67,12 +67,12 @@ public class CmInventoryDeviceController extends JeecgController<CmInventoryDevi
 								   @RequestParam(name="pageNo", defaultValue="1") Integer pageNo,
 								   @RequestParam(name="pageSize", defaultValue="10") Integer pageSize,
 								   HttpServletRequest req) {
-		QueryWrapper<CmInventoryDevice> queryWrapper = QueryGenerator.initQueryWrapper(cmInventoryDevice, req.getParameterMap());
-		Page<CmInventoryDevice> page = new Page<CmInventoryDevice>(pageNo, pageSize);
-		IPage<CmInventoryDevice> pageList = cmInventoryDeviceService.page(page, queryWrapper);
+		// QueryWrapper<CmInventoryDevice> queryWrapper = QueryGenerator.initQueryWrapper(cmInventoryDevice, req.getParameterMap());
+		Page<CmInventoryDevice> page = new Page<>(pageNo, pageSize);
+		IPage<CmInventoryDevice> pageList = cmInventoryDeviceService.getPage(page, cmInventoryDevice);
 		return Result.OK(pageList);
 	}
-	
+
 	/**
 	 *   添加
 	 *
@@ -87,7 +87,7 @@ public class CmInventoryDeviceController extends JeecgController<CmInventoryDevi
 		cmInventoryDeviceService.save(cmInventoryDevice);
 		return Result.OK("添加成功！");
 	}
-	
+
 	/**
 	 *  编辑
 	 *
@@ -102,7 +102,7 @@ public class CmInventoryDeviceController extends JeecgController<CmInventoryDevi
 		cmInventoryDeviceService.updateById(cmInventoryDevice);
 		return Result.OK("编辑成功!");
 	}
-	
+
 	/**
 	 *   通过id删除
 	 *
@@ -117,7 +117,7 @@ public class CmInventoryDeviceController extends JeecgController<CmInventoryDevi
 		cmInventoryDeviceService.removeById(id);
 		return Result.OK("删除成功!");
 	}
-	
+
 	/**
 	 *  批量删除
 	 *
@@ -132,7 +132,7 @@ public class CmInventoryDeviceController extends JeecgController<CmInventoryDevi
 		this.cmInventoryDeviceService.removeByIds(Arrays.asList(ids.split(",")));
 		return Result.OK("批量删除成功!");
 	}
-	
+
 	/**
 	 * 通过id查询
 	 *

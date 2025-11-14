@@ -13,6 +13,7 @@ import org.jeecg.common.api.vo.Result;
 import org.jeecg.common.system.query.QueryGenerator;
 import org.jeecg.common.util.oConvertUtils;
 import org.jeecg.inventory.entity.CmInventoryInventory;
+import org.jeecg.inventory.params.CmInventoryInventoryParam;
 import org.jeecg.inventory.service.ICmInventoryInventoryService;
 
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
@@ -50,7 +51,7 @@ import org.apache.shiro.authz.annotation.RequiresPermissions;
 public class CmInventoryInventoryController extends JeecgController<CmInventoryInventory, ICmInventoryInventoryService> {
 	@Autowired
 	private ICmInventoryInventoryService cmInventoryInventoryService;
-	
+
 	/**
 	 * 分页列表查询
 	 *
@@ -63,16 +64,16 @@ public class CmInventoryInventoryController extends JeecgController<CmInventoryI
 	//@AutoLog(value = "库存-分页列表查询")
 	@ApiOperation(value="库存-分页列表查询", notes="库存-分页列表查询")
 	@GetMapping(value = "/list")
-	public Result<IPage<CmInventoryInventory>> queryPageList(CmInventoryInventory cmInventoryInventory,
-								   @RequestParam(name="pageNo", defaultValue="1") Integer pageNo,
-								   @RequestParam(name="pageSize", defaultValue="10") Integer pageSize,
-								   HttpServletRequest req) {
-		QueryWrapper<CmInventoryInventory> queryWrapper = QueryGenerator.initQueryWrapper(cmInventoryInventory, req.getParameterMap());
-		Page<CmInventoryInventory> page = new Page<CmInventoryInventory>(pageNo, pageSize);
-		IPage<CmInventoryInventory> pageList = cmInventoryInventoryService.page(page, queryWrapper);
+	public Result<IPage<CmInventoryInventoryParam>> queryPageList(CmInventoryInventoryParam cmInventoryInventory,
+															 @RequestParam(name="pageNo", defaultValue="1") Integer pageNo,
+															 @RequestParam(name="pageSize", defaultValue="10") Integer pageSize,
+															 HttpServletRequest req) {
+		// QueryWrapper<CmInventoryInventory> queryWrapper = QueryGenerator.initQueryWrapper(cmInventoryInventory, req.getParameterMap());
+		Page<CmInventoryInventoryParam> page = new Page<>(pageNo, pageSize);
+		IPage<CmInventoryInventoryParam> pageList = cmInventoryInventoryService.getPage(page, cmInventoryInventory);
 		return Result.OK(pageList);
 	}
-	
+
 	/**
 	 *   添加
 	 *
@@ -87,7 +88,7 @@ public class CmInventoryInventoryController extends JeecgController<CmInventoryI
 		cmInventoryInventoryService.save(cmInventoryInventory);
 		return Result.OK("添加成功！");
 	}
-	
+
 	/**
 	 *  编辑
 	 *
@@ -102,7 +103,7 @@ public class CmInventoryInventoryController extends JeecgController<CmInventoryI
 		cmInventoryInventoryService.updateById(cmInventoryInventory);
 		return Result.OK("编辑成功!");
 	}
-	
+
 	/**
 	 *   通过id删除
 	 *
@@ -117,7 +118,7 @@ public class CmInventoryInventoryController extends JeecgController<CmInventoryI
 		cmInventoryInventoryService.removeById(id);
 		return Result.OK("删除成功!");
 	}
-	
+
 	/**
 	 *  批量删除
 	 *
@@ -132,7 +133,7 @@ public class CmInventoryInventoryController extends JeecgController<CmInventoryI
 		this.cmInventoryInventoryService.removeByIds(Arrays.asList(ids.split(",")));
 		return Result.OK("批量删除成功!");
 	}
-	
+
 	/**
 	 * 通过id查询
 	 *

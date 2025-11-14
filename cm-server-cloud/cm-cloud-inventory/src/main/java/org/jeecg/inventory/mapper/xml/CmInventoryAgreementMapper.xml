@@ -2,4 +2,17 @@
 <!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
 <mapper namespace="org.jeecg.inventory.mapper.CmInventoryAgreementMapper">
 
+    <select id="getPage" resultType="org.jeecg.inventory.params.CmInventoryAgreementParam">
+        select ia.*, cis.name supplierName from cm_inventory_agreement ia left join cm_inventory_supplier cis on ia.supplier_id = cis.id
+        <where>
+            ia.del_flag = 0
+            <if test="agreement.supplierName != null and agreement.supplierName != ''">
+                and cis.name like concat('%',#{agreement.supplierName},'%')
+            </if>
+            <if test="agreement.agreementName != null and agreement.agreementName != ''">
+                and ia.agreement_name like concat('%',#{agreement.agreementName},'%')
+            </if>
+        </where>
+    </select>
+
 </mapper>
