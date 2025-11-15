@@ -68,8 +68,8 @@ public class CmInventoryInventoryParam implements Serializable {
     private Integer delFlag;
     /**订单编码*/
     @ApiModelProperty(value = "订单编码")
-    private Integer orderCode;
+    private String orderCode;
     /**订单名称*/
     @ApiModelProperty(value = "订单名称")
-    private Integer orderName;
+    private String orderName;
 }

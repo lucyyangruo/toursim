@@ -49,18 +49,14 @@ public class CmInventoryOrder implements Serializable {
 	@Excel(name = "订单编码", width = 15)
     @ApiModelProperty(value = "订单编码")
     private java.lang.String orderCode;
-	/**订单时间*/
-	@Excel(name = "订单时间", width = 20, format = "yyyy-MM-dd HH:mm:ss")
-	@JsonFormat(timezone = "GMT+8",pattern = "yyyy-MM-dd HH:mm:ss")
-    @DateTimeFormat(pattern="yyyy-MM-dd HH:mm:ss")
-    @ApiModelProperty(value = "订单时间")
-    private java.util.Date orderDate;
 	/**预计交货日期*/
 	@Excel(name = "预计交货日期", width = 15, format = "yyyy-MM-dd")
 	@JsonFormat(timezone = "GMT+8",pattern = "yyyy-MM-dd")
     @DateTimeFormat(pattern="yyyy-MM-dd")
     @ApiModelProperty(value = "预计交货日期")
     private java.util.Date estimatedDelivery;
+    @Dict(dicCode = "procurement_order_status")
+    private String orderStatus;
 	/**金额*/
 	@Excel(name = "金额", width = 15)
     @ApiModelProperty(value = "金额")
@@ -69,27 +65,29 @@ public class CmInventoryOrder implements Serializable {
 	@Excel(name = "交货地址", width = 15)
     @ApiModelProperty(value = "交货地址")
     private java.lang.String deliveryAddress;
-	/**备注*/
-	@Excel(name = "备注", width = 15)
+    /**备注*/
+    @Excel(name = "备注", width = 15)
     @ApiModelProperty(value = "备注")
-    private java.lang.String remark;
-	/**创建人ID*/
-	@Excel(name = "创建人ID", width = 15)
-    @ApiModelProperty(value = "创建人ID")
-    private java.lang.String createId;
-	/**创建时间*/
+    private String remark;
+    /**创建人*/
+    @ApiModelProperty(value = "创建人")
+    private String createBy;
+    /**创建时间*/
+    @JsonFormat(timezone = "GMT+8",pattern = "yyyy-MM-dd HH:mm:ss")
+    @DateTimeFormat(pattern="yyyy-MM-dd HH:mm:ss")
     @ApiModelProperty(value = "创建时间")
-    private java.lang.String createTime;
-	/**修改人ID*/
-	@Excel(name = "修改人ID", width = 15)
-    @ApiModelProperty(value = "修改人ID")
-    private java.lang.String updateId;
-	/**修改时间*/
+    private Date createTime;
+    /**修改人*/
+    @ApiModelProperty(value = "修改人")
+    private String updateBy;
+    /**修改时间*/
+    @JsonFormat(timezone = "GMT+8",pattern = "yyyy-MM-dd HH:mm:ss")
+    @DateTimeFormat(pattern="yyyy-MM-dd HH:mm:ss")
     @ApiModelProperty(value = "修改时间")
-    private java.lang.String updateTime;
-	/**0表示未删除,1表示删除*/
-	@Excel(name = "0表示未删除,1表示删除", width = 15)
+    private Date updateTime;
+    /**0表示未删除,1表示删除*/
+    @Excel(name = "0表示未删除,1表示删除", width = 15)
     @ApiModelProperty(value = "0表示未删除,1表示删除")
     @TableLogic
-    private java.lang.Integer delFlag;
+    private Integer delFlag;
 }

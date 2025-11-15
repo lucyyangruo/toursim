@@ -1,6 +1,8 @@
 package org.jeecg.inventory.controller;
 
+import java.text.SimpleDateFormat;
 import java.util.Arrays;
+import java.util.Date;
 import java.util.List;
 import java.util.Map;
 import java.util.stream.Collectors;
@@ -177,7 +179,9 @@ public class CmInventoryProcurementPlanController extends JeecgController<CmInve
 
 	@GetMapping("/queryList")
 	public Result<?> queryList(){
-		List<CmInventoryProcurementPlan> list = cmInventoryProcurementPlanService.list();
+		SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd");
+		String today = sdf.format(new Date());
+		List<CmInventoryProcurementPlan> list = cmInventoryProcurementPlanService.list(new QueryWrapper<CmInventoryProcurementPlan>().lambda().gt(CmInventoryProcurementPlan::getPlanDate,today));
 		return Result.ok(list);
 	}
 

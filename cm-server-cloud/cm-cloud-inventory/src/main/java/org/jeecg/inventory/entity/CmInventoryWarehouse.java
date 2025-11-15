@@ -52,10 +52,10 @@ public class CmInventoryWarehouse implements Serializable {
 	@Excel(name = "联系电话", width = 15)
     @ApiModelProperty(value = "联系电话")
     private java.lang.String phone;
-	/**备注*/
-	@Excel(name = "备注", width = 15)
+    /**备注*/
+    @Excel(name = "备注", width = 15)
     @ApiModelProperty(value = "备注")
-    private java.lang.String remark;
+    private String remark;
     /**创建人*/
     @ApiModelProperty(value = "创建人")
     private String createBy;

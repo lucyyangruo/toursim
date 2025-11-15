@@ -11,4 +11,6 @@ import com.baomidou.mybatisplus.extension.service.IService;
  */
 public interface ICmInventoryOrderService extends IService<CmInventoryOrder> {
 
+    void add(CmInventoryOrder cmInventoryOrder);
+
 }

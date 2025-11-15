@@ -84,7 +84,7 @@ public class CmInventoryOrderController extends JeecgController<CmInventoryOrder
 	@RequiresPermissions("inventory:cm_inventory_order:add")
 	@PostMapping(value = "/add")
 	public Result<String> add(@RequestBody CmInventoryOrder cmInventoryOrder) {
-		cmInventoryOrderService.save(cmInventoryOrder);
+		cmInventoryOrderService.add(cmInventoryOrder);
 		return Result.OK("添加成功！");
 	}
 	
@@ -174,5 +174,21 @@ public class CmInventoryOrderController extends JeecgController<CmInventoryOrder
     public Result<?> importExcel(HttpServletRequest request, HttpServletResponse response) {
         return super.importExcel(request, response, CmInventoryOrder.class);
     }
+
+
+	/**
+     * 修改状态
+     */
+	@PostMapping("/modifyStatus")
+	public Result<?> modifyStatus(@RequestBody CmInventoryOrder cmInventoryOrder){
+		cmInventoryOrderService.updateById(cmInventoryOrder);
+		return Result.OK("编辑成功");
+	}
+
+
+	@GetMapping("/getOrderList")
+	public Result<?> getOrderList(){
+		return Result.OK(cmInventoryOrderService.list(new QueryWrapper<CmInventoryOrder>().lambda().eq(CmInventoryOrder::getOrderStatus,"2")));
+	}
 
 }

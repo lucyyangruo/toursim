@@ -50,6 +50,10 @@ public class CmInventoryProcurementPlan implements Serializable {
     @DateTimeFormat(pattern="yyyy-MM-dd")
     @ApiModelProperty(value = "计划采购日期")
     private Date planDate;
+    /**预计到货时间*/
+    @DateTimeFormat(pattern="yyyy-MM-dd")
+    @JsonFormat(timezone = "GMT+8",pattern = "yyyy-MM-dd")
+    private Date eta;
 	/**计划采购金额*/
 	@Excel(name = "计划采购金额", width = 15)
     @ApiModelProperty(value = "计划采购金额")
@@ -59,28 +63,28 @@ public class CmInventoryProcurementPlan implements Serializable {
     @ApiModelProperty(value = "供应商id")
     @Dict(dictTable = "cm_inventory_supplier", dicText = "name", dicCode = "id",ds = "slave")
     private String supplier;
-	/**备注*/
-	@Excel(name = "备注", width = 15)
+    /**备注*/
+    @Excel(name = "备注", width = 15)
     @ApiModelProperty(value = "备注")
     private String remark;
-	/**创建人*/
+    /**创建人*/
     @ApiModelProperty(value = "创建人")
     private String createBy;
-	/**创建时间*/
-	@JsonFormat(timezone = "GMT+8",pattern = "yyyy-MM-dd HH:mm:ss")
+    /**创建时间*/
+    @JsonFormat(timezone = "GMT+8",pattern = "yyyy-MM-dd HH:mm:ss")
     @DateTimeFormat(pattern="yyyy-MM-dd HH:mm:ss")
     @ApiModelProperty(value = "创建时间")
     private Date createTime;
-	/**修改人*/
+    /**修改人*/
     @ApiModelProperty(value = "修改人")
     private String updateBy;
-	/**修改时间*/
-	@JsonFormat(timezone = "GMT+8",pattern = "yyyy-MM-dd HH:mm:ss")
+    /**修改时间*/
+    @JsonFormat(timezone = "GMT+8",pattern = "yyyy-MM-dd HH:mm:ss")
     @DateTimeFormat(pattern="yyyy-MM-dd HH:mm:ss")
     @ApiModelProperty(value = "修改时间")
     private Date updateTime;
-	/**0表示未删除,1表示删除*/
-	@Excel(name = "0表示未删除,1表示删除", width = 15)
+    /**0表示未删除,1表示删除*/
+    @Excel(name = "0表示未删除,1表示删除", width = 15)
     @ApiModelProperty(value = "0表示未删除,1表示删除")
     @TableLogic
     private Integer delFlag;

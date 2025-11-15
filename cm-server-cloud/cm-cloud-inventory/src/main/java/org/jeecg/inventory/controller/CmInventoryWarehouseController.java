@@ -175,4 +175,10 @@ public class CmInventoryWarehouseController extends JeecgController<CmInventoryW
         return super.importExcel(request, response, CmInventoryWarehouse.class);
     }
 
+
+	@GetMapping("/getWarehouseList")
+    public Result<?> getWarehouseList(){
+		return Result.OK(cmInventoryWarehouseService.list());
+	}
+
 }
