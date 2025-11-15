@@ -3,6 +3,7 @@ package org.jeecg.shop.controller;
 import org.jeecg.common.api.vo.Result;
 import org.jeecg.common.system.api.ISysBaseAPI;
 import org.jeecg.exterior.api.ICmMemberApi;
+import org.jeecg.exterior.api.ICmPaymentApi;
 import org.jeecg.exterior.params.*;
 import org.jeecg.exterior.vo.*;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -18,6 +19,8 @@ public class CmEnterpriseController {
     private ICmMemberApi memberApi;
     @Autowired
     private ISysBaseAPI sysBaseAPI;
+    @Autowired
+    private ICmPaymentApi paymentApi;
 
     /**
      * 企业会员实名开户
@@ -95,6 +98,33 @@ public class CmEnterpriseController {
     @PostMapping("/confirmPhoneBinding")
     public Result<CmConfirmPhoneBindingVo> confirmPhoneBinding(@Validated @RequestBody CmConfirmPhoneBindingParam param) {
         return Result.ok(memberApi.confirmPhoneBinding(param));
+    }
+
+    /**
+     * 担保消费
+     * @return
+     */
+    @PostMapping("/guaranteeConsume")
+    public Result<CmGuaranteeConsumeVo> guaranteeConsume(@Validated @RequestBody CmGuaranteeConsumeParam param) {
+        return Result.ok(paymentApi.guaranteeConsume(param));
+    }
+
+    /**
+     * 充值申请
+     * @return
+     */
+    @PostMapping("/rechargeRequest")
+    public Result<CmRechargeRequestVo> rechargeRequest(@Validated @RequestBody CmRechargeRequestParam param) {
+        return Result.ok(paymentApi.rechargeRequest(param));
+    }
+
+    /**
+     * 退款申请
+     * @return
+     */
+    @PostMapping("/refundRequest")
+    public Result<CmRefundRequestVo> refundRequest(@Validated @RequestBody CmRefundRequestParam param) {
+        return Result.ok(paymentApi.refundRequest(param));
     }
 
 }
