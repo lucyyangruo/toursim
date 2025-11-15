@@ -6,11 +6,14 @@
         SELECT
             ii.*,
             iw.warehouse_name warehouseName,
-            pa.product_name productName
+            pa.product_name productName,
+            io.order_code orderCode,
+            io.order_name orderName
         FROM
             cm_inventory_inventory ii
-                LEFT JOIN cm_inventory_warehouse iw ON iw.id = ii.warehouse_id
-                LEFT JOIN cm_inventory_product_archive pa ON pa.id = ii.product_id
+            LEFT JOIN cm_inventory_warehouse iw ON iw.id = ii.warehouse_id
+            LEFT JOIN cm_inventory_product_archive pa ON pa.id = ii.product_id
+            LEFT JOIN cm_inventory_order io ON io.id = ii.order_id
         <where>
             ii.del_flag = 0
             <if test="inventory.warehouseName != null and inventory.warehouseName != ''">
@@ -18,6 +21,12 @@
             </if>
             <if test="inventory.productName != null and inventory.productName != ''">
                 pa.product_name like concat('%',#{inventory.productName},'%')
+            </if>
+            <if test="inventory.orderCode != null and inventory.orderCode != ''">
+                io.order_code like concat('%',#{inventory.orderCode},'%')
+            </if>
+            <if test="inventory.orderName != null and inventory.orderName != ''">
+                io.order_name like concat('%',#{inventory.orderName},'%')
             </if>
         </where>
     </select>

@@ -46,6 +46,11 @@ public class CmInventoryInventory implements Serializable {
     @ApiModelProperty(value = "仓库id")
     @Dict(dictTable = "cm_inventory_warehouse", dicText = "warehouse_name", dicCode = "id", ds = "slave")
     private java.lang.String warehouseId;
+    /**订单id*/
+    @Excel(name = "订单id", width = 15)
+    @ApiModelProperty(value = "订单id")
+    // @Dict(dictTable = "cm_inventory_warehouse", dicText = "warehouse_name", dicCode = "id", ds = "slave")
+    private java.lang.String orderId;
 	/**结存数量*/
 	@Excel(name = "结存数量", width = 15)
     @ApiModelProperty(value = "结存数量")
