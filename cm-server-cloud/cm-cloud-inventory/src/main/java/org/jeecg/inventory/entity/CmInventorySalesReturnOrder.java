@@ -64,10 +64,11 @@ public class CmInventorySalesReturnOrder implements Serializable {
 	@Excel(name = "退货总金额", width = 15)
     @ApiModelProperty(value = "退货总金额")
     private java.math.BigDecimal totalAmount;
-    /**备注*/
-    @Excel(name = "备注", width = 15)
-    @ApiModelProperty(value = "备注")
-    private String remark;
+	/**状态*/
+	@Excel(name = "状态", width = 15)
+    @ApiModelProperty(value = "状态")
+    @Dict(dicCode = "return_order_status")
+    private java.lang.String status;
     /**创建人*/
     @ApiModelProperty(value = "创建人")
     private String createBy;
