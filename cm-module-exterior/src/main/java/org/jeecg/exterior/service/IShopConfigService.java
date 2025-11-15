@@ -1,7 +1,7 @@
-package org.jeecg.shop.service;
+package org.jeecg.exterior.service;
 
-import org.jeecg.shop.entity.ShopConfig;
 import com.baomidou.mybatisplus.extension.service.IService;
+import org.jeecg.exterior.entity.ShopConfig;
 
 /**
  * @Description: 第三方支付配置

@@ -2,8 +2,8 @@ package org.jeecg.shop.controller;
 
 import org.jeecg.common.api.vo.Result;
 import org.jeecg.common.system.api.ISysBaseAPI;
-import org.jeecg.exterior.api.ICmMemberApi;
-import org.jeecg.exterior.api.ICmPaymentApi;
+import org.jeecg.exterior.service.ICmMemberApi;
+import org.jeecg.exterior.service.ICmPaymentApi;
 import org.jeecg.exterior.params.*;
 import org.jeecg.exterior.vo.*;
 import org.springframework.beans.factory.annotation.Autowired;

@@ -1,9 +1,6 @@
-package org.jeecg.shop.mapper;
+package org.jeecg.exterior.mapper;
 
-import java.util.List;
-
-import org.apache.ibatis.annotations.Param;
-import org.jeecg.shop.entity.ShopConfig;
+import org.jeecg.exterior.entity.ShopConfig;
 import com.baomidou.mybatisplus.core.mapper.BaseMapper;
 
 /**

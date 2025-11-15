@@ -44,6 +44,8 @@ public class CmRechargeRequestParam {
     private String extendParams;
     //支付模式配置
     private JSONObject payMode;
+    //接口地址
+    private JSONObject apiUrl;
 
     public CmRechargeRequestParam() {
         this.reqTraceNum = DateUtils.genReqTraceNum();

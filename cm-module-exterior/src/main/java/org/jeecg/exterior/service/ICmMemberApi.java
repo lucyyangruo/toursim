@@ -1,4 +1,4 @@
-package org.jeecg.exterior.api;
+package org.jeecg.exterior.service;
 
 import org.jeecg.exterior.params.*;
 import org.jeecg.exterior.vo.*;

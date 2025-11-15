@@ -1,8 +1,9 @@
-package org.jeecg.exterior.api.impl;
+package org.jeecg.exterior.service.impl;
 
 import com.alibaba.fastjson.JSON;
 import com.alibaba.fastjson.JSONObject;
-import org.jeecg.exterior.api.ICmPaymentApi;
+import org.jeecg.exterior.service.ICmPaymentApi;
+import org.jeecg.exterior.service.IShopConfigService;
 import org.jeecg.exterior.config.CmPaymentConfig;
 import org.jeecg.exterior.constant.CmResponseConstant;
 import org.jeecg.exterior.params.CmGuaranteeConsumeParam;
@@ -21,12 +22,14 @@ public class CmPaymentApiImpl implements ICmPaymentApi {
 
     @Autowired
     private CmPaymentConfig paymentConfig;
+    @Autowired
+    private IShopConfigService shopConfigService;
 
     @Override
     public CmGuaranteeConsumeVo guaranteeConsume(CmGuaranteeConsumeParam param) {
         try{
             CmTxClient txClient = new CmTxClient(paymentConfig);
-            CmTxResponse txResponse = txClient.sendRequest("2089", (JSONObject) JSON.toJSON(param),paymentConfig.getUrl());
+            CmTxResponse txResponse = txClient.sendRequest("2089", (JSONObject) JSON.toJSON(param),shopConfigService.getConfigByType("pay_url").getContext());
             if (!CmResponseConstant.SUCCESS.equals(txResponse.getCode())){
                 throw new RuntimeException(txResponse.getMsg());
             }
@@ -40,7 +43,7 @@ public class CmPaymentApiImpl implements ICmPaymentApi {
     public CmRechargeRequestVo rechargeRequest(CmRechargeRequestParam param) {
         try {
             CmTxClient txClient = new CmTxClient(paymentConfig);
-            CmTxResponse txResponse = txClient.sendRequest("2096", (JSONObject) JSON.toJSON(param), paymentConfig.getUrl());
+            CmTxResponse txResponse = txClient.sendRequest("2096", (JSONObject) JSON.toJSON(param), shopConfigService.getConfigByType("pay_url").getContext());
             if (!CmResponseConstant.SUCCESS.equals(txResponse.getCode())){
                 throw new RuntimeException(txResponse.getMsg());
             }
@@ -54,7 +57,7 @@ public class CmPaymentApiImpl implements ICmPaymentApi {
     public CmRefundRequestVo refundRequest(CmRefundRequestParam param) {
         try {
             CmTxClient txClient = new CmTxClient(paymentConfig);
-            CmTxResponse txResponse = txClient.sendRequest("2294", (JSONObject) JSON.toJSON(param),"https://ibstest.allinpay.com/yst/yst-service-api/tx/handle");
+            CmTxResponse txResponse = txClient.sendRequest("2294", (JSONObject) JSON.toJSON(param),shopConfigService.getConfigByType("pay_url").getContext());
             if (!CmResponseConstant.SUCCESS.equals(txResponse.getCode())){
                 throw new RuntimeException(txResponse.getMsg());
             }

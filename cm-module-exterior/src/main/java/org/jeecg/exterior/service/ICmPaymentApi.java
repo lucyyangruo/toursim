@@ -1,4 +1,4 @@
-package org.jeecg.exterior.api;
+package org.jeecg.exterior.service;
 
 import org.jeecg.exterior.params.CmGuaranteeConsumeParam;
 import org.jeecg.exterior.params.CmRechargeRequestParam;

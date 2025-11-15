@@ -1,9 +1,9 @@
-package org.jeecg.shop.service.impl;
+package org.jeecg.exterior.service.impl;
 
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
-import org.jeecg.shop.entity.ShopConfig;
-import org.jeecg.shop.mapper.ShopConfigMapper;
-import org.jeecg.shop.service.IShopConfigService;
+import org.jeecg.exterior.service.IShopConfigService;
+import org.jeecg.exterior.entity.ShopConfig;
+import org.jeecg.exterior.mapper.ShopConfigMapper;
 import org.springframework.stereotype.Service;
 
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
