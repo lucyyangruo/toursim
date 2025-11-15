@@ -56,23 +56,25 @@ public class CmInventoryWarehouse implements Serializable {
 	@Excel(name = "备注", width = 15)
     @ApiModelProperty(value = "备注")
     private java.lang.String remark;
-	/**创建人ID*/
-	@Excel(name = "创建人ID", width = 15)
-    @ApiModelProperty(value = "创建人ID")
-    private java.lang.String createId;
-	/**创建时间*/
+    /**创建人*/
+    @ApiModelProperty(value = "创建人")
+    private String createBy;
+    /**创建时间*/
+    @JsonFormat(timezone = "GMT+8",pattern = "yyyy-MM-dd HH:mm:ss")
+    @DateTimeFormat(pattern="yyyy-MM-dd HH:mm:ss")
     @ApiModelProperty(value = "创建时间")
-    private java.lang.String createTime;
-	/**修改人ID*/
-	@Excel(name = "修改人ID", width = 15)
-    @ApiModelProperty(value = "修改人ID")
-    private java.lang.String updateId;
-	/**修改时间*/
+    private Date createTime;
+    /**修改人*/
+    @ApiModelProperty(value = "修改人")
+    private String updateBy;
+    /**修改时间*/
+    @JsonFormat(timezone = "GMT+8",pattern = "yyyy-MM-dd HH:mm:ss")
+    @DateTimeFormat(pattern="yyyy-MM-dd HH:mm:ss")
     @ApiModelProperty(value = "修改时间")
-    private java.lang.String updateTime;
-	/**0表示未删除,1表示删除*/
-	@Excel(name = "0表示未删除,1表示删除", width = 15)
+    private Date updateTime;
+    /**0表示未删除,1表示删除*/
+    @Excel(name = "0表示未删除,1表示删除", width = 15)
     @ApiModelProperty(value = "0表示未删除,1表示删除")
     @TableLogic
-    private java.lang.Integer delFlag;
+    private Integer delFlag;
 }

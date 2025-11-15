@@ -66,4 +66,10 @@ public class CmInventoryInventoryParam implements Serializable {
 	/**0表示未删除,1表示删除*/
     @ApiModelProperty(value = "0表示未删除,1表示删除")
     private Integer delFlag;
+    /**订单编码*/
+    @ApiModelProperty(value = "订单编码")
+    private Integer orderCode;
+    /**订单名称*/
+    @ApiModelProperty(value = "订单名称")
+    private Integer orderName;
 }

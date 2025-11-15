@@ -63,7 +63,7 @@ public class CmInventoryWarehouseServiceImpl extends ServiceImpl<CmInventoryWare
         if (exists) {
             return Result.error("仓库名称已存在");
         } else {
-            this.save(cmInventoryWarehouse);
+            this.updateById(cmInventoryWarehouse);
             return Result.ok("编辑成功！");
         }
     }
