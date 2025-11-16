@@ -1,0 +1,18 @@
+package org.jeecg.tickets.ticket.mapper;
+
+import org.apache.ibatis.annotations.Param;
+import org.jeecg.tickets.ticket.entity.TicketItem;
+
+import java.util.List;
+
+public interface TicketItemMapper {
+    List<TicketItem> page(@Param("ticketName") String ticketName,@Param("userId")  String userId,@Param("offset") int offset, @Param("pageSize") Integer pageSize);
+
+    Integer count(@Param("ticketName") String ticketName,@Param("userId")  String userId);
+
+    TicketItem getTicketById(@Param("ticketItemId")  String ticketItemId);
+
+    TicketItem getTicketByVerificationCode(@Param("verificationCode")  String verificationCode);
+
+    void update(@Param("item") TicketItem ticketItem);
+}

@@ -1,0 +1,64 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="org.jeecg.tickets.ticket.mapper.TicketItemMapper">
+    <insert id="save">
+
+    </insert>
+    <select id="page" resultType="org.jeecg.tickets.ticket.entity.TicketItem">
+        SELECT item_id as itemId, user_id as userId, ticket_code AS ticketCode,
+        TICKET_NAME as ticketName ,VERIFICATIN_DATE AS verificationDate,
+        ticket_status as ticketStatus
+        FROM cm_ticket_item
+        <where>
+            <if test="ticketName != null">
+                ticket_name like CONCAT ("%",#{ticketName},"%")
+            </if>
+            <if test="userId != null">
+                user_id = #{userId}
+            </if>
+        </where>
+        LIMIT #{offset},#{pageSize}
+    </select>
+    <select id="getTicketById" resultType="org.jeecg.tickets.ticket.entity.TicketItem">
+        SELECT item_id as itemId, user_id as userId, ticket_code AS ticketCode,
+        TICKET_NAME as ticketName ,VERIFICATIN_DATE AS verificationDate,
+        VERIFICATION_CATEGORY as verificationCategory,
+        VERIFICATION_CODE as verificationCode,
+        ticket_status as ticketStatus
+        FROM cm_ticket_item
+        <where>
+            item_id = #{ticketItemId}
+        </where>
+    </select>
+    <select id="getTicketByVerificationCode" resultType="org.jeecg.tickets.ticket.entity.TicketItem">
+        SELECT item_id as itemId, user_id as userId, ticket_code AS ticketCode,
+        TICKET_NAME as ticketName ,VERIFICATIN_DATE AS verificationDate,
+        VERIFICATION_CATEGORY as verificationCategory,
+        VERIFICATION_CODE as verificationCode,
+        ticket_status as ticketStatus
+        FROM cm_ticket_item
+        <where>
+            VERIFICATION_CODE = #{verificationCode}
+        </where>
+    </select>
+    <select id="count" resultType="Integer">
+        SELECT COUNT(*)
+        FROM cm_ticket_item
+        <where>
+            <if test="ticketName != null">
+                ticket_name like CONCAT ("%",#{ticketName},"%")
+            </if>
+            <if test="userId != null">
+                user_id = #{userId}
+            </if>
+        </where>
+    </select>
+
+    <update id="update">
+        UPDATE cm_ticket_item set item_id = item_id
+        <if test="item.ticketStatus">
+            ,ticket_status = #{item.ticketStatus}
+        </if>
+        where item_id = #{item.itemId}
+    </update>
+</mapper>

@@ -1,0 +1,26 @@
+server:
+  port: 9876
+spring:
+  application:
+    name: cm-tickets
+  cloud:
+    nacos:
+      config:
+        server-addr: @config.server-addr@
+        group: @config.group@
+        namespace: @config.namespace@
+        username: @config.username@
+        password: @config.password@
+      discovery:
+        server-addr: ${spring.cloud.nacos.config.server-addr}
+        group: @config.group@
+        namespace: @config.namespace@
+        username: @config.username@
+        password: @config.password@
+  config:
+    import:
+      - optional:nacos:cm.yaml
+      - optional:nacos:${spring.application.name}.yaml
+      - optional:nacos:cm-payment-dev.yaml
+mybatis-plus:
+  mapper-locations: classpath*:org/jeecg/**/xml/*Mapper.xml

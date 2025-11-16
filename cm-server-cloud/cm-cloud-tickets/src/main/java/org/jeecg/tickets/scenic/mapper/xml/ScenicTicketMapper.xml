@@ -1,0 +1,78 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="org.jeecg.tickets.scenic.mapper.ScenicTicketMapper">
+    <select id="page" resultType="org.jeecg.tickets.scenic.view.ScenicTicketView">
+        select scenic_id as scenicId,ticket.ticket_code as ticketCode,ticket_name as ticketName,
+               ticket_summary as ticketSummary,ticket_price as ticketPrice,ticket_category as ticketCategory,
+               ticket_type as ticketType,verification_category as verificationCategory,
+               verification_channel as verificationChannel
+        from cm_ticket_scenic_ticket ticket,cm_ticket_stub stub
+        <where>
+            ticket.ticket_code = stub.ticket_code
+            <if test="scenicId != null">
+                AND scenic_id = #{scenicId}
+            </if>
+            <if test="ticketName != null">
+                AND ticket_name LIKE CONCAT("%", #{ticketName},"%")
+            </if>
+        </where>
+        LIMIT #{offset},#{pageSize}
+    </select>
+    <select id="detail" resultType="org.jeecg.tickets.scenic.view.ScenicTicketView">
+        select scenic_id as scenicId,ticket.ticket_code as ticketCode,ticket_name as ticketName,
+        ticket_summary as ticketSummary,ticket_price as ticketPrice,ticket_category as ticketCategory,
+        ticket_type as ticketType,verification_category as verificationCategory,
+        verification_channel as verificationChannel
+        from cm_ticket_scenic_ticket ticket,cm_ticket_stub stub
+        <where>
+        ticket.ticket_code = stub.ticket_code AND ticket.ticket_code = #{ticketCode}
+        </where>
+    </select>
+    <select id="count" resultType="Integer">
+        select COUNT(*)
+        from cm_ticket_scenic_ticket ticket,cm_ticket_stub stub
+        <where>
+            ticket.ticket_code = stub.ticket_code
+            <if test="scenicId != null">
+                AND scenic_id = #{scenicId}
+            </if>
+            <if test="ticketName != null">
+                AND ticket_name LIKE CONCAT("%", #{ticketName},"%")
+            </if>
+        </where>
+    </select>
+    <select id="list">
+        select scenic_id as scenicId,ticket.ticket_code as ticketCode,ticket_name as ticketName,
+               ticket_summary as ticketSummary,ticket_price as ticketPrice,ticket_category as ticketCategory,
+        ticket_type as ticketType,verification_category as verificationCategory,
+        verification_channel as verificationChannel
+        from cm_ticket_scenic_ticket ticket,cm_ticket_stub stub
+        <where>
+            ticket.ticket_code = stub.ticket_code
+            <if test="scenicId != null">
+                AND scenic_id = #{scenicId}
+            </if>
+        </where>
+    </select>
+
+    <insert id="add">
+        INSERT INTO cm_ticket_scenic_ticket (scenic_id,ticket_code,ticket_name,ticket_summary,ticket_price)
+        values (#{scenicTicket.scenicId},#{scenicTicket.ticketCode},#{scenicTicket.ticketName},
+                #{scenicTicket.ticketSummary},#{scenicTicket.ticketPrice})
+    </insert>
+    <update id="edit">
+        UPDATE cm_ticket_scenic_ticket set ticket_code = ticket_code
+        <if test="scenicTicket.ticketName != null and scenicTicket.ticketName != ''">
+            ,ticket_name = #{scenicTicket.ticketName}
+        </if>
+        <if test="scenicTicket.ticketSummary != null and scenicTicket.ticketSummary != ''">
+            ,ticket_summary = #{scenicTicket.ticketSummary}
+        </if>
+        <if test="scenicTicket.ticketPrice != null and scenicTicket.ticketPrice != ''">
+            ,ticket_price = #{scenicTicket.ticketPrice}
+        </if>
+        <where>
+            ticket_code = #{scenicTicket.ticketCode}
+        </where>
+    </update>
+</mapper>
