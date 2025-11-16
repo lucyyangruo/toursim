@@ -10,6 +10,6 @@ import java.util.List;
 public class DistributionVo {
     private String modeType;
     private String lnstructions;
-    private String ratio;
-    private List<?> supplierRatioList;
+    private Integer ratio;
+    private List<SupplierRatioVo> supplierRatioList;
 }

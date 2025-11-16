@@ -530,5 +530,10 @@ public class SysBaseAPIFallback implements ISysBaseAPI {
 
     }
 
+    @Override
+    public String querySysSignNum() {
+        return "";
+    }
+
 
 }

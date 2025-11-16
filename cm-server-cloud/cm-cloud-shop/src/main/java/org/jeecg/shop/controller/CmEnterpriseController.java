@@ -6,6 +6,7 @@ import org.jeecg.exterior.service.ICmMemberApi;
 import org.jeecg.exterior.service.ICmPaymentApi;
 import org.jeecg.exterior.params.*;
 import org.jeecg.exterior.vo.*;
+import org.jeecg.shop.service.ICmShopOrderService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
@@ -21,6 +22,8 @@ public class CmEnterpriseController {
     private ISysBaseAPI sysBaseAPI;
     @Autowired
     private ICmPaymentApi paymentApi;
+    @Autowired
+    private ICmShopOrderService cmShopOrderService;
 
     /**
      * 企业会员实名开户
@@ -104,8 +107,9 @@ public class CmEnterpriseController {
      * 担保消费
      * @return
      */
-    @PostMapping("/guaranteeConsume")
-    public Result<CmGuaranteeConsumeVo> guaranteeConsume(@Validated @RequestBody CmGuaranteeConsumeParam param) {
+    @GetMapping("/guaranteeConsume")
+    public Result<CmGuaranteeConsumeVo> guaranteeConsume(@RequestParam("orderId")String orderId) {
+        CmGuaranteeConsumeParam param = cmShopOrderService.buildGuaranteeConsumeParam(orderId);
         return Result.ok(paymentApi.guaranteeConsume(param));
     }
 

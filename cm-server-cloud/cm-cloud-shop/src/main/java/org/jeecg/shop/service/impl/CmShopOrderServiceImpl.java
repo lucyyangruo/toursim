@@ -33,6 +33,7 @@ import org.jeecg.common.system.vo.DictModel;
 import org.jeecg.common.system.vo.LoginUser;
 import org.jeecg.common.util.DateUtils;
 import org.jeecg.common.util.oConvertUtils;
+import org.jeecg.exterior.params.CmGuaranteeConsumeParam;
 import org.jeecg.shop.constant.ShopConstant;
 import org.jeecg.shop.entity.*;
 import org.jeecg.shop.enums.*;
@@ -56,6 +57,8 @@ import java.util.*;
 import java.util.stream.Collectors;
 
 import org.jeecg.shop.entity.CmShopProductComment;
+
+import static org.jeecg.shop.constant.ShopConstant.ORDER_STATUS_JXZ;
 
 
 /**
@@ -609,11 +612,12 @@ public class CmShopOrderServiceImpl extends ServiceImpl<CmShopOrderMapper, CmSho
             supplier.getOrderData().setOrderPayPrice(supplier.getOrderData().getOrderPrice().add(supplier.getOrderData().getExpressPrice() != null ? supplier.getOrderData().getExpressPrice() : BigDecimal.ZERO));
         }
 
+        // 分账配置信息
+        JSONObject vo = settingUtils.getSetting(SettingEnum.DISTRIBUTION.getKey(), 0);
         // 抽点配置
-        com.alibaba.fastjson.JSONObject vo = settingUtils.getSetting(SettingEnum.STORE.getKey(),0);
-        StoreVo storeVo = com.alibaba.fastjson.JSONObject.parseObject(vo.toJSONString(), StoreVo.class);
-        Integer sysPercent = storeVo.getCommissionRate();
-        Integer supplierPercent = 100 - sysPercent;
+        DistributionVo distributionVo = JSONObject.parseObject(vo.toJSONString(), DistributionVo.class);
+        Integer sysPercent = 0;
+        Integer supplierPercent = 0;
         // 最终价格
         BigDecimal price = BigDecimal.ZERO;
         BigDecimal oPrice = BigDecimal.ZERO;
@@ -622,15 +626,39 @@ public class CmShopOrderServiceImpl extends ServiceImpl<CmShopOrderMapper, CmSho
         for (SupplierBuyVo supplier : supplierData) {
             price = price.add(supplier.getOrderData().getOrderPayPrice());
             oPrice = oPrice.add(supplier.getOrderData().getOrderPrice());
-            // 供应商结算金额，包括运费
-            BigDecimal sm = supplier.getOrderData().getOrderPrice().multiply(BigDecimal.valueOf(supplierPercent)).divide(new BigDecimal(100));
-            supplierMoney = supplierMoney.add(sm.add(supplier.getOrderData().getExpressPrice()!=null?supplier.getOrderData().getExpressPrice():BigDecimal.ZERO));
-            // 平台分佣金额
-            sysMoney = sysMoney.add(supplier.getOrderData().getOrderPrice().multiply(BigDecimal.valueOf(sysPercent)).divide(new BigDecimal(100)));
+            //分账标识（1：分账 2：不分账）
+            String descriptionFlag = "1";
+            if (ShopConstant.DISTRIBUTION_FLAG_YES.equals(descriptionFlag)){
+                // 分账
+                if (oConvertUtils.isNotEmpty(distributionVo)){
+                    // 分账方式(direct:直营 affiliate:连营 self:自营 assigned:指定商户)
+                    String modeType = distributionVo.getModeType();
+                    if ("assigned".equals(modeType)){
+                        for (SupplierRatioVo supplierRatioVo : distributionVo.getSupplierRatioList()) {
+                            if (supplier.getShopSupplierId().equals(supplierRatioVo.getName())){
+                                supplierPercent = supplierRatioVo.getRatio();
+                                sysPercent = 100 - supplierPercent;
+                                // 供应商结算金额，包括运费
+                                BigDecimal sm = supplier.getOrderData().getOrderPrice().multiply(BigDecimal.valueOf(supplierPercent)).divide(new BigDecimal(100));
+                                supplierMoney = supplierMoney.add(sm.add(supplier.getOrderData().getExpressPrice()!=null?supplier.getOrderData().getExpressPrice():BigDecimal.ZERO));
+                                // 平台分佣金额
+                                sysMoney = sysMoney.add(supplier.getOrderData().getOrderPrice().multiply(BigDecimal.valueOf(sysPercent)).divide(new BigDecimal(100)));
+                            }
+                        }
+                    }else {
+                        supplierPercent = distributionVo.getRatio();
+                        sysPercent = 100 - supplierPercent;
+                        // 供应商结算金额，包括运费
+                        BigDecimal sm = supplier.getOrderData().getOrderPrice().multiply(BigDecimal.valueOf(supplierPercent)).divide(new BigDecimal(100));
+                        supplierMoney = supplierMoney.add(sm.add(supplier.getOrderData().getExpressPrice()!=null?supplier.getOrderData().getExpressPrice():BigDecimal.ZERO));
+                        // 平台分佣金额
+                        sysMoney = sysMoney.add(supplier.getOrderData().getOrderPrice().multiply(BigDecimal.valueOf(sysPercent)).divide(new BigDecimal(100)));                    }
+                }
+            }
             // 产品价格
             // 结算金额不包括运费
             for(ProductBuyVo product:supplier.getProductList()){
-                product.setSupplierPrice(product.getTotalPayPrice().multiply(new BigDecimal(supplierPercent)).divide(new BigDecimal(100)));
+                product.setSupplierMoney(product.getTotalPayPrice().multiply(new BigDecimal(supplierPercent)).divide(new BigDecimal(100)));
                 product.setSysMoney(product.getTotalPayPrice().multiply(new BigDecimal(sysPercent)).divide(new BigDecimal(100)));
             }
         }
@@ -1438,11 +1466,12 @@ public class CmShopOrderServiceImpl extends ServiceImpl<CmShopOrderMapper, CmSho
             supplier.getOrderData().setOrderPayPrice(supplier.getOrderData().getOrderPrice().add(supplier.getOrderData().getExpressPrice() != null ? supplier.getOrderData().getExpressPrice() : BigDecimal.ZERO));
         }
 
+        // 分账配置信息
+        JSONObject vo = settingUtils.getSetting(SettingEnum.DISTRIBUTION.getKey(), 0);
         // 抽点配置
-        com.alibaba.fastjson.JSONObject vo = settingUtils.getSetting(SettingEnum.STORE.getKey(),0);
-        StoreVo storeVo = com.alibaba.fastjson.JSONObject.parseObject(vo.toJSONString(), StoreVo.class);
-        Integer sysPercent = storeVo.getCommissionRate();
-        Integer supplierPercent = 100 - sysPercent;
+        DistributionVo distributionVo = JSONObject.parseObject(vo.toJSONString(), DistributionVo.class);
+        Integer sysPercent = 0;
+        Integer supplierPercent = 0;
         // 最终价格
         BigDecimal price = BigDecimal.ZERO;
         BigDecimal oPrice = BigDecimal.ZERO;
@@ -1451,11 +1480,35 @@ public class CmShopOrderServiceImpl extends ServiceImpl<CmShopOrderMapper, CmSho
         for (SupplierBuyVo supplier : supplierData) {
             price = price.add(supplier.getOrderData().getOrderPayPrice());
             oPrice = oPrice.add(supplier.getOrderData().getOrderPrice());
-            // 供应商结算金额，包括运费
-            BigDecimal sm = supplier.getOrderData().getOrderPrice().multiply(BigDecimal.valueOf(supplierPercent)).divide(new BigDecimal(100));
-            supplierMoney = supplierMoney.add(sm.add(supplier.getOrderData().getExpressPrice()!=null?supplier.getOrderData().getExpressPrice():BigDecimal.ZERO));
-            // 平台分佣金额
-            sysMoney = sysMoney.add(supplier.getOrderData().getOrderPrice().multiply(BigDecimal.valueOf(sysPercent)).divide(new BigDecimal(100)));
+            //分账标识（1：分账 2：不分账）
+            String descriptionFlag = "1";
+            if (ShopConstant.DISTRIBUTION_FLAG_YES.equals(descriptionFlag)){
+                // 分账
+                if (oConvertUtils.isNotEmpty(distributionVo)){
+                    // 分账方式(direct:直营 affiliate:连营 self:自营 assigned:指定商户)
+                    String modeType = distributionVo.getModeType();
+                    if ("assigned".equals(modeType)){
+                        for (SupplierRatioVo supplierRatioVo : distributionVo.getSupplierRatioList()) {
+                            if (supplier.getShopSupplierId().equals(supplierRatioVo.getName())){
+                                supplierPercent = supplierRatioVo.getRatio();
+                                sysPercent = 100 - supplierPercent;
+                                // 供应商结算金额，包括运费
+                                BigDecimal sm = supplier.getOrderData().getOrderPrice().multiply(BigDecimal.valueOf(supplierPercent)).divide(new BigDecimal(100));
+                                supplierMoney = supplierMoney.add(sm.add(supplier.getOrderData().getExpressPrice()!=null?supplier.getOrderData().getExpressPrice():BigDecimal.ZERO));
+                                // 平台分佣金额
+                                sysMoney = sysMoney.add(supplier.getOrderData().getOrderPrice().multiply(BigDecimal.valueOf(sysPercent)).divide(new BigDecimal(100)));
+                            }
+                        }
+                    }else {
+                        supplierPercent = distributionVo.getRatio();
+                        sysPercent = 100 - supplierPercent;
+                        // 供应商结算金额，包括运费
+                        BigDecimal sm = supplier.getOrderData().getOrderPrice().multiply(BigDecimal.valueOf(supplierPercent)).divide(new BigDecimal(100));
+                        supplierMoney = supplierMoney.add(sm.add(supplier.getOrderData().getExpressPrice()!=null?supplier.getOrderData().getExpressPrice():BigDecimal.ZERO));
+                        // 平台分佣金额
+                        sysMoney = sysMoney.add(supplier.getOrderData().getOrderPrice().multiply(BigDecimal.valueOf(sysPercent)).divide(new BigDecimal(100)));                    }
+                }
+            }
             // 产品价格
             // 结算金额不包括运费
             for(ProductBuyVo product:supplier.getProductList()){
@@ -1615,6 +1668,130 @@ public class CmShopOrderServiceImpl extends ServiceImpl<CmShopOrderMapper, CmSho
             }
             product.setTotalPayPrice(value);
         }
+    }
+
+    @Override
+    public CmGuaranteeConsumeParam buildGuaranteeConsumeParam(String orderId) {
+        LoginUser sysUser = (LoginUser) SecurityUtils.getSubject().getPrincipal();
+        // 是否多订单
+        List<String> orderIds = Arrays.stream(orderId.split(",")).map(String::toString).collect(Collectors.toList());
+        // 在线支付金额
+        BigDecimal payPrice = BigDecimal.ZERO;
+        //订单金额
+        BigDecimal orderPrice = BigDecimal.ZERO;
+        // 收款人列表
+        List<JSONObject> receiverJson = new ArrayList<>();
+        for (String id : orderIds) {
+            CmShopOrder order = getOne(new LambdaQueryWrapper<CmShopOrder>().eq(CmShopOrder::getId, id).eq(CmShopOrder::getUserId, sysUser.getId()));
+            if (oConvertUtils.isEmpty(order)) {
+                throw new RuntimeException("用户订单信息不存在");
+            }
+            // 判断订单状态
+            if (!ShopConstant.PAY_STATUS_WFG.equals(order.getPayStatus())) {
+                throw new RuntimeException("很抱歉，当前订单不合法，无法支付");
+            }
+            // 检查是否可以支付
+            List<CmShopOrderProduct> shopOrderProductList = orderProductService.list(new LambdaQueryWrapper<CmShopOrderProduct>().eq(CmShopOrderProduct::getOrderId, id).eq(CmShopOrderProduct::getDelFlag, CommonConstant.DEL_FLAG_0));
+            if (CollectionUtils.isEmpty(shopOrderProductList)) {
+                throw new RuntimeException("订单商品信息不存在");
+            }
+            for (CmShopOrderProduct shopOrderProduct : shopOrderProductList) {
+                CmShopProduct shopProduct = productService.queryProductInfoById(shopOrderProduct.getProductId());
+                if (oConvertUtils.isEmpty(shopProduct)) {
+                    throw new RuntimeException("商品信息不存在");
+                }
+                // 判断商品是否下架
+                if (!ShopConstant.PRODUCT_STATUS_XSZ.equals(shopProduct.getProductStatus())) {
+                    throw new RuntimeException(String.format("很抱歉，该商品 [%s] 已下架", shopProduct.getProductName()));
+                }
+            }
+            payPrice = payPrice.add(order.getPayPrice());
+            orderPrice = orderPrice.add(order.getOrderPrice());
+
+            CmShopSupplier shopSupplier = supplierService.getById(order.getSupplierId());
+            if (oConvertUtils.isNotEmpty(shopSupplier)){
+                // 查询系统收款人
+                String sysSignNum = sysBaseAPI.querySysSignNum();
+                List<CmShopOrderProduct> orderProductList = orderProductService.list(new LambdaQueryWrapper<CmShopOrderProduct>().eq(CmShopOrderProduct::getOrderId, order.getId()));
+                if (!CollectionUtils.isEmpty(orderProductList)){
+                    Map<String, Long> signNumAmountMap = new HashMap<>();
+                    for (CmShopOrderProduct cmShopOrderProduct : orderProductList) {
+                        Long supplierMoney = convertYuanToCents(cmShopOrderProduct.getSupplierMoney());
+                        Long sysMoney  = convertYuanToCents(cmShopOrderProduct.getSysMoney());
+                        boolean bothEmpty = isNullOrZero(supplierMoney) && isNullOrZero(sysMoney);
+                        if (bothEmpty){
+                            Long payAmountCent = convertYuanToCents(cmShopOrderProduct.getTotalPayPrice());
+                            supplierMoney = payAmountCent;
+                            sysMoney  = 0L;
+                        }
+                        if (oConvertUtils.isNotEmpty(sysSignNum)) {
+
+                            // 商户收款人
+                            signNumAmountMap.merge(shopSupplier.getSignNum(), supplierMoney, Long::sum);
+                            // 平台收款人
+                            signNumAmountMap.merge(sysSignNum, sysMoney, Long::sum);
+                        } else {
+                            Long totalAmount = supplierMoney + sysMoney;
+                            signNumAmountMap.merge(shopSupplier.getSignNum(), totalAmount, Long::sum);
+                        }
+                    }
+                    for (Map.Entry<String, Long> entry : signNumAmountMap.entrySet()) {
+                        JSONObject receiver = new JSONObject();
+                        receiver.put("signNum", entry.getKey());
+                        receiver.put("amount", entry.getValue());
+                        receiverJson.add(receiver);
+                    }
+                }
+            }
+        }
+        //计算订单支付剩余时间
+        long minutes = 0L;
+        CmShopUser shopUser = shopUserService.getById(sysUser.getId());
+        CmShopOrder order = baseMapper.selectOne(new LambdaQueryWrapper<CmShopOrder>()
+                .eq(CmShopOrder::getId, orderIds.get(0))
+                .eq(CmShopOrder::getUserId, shopUser.getId())
+                .eq(CmShopOrder::getPayStatus,ShopConstant.PAY_STATUS_WFG)
+                .eq(CmShopOrder::getOrderStatus, ORDER_STATUS_JXZ));
+        Date payEndTime = stringToDate(order.getPayEndTime());
+        Date createTime = new Date();
+        // 判断当前时间是否在付款截止之前
+        if (createTime.before(payEndTime)) {
+            minutes = calculateRemainingMinutes(createTime, payEndTime);
+        }
+
+        // 组装担保消费参数
+        CmGuaranteeConsumeParam param = new CmGuaranteeConsumeParam();
+        // 商户会员编号-付款人
+        param.setSignNum(shopUser.getId());
+        // 订单金额
+        param.setOrderAmount(convertYuanToCents(orderPrice));
+        // 支付金额
+        param.setPayAmount(convertYuanToCents(payPrice));
+        // 营销金额
+        param.setPromotionAmount(0L);
+        param.setReqsUrl("http://www.baidu.com");
+        param.setRespUrl("http://test.allinpay.com/open/testNotify");
+        // 订单过期时间
+        Date deadlineTime = new Date(System.currentTimeMillis() + minutes * 60 * 1000);
+        SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd HH:mm:ss");
+        param.setOrderValidTime(sdf.format(deadlineTime));
+        param.setGoodsType("1");
+        // 商户商品编号
+        param.setBizGoodsNo("bizGoodsNo123456");
+        // 商品名称
+        param.setGoodsName("苹果手机壳");
+        // 商品描述
+        param.setGoodsDesc("苹果手机壳描述...");
+        //摘要（透传渠道）
+        param.setSummary("摘要");
+        // 支付模式
+        JSONObject payModeJson = new JSONObject();
+        JSONObject scanWeixinObj = new JSONObject();
+        scanWeixinObj.put("vspCusid", "");
+        payModeJson.put("SCAN_WEIXIN", scanWeixinObj);
+        param.setPayMode(payModeJson);
+        param.setReceiverList(receiverJson);
+        return param;
     }
 
     @Override
@@ -2440,6 +2617,18 @@ public class CmShopOrderServiceImpl extends ServiceImpl<CmShopOrderMapper, CmSho
         orderSettledService.saveBatch(orderSettledData);
         // 供应商结算明细金额
         supplierCapitalService.saveBatch(supplierCapitalData);
+    }
+
+    private Long convertYuanToCents(BigDecimal yuanAmount) {
+        if (yuanAmount == null) {
+            return 0L;
+        }
+        BigDecimal centsAmount = yuanAmount.multiply(new BigDecimal("100"));
+        return centsAmount.setScale(0, RoundingMode.HALF_UP).longValue();
+    }
+
+    private boolean isNullOrZero(Long value) {
+        return value == null || value == 0L;
     }
 
 }

@@ -388,4 +388,9 @@ public interface ShopConstant {
     String SHOP_IS_VIRTUAL_SW = "1";
     String SHOP_IS_VIRTUAL_XN = "0";
 
+    /**
+     * 分账标识（1：分账 2：不分账）
+     */
+    String DISTRIBUTION_FLAG_YES = "1";
+    String DISTRIBUTION_FLAG_NO = "2";
 }

@@ -25,6 +25,8 @@ import org.springframework.stereotype.Service;
 
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 
+import javax.transaction.Transactional;
+
 /**
  * @Description: cm_certification_info
  * @Author: jeecg-boot
@@ -48,6 +50,7 @@ public class CmCertificationInfoServiceImpl extends ServiceImpl<CmCertificationI
     private ISysRoleService sysRoleService;
 
     @Override
+    @Transactional
     public void approve(CmCertificationInfo cmCertificationInfo) {
         if (CommonConstant.STATE_PASS.equals(cmCertificationInfo.getState())) {
             cmCertificationInfo.setRejectReason(null);
@@ -58,6 +61,10 @@ public class CmCertificationInfoServiceImpl extends ServiceImpl<CmCertificationI
             sysUserRole.setUserId(user.getId());
 
             if ("store".equals(certificationInfo.getCertificationType())){
+                CmCertificationInfo updateCertification = new CmCertificationInfo();
+                updateCertification.setId(certificationInfo.getId());
+                updateCertification.setOpenAccountState(CommonConstant.OPEN_ACCOUNT_AUDIT_DKH);
+                cmCertificationInfoMapper.updateById(updateCertification);
                 sysUserRole.setRoleId(sysRoleService.getOne(new QueryWrapper<SysRole>().eq("role_code","merchant")).getId());
             }else{
                 sysUserRole.setRoleId(sysRoleService.getOne(new QueryWrapper<SysRole>().eq("role_code","company")).getId());
@@ -76,6 +83,7 @@ public class CmCertificationInfoServiceImpl extends ServiceImpl<CmCertificationI
             jsonObject.put("storeType", certificationInfo.getStoreType());
             jsonObject.put("username", certificationInfo.getCreateBy());
             jsonObject.put("revenueSplit", certificationInfo.getRevenueSplit());
+            jsonObject.put("signNum", certificationInfo.getId());
 
             shopBaseAPI.addSupplier(jsonObject);
         }

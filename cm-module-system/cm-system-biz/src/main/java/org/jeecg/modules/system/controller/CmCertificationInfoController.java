@@ -62,8 +62,10 @@ public class CmCertificationInfoController extends JeecgController<CmCertificati
 	private ICmCertificationInfoService cmCertificationInfoService;
 
 	String[] roleCodes = {"tourist","merchant", "company"};
+     @Autowired
+     private List list;
 
-	/**
+	 /**
 	 * 分页列表查询
 	 *
 	 * @param cmCertificationInfo
@@ -246,5 +248,16 @@ public class CmCertificationInfoController extends JeecgController<CmCertificati
 			cmCertificationInfoService.updateById(updateCertification);
 		}
 	}
+	 @GetMapping(value = "/querySysSignNum")
+	 public String querySysSignNum() {
+		 String signNum = "";
+		 CmCertificationInfo cmCertificationInfo = cmCertificationInfoService.getOne(new LambdaQueryWrapper<CmCertificationInfo>()
+				 .eq(CmCertificationInfo::getStoreType, 3)
+				 .eq(CmCertificationInfo::getState, 10));
+		 if (oConvertUtils.isNotEmpty(cmCertificationInfo)){
+			 signNum = cmCertificationInfo.getId();
+		 }
+		 return signNum;
+	 }
 
  }

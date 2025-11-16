@@ -699,4 +699,5 @@ public interface CommonConstant {
     //开户审核状态
     String OPEN_ACCOUNT_AUDIT_SUCCESS = "3";
     String OPEN_ACCOUNT_AUDIT_FAIL = "2";
+    String OPEN_ACCOUNT_AUDIT_DKH = "0";
 }

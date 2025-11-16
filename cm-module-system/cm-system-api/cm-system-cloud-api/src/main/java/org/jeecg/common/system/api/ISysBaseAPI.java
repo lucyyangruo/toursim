@@ -880,4 +880,7 @@ public interface ISysBaseAPI extends CommonAPI {
 
     @PostMapping(value = "/sys/system/cmCertificationInfo/openAccountNotify")
     void openAccountNotify(@RequestBody String messageBody);
+
+    @GetMapping(value = "/sys/system/cmCertificationInfo/querySysSignNum")
+    String querySysSignNum();
 }

@@ -211,4 +211,6 @@ public class CmShopSupplier implements Serializable {
     //分成比例%
     @TableField(exist = false)
     private Integer revenueSplit;
+    @ApiModelProperty(value = "会员编号")
+    private String signNum;
 }
