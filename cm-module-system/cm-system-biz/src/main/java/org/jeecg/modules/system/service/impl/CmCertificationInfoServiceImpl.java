@@ -94,6 +94,9 @@ public class CmCertificationInfoServiceImpl extends ServiceImpl<CmCertificationI
 
     @Override
     public void saveInfo(CmCertificationInfo cmCertificationInfo) {
+        if ("3".equals(cmCertificationInfo.getStoreType())){
+            throw new RuntimeException("系统中已存在该平台数据");
+        }
         cmCertificationInfo.setId(IdWorker.getIdStr());
         cmCertificationInfo.setDelFlag(CommonConstant.DEL_FLAG_0);
         cmCertificationInfo.setState(CommonConstant.STATE_DEFAULT);

@@ -130,6 +130,11 @@ public class CmMemberApiImpl implements ICmMemberApi {
         try {
             CmTxClient txClient = new CmTxClient(paymentConfig);
             param.setNotifyUrl(shopConfigService.getConfigByType("protocol_sign_callback_url").getContext());
+            param.setJumpUrl(shopConfigService.getConfigByType("protocol_sign_jump_url").getContext());
+            //协议类型(1 簿记账户  2 支付账户)
+            param.setAgreementType("1");
+            //跳转页面类型(1-H5页面 2-小程序页面)
+            param.setJumpPageType("1");
             CmTxResponse txResponse = txClient.sendRequest("1050",(JSONObject) JSON.toJSON(param), shopConfigService.getConfigByType("open_account_url").getContext());
             if (!CmResponseConstant.SUCCESS.equals(txResponse.getCode())){
                 throw new RuntimeException(txResponse.getMsg());

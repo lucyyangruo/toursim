@@ -139,7 +139,6 @@ public class CmEnterpriseController {
         return Result.ok(paymentApi.guaranteeConsume(param));
     }
 
-
     /**
      * 担保消费(线下)
      * @return

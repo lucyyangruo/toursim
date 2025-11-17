@@ -312,15 +312,7 @@ public class CmCertificationInfoController extends JeecgController<CmCertificati
 		 CmCertificationInfo certificationInfo = cmCertificationInfoService.getById(certificationId);
 		 JSONObject param = new JSONObject();
 		 param.put("signNum", certificationId);
-		 if (oConvertUtils.isNotEmpty(certificationInfo)){
-			 if (CommonConstant.OPEN_ACCOUNT_AUDIT_FAIL.equals(certificationInfo.getOpenAccountState())){
-				 param.put("infoType", 1);
-			 }else {
-				 param.put("infoType", 1);
-			 }
-		 }else {
-			 param.put("infoType", 1);
-		 }
+		 param.put("infoType", "1,4,5");
 		 return param;
 	 }
 
