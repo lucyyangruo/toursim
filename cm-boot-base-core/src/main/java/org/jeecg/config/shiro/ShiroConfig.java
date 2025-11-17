@@ -127,7 +127,9 @@ public class ShiroConfig {
 
         //统一支付接口排除
         filterChainDefinitionMap.put("/cmEnterprise/openAccountNotify", "anon");
+        filterChainDefinitionMap.put("/cmEnterprise/protocolSignCabllk", "anon");
         filterChainDefinitionMap.put("/sys/system/cmCertificationInfo/openAccountNotify", "anon");
+        filterChainDefinitionMap.put("/sys/system/cmCertificationInfo/protocolSignCabllk", "anon");
 
         //filterChainDefinitionMap.put("/sys/common/view/**", "anon");//图片预览不限制token
         //filterChainDefinitionMap.put("/sys/common/download/**", "anon");//文件下载不限制token

@@ -13,7 +13,6 @@ public class CmConfirmPhoneBindingParam {
     private String reqTraceNum;
     @NotNull(message = "商户会员编号不能为空")
     private String signNum;
-    @NotNull(message = "申请响应业务关联流水号不能为空")
     private String applyRespTraceNum;
     @NotNull(message = "绑定或解绑手机不能为空")
     private String phone;

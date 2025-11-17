@@ -531,7 +531,17 @@ public class SysBaseAPIFallback implements ISysBaseAPI {
     }
 
     @Override
+    public void protocolSignCabllk(String messageBody) {
+
+    }
+
+    @Override
     public String querySysSignNum() {
+        return "";
+    }
+
+    @Override
+    public String certificationInfoUpdate(JSONObject jsonObject) {
         return "";
     }
 

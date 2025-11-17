@@ -12,6 +12,7 @@ import org.apache.http.entity.mime.MultipartEntityBuilder;
 import org.apache.http.impl.client.CloseableHttpClient;
 import org.apache.http.impl.client.HttpClients;
 import org.apache.http.util.EntityUtils;
+import org.jeecg.common.util.DateUtils;
 import org.jeecg.exterior.service.ICmMemberApi;
 import org.jeecg.exterior.config.CmPaymentConfig;
 import org.jeecg.exterior.constant.CmResponseConstant;
@@ -30,8 +31,10 @@ import java.io.InputStream;
 import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
 import java.security.PrivateKey;
+import java.text.SimpleDateFormat;
 import java.util.Base64;
 import java.util.Date;
+import java.util.Random;
 
 @Service
 public class CmMemberApiImpl implements ICmMemberApi {
@@ -45,6 +48,9 @@ public class CmMemberApiImpl implements ICmMemberApi {
     public CmEnterpriseMemberVo openAnAccount(CmEnterpriseRealNameParam param) {
         try{
             CmTxClient txClient = new CmTxClient(paymentConfig);
+            param.setReqTraceNum(DateUtils.genReqTraceNum());
+            param.setMemberRole("收款方");
+            param.setNotifyUrl(shopConfigService.getConfigByType("open_account_callback_url").getContext());
             CmTxResponse txResponse = txClient.sendRequest("1020", (JSONObject) JSON.toJSON(param), shopConfigService.getConfigByType("open_account_url").getContext());
             if (!CmResponseConstant.SUCCESS.equals(txResponse.getCode())){
                 throw new RuntimeException(txResponse.getMsg());
@@ -123,6 +129,7 @@ public class CmMemberApiImpl implements ICmMemberApi {
     public CmProtocolSignVo protocolSign(CmProtocolSignParam param) {
         try {
             CmTxClient txClient = new CmTxClient(paymentConfig);
+            param.setNotifyUrl(shopConfigService.getConfigByType("protocol_sign_callback_url").getContext());
             CmTxResponse txResponse = txClient.sendRequest("1050",(JSONObject) JSON.toJSON(param), shopConfigService.getConfigByType("open_account_url").getContext());
             if (!CmResponseConstant.SUCCESS.equals(txResponse.getCode())){
                 throw new RuntimeException(txResponse.getMsg());

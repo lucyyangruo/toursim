@@ -77,6 +77,15 @@ public class CmEnterpriseController {
     }
 
     /**
+     * 线上协议签约结果通知
+     * @return
+     */
+    @PostMapping("/protocolSignCabllk")
+    public void protocolSignCabllk(@RequestBody String messageBody){
+        sysBaseAPI.protocolSignCabllk(messageBody);
+    }
+
+    /**
      * 会员信息查询
      * @return
      */

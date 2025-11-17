@@ -114,7 +114,6 @@ public class CmCertificationInfoController extends JeecgController<CmCertificati
 	 */
 	@AutoLog(value = "cm_certification_info-编辑")
 	@ApiOperation(value="cm_certification_info-编辑", notes="cm_certification_info-编辑")
-	@RequiresPermissions("system:cm_certification_info:edit")
 	@RequestMapping(value = "/edit", method = {RequestMethod.PUT,RequestMethod.POST})
 	public Result<String> edit(@RequestBody CmCertificationInfo cmCertificationInfo) {
 		cmCertificationInfoService.updateById(cmCertificationInfo);
@@ -246,6 +245,23 @@ public class CmCertificationInfoController extends JeecgController<CmCertificati
 			updateCertification.setId(certificationInfo.getId());
 			updateCertification.setOpenAccountState(openAccountNotifyVo.getAuditResult());
 			cmCertificationInfoService.updateById(updateCertification);
+		}
+	}
+
+	/**
+	  * 企业会员实名开户结果通知
+	  * @return
+	  */
+	@PostMapping(value = "/protocolSignCabllk")
+	public void protocolSignCabllk(@RequestBody String messageBody){
+		JSONObject param = JSON.parseObject(messageBody);
+		String status = param.getJSONObject("bizData").get("withdrawAgreeStatus").toString();
+		if("1".equals( status)){
+			String signNum = param.getJSONObject("bizData").get("signNum").toString();
+			CmCertificationInfo c = new CmCertificationInfo();
+			c.setId(signNum);
+			c.setOpenAccountState("3");
+			cmCertificationInfoService.updateById(c);
 		}
 	}
 	 @GetMapping(value = "/querySysSignNum")

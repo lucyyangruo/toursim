@@ -21,7 +21,6 @@ public class CmProtocolSignParam {
     private String jumpPageType;
     @NotNull(message = "前台跳转地址不能为空")
     private String jumpUrl;
-    @NotNull(message = "签约结果通知地址不能为空")
     private String notifyUrl;
 
     public CmProtocolSignParam() {
