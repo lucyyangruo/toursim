@@ -9,6 +9,7 @@ import java.util.List;
  */
 @Data
 public class CmMemberInfoVo {
+    private String id;
     private String respCode;
     private String respMsg;
     //商户会员编号

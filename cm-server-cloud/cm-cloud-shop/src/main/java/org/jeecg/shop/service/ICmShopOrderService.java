@@ -5,6 +5,7 @@ import com.alibaba.fastjson.JSONObject;
 import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.baomidou.mybatisplus.extension.service.IService;
 import org.jeecg.common.system.vo.LoginUser;
+import org.jeecg.exterior.params.CmGuaranteeConsumeOffline;
 import org.jeecg.exterior.params.CmGuaranteeConsumeParam;
 import org.jeecg.shop.entity.CmShopOrder;
 import org.jeecg.shop.entity.CmShopUser;
@@ -76,4 +77,6 @@ public interface ICmShopOrderService extends IService<CmShopOrder> {
     void setOrderPoints(SupplierBuyVo supplier, CmShopUser user, JSONObject jfVo);
 
     CmGuaranteeConsumeParam buildGuaranteeConsumeParam(String orderId);
+
+    CmGuaranteeConsumeParam guaranteeConsumeOffline(CmGuaranteeConsumeOffline param);
 }

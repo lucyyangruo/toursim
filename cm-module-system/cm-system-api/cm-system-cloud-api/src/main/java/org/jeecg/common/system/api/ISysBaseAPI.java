@@ -889,4 +889,8 @@ public interface ISysBaseAPI extends CommonAPI {
 
     @PostMapping(value = "/sys/system/cmCertificationInfo/edit")
     String certificationInfoUpdate(@RequestBody JSONObject jsonObject);
+
+    @GetMapping(value = "/sys/system/cmCertificationInfo/queryMemberInfoByOpenAccountState")
+    JSONObject queryMemberInfoByOpenAccountState(@RequestParam("certificationId") String certificationId);
+
 }

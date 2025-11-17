@@ -1,12 +1,18 @@
 package org.jeecg.shop.controller;
 
+import com.alibaba.fastjson.JSONObject;
+import org.apache.shiro.SecurityUtils;
 import org.jeecg.common.api.vo.Result;
 import org.jeecg.common.system.api.ISysBaseAPI;
+import org.jeecg.common.system.vo.LoginUser;
+import org.jeecg.common.util.oConvertUtils;
 import org.jeecg.exterior.service.ICmMemberApi;
 import org.jeecg.exterior.service.ICmPaymentApi;
 import org.jeecg.exterior.params.*;
 import org.jeecg.exterior.vo.*;
+import org.jeecg.shop.entity.CmShopSupplier;
 import org.jeecg.shop.service.ICmShopOrderService;
+import org.jeecg.shop.service.ICmShopSupplierService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
@@ -24,6 +30,8 @@ public class CmEnterpriseController {
     private ICmPaymentApi paymentApi;
     @Autowired
     private ICmShopOrderService cmShopOrderService;
+    @Autowired
+    private ICmShopSupplierService cmShopSupplierService;
 
     /**
      * 企业会员实名开户
@@ -113,13 +121,24 @@ public class CmEnterpriseController {
     }
 
     /**
-     * 担保消费
+     * 担保消费(线上)
      * @return
      */
-    @GetMapping("/guaranteeConsume")
-    public Result<CmGuaranteeConsumeVo> guaranteeConsume(@RequestParam("orderId")String orderId) {
+    @GetMapping("/guaranteeConsumeOnline")
+    public Result<CmGuaranteeConsumeVo> guaranteeConsumeOnline(@RequestParam("orderId")String orderId) {
         CmGuaranteeConsumeParam param = cmShopOrderService.buildGuaranteeConsumeParam(orderId);
         return Result.ok(paymentApi.guaranteeConsume(param));
+    }
+
+
+    /**
+     * 担保消费(线下)
+     * @return
+     */
+    @PostMapping("/guaranteeConsumeOffline")
+    public Result<CmGuaranteeConsumeVo> guaranteeConsumeOffline(@Validated @RequestBody CmGuaranteeConsumeOffline param) {
+        CmGuaranteeConsumeParam consumeParam = cmShopOrderService.guaranteeConsumeOffline(param);
+        return Result.ok(paymentApi.guaranteeConsume(consumeParam));
     }
 
     /**
@@ -138,6 +157,23 @@ public class CmEnterpriseController {
     @PostMapping("/refundRequest")
     public Result<CmRefundRequestVo> refundRequest(@Validated @RequestBody CmRefundRequestParam param) {
         return Result.ok(paymentApi.refundRequest(param));
+    }
+
+    /**
+     * 通过开户状态查询会员信息
+     * @return
+     */
+    @PostMapping("/queryMemberInfoByOpenAccountState")
+    public Result<CmMemberInfoVo> queryMemberInfoByOpenAccountState() {
+        LoginUser sysUser = (LoginUser) SecurityUtils.getSubject().getPrincipal();
+        CmShopSupplier supplier = cmShopSupplierService.getById(sysUser.getId());
+        if (oConvertUtils.isEmpty(supplier)){
+            throw new RuntimeException("商户不存在");
+        }
+        JSONObject jsonObject = sysBaseAPI.queryMemberInfoByOpenAccountState(supplier.getSignNum());
+        CmMemberInfoVo cmMemberInfoVo = memberApi.queryMemberInfo(JSONObject.parseObject(jsonObject.toJSONString(), CmMemberInfoParam.class));
+        cmMemberInfoVo.setId(supplier.getSignNum());
+        return Result.ok(cmMemberInfoVo);
     }
 
 }

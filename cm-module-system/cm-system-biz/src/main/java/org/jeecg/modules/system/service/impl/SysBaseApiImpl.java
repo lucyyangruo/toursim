@@ -2005,6 +2005,11 @@ public class SysBaseApiImpl implements ISysBaseAPI {
 		return "";
 	}
 
+	@Override
+	public JSONObject queryMemberInfoByOpenAccountState(String certificationId) {
+		return null;
+	}
+
 	private Boolean doRemoveRoleUser(SysRole role,SysUser user){
 		sysUserRoleMapper.delete(new QueryWrapper<SysUserRole>()
 				.eq("user_id",user.getId())

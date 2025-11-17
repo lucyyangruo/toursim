@@ -276,4 +276,21 @@ public class CmCertificationInfoController extends JeecgController<CmCertificati
 		 return signNum;
 	 }
 
+	 @GetMapping(value = "/queryMemberInfoByOpenAccountState")
+	 public JSONObject queryMemberInfoByOpenAccountState(@RequestParam("certificationId")String certificationId){
+		 CmCertificationInfo certificationInfo = cmCertificationInfoService.getById(certificationId);
+		 JSONObject param = new JSONObject();
+		 param.put("signNum", certificationId);
+		 if (oConvertUtils.isNotEmpty(certificationInfo)){
+			 if (CommonConstant.OPEN_ACCOUNT_AUDIT_FAIL.equals(certificationInfo.getOpenAccountState())){
+				 param.put("infoType", 1);
+			 }else {
+				 param.put("infoType", 1);
+			 }
+		 }else {
+			 param.put("infoType", 1);
+		 }
+		 return param;
+	 }
+
  }

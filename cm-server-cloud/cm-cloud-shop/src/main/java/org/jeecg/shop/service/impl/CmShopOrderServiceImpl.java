@@ -33,6 +33,7 @@ import org.jeecg.common.system.vo.DictModel;
 import org.jeecg.common.system.vo.LoginUser;
 import org.jeecg.common.util.DateUtils;
 import org.jeecg.common.util.oConvertUtils;
+import org.jeecg.exterior.params.CmGuaranteeConsumeOffline;
 import org.jeecg.exterior.params.CmGuaranteeConsumeParam;
 import org.jeecg.shop.constant.ShopConstant;
 import org.jeecg.shop.entity.*;
@@ -1725,11 +1726,14 @@ public class CmShopOrderServiceImpl extends ServiceImpl<CmShopOrderMapper, CmSho
                             sysMoney  = 0L;
                         }
                         if (oConvertUtils.isNotEmpty(sysSignNum)) {
-
-                            // 商户收款人
-                            signNumAmountMap.merge(shopSupplier.getSignNum(), supplierMoney, Long::sum);
-                            // 平台收款人
-                            signNumAmountMap.merge(sysSignNum, sysMoney, Long::sum);
+                            CmShopProduct shopProduct = productService.getById(cmShopOrderProduct.getProductId());
+                            CmShopSupplier supplier = supplierService.getById(shopProduct.getSupplierId());
+                            if (oConvertUtils.isNotEmpty(supplier)){
+                                // 商户收款人
+                                signNumAmountMap.merge(supplier.getSignNum(), supplierMoney, Long::sum);
+                                // 平台收款人
+                                signNumAmountMap.merge(sysSignNum, sysMoney, Long::sum);
+                            }
                         } else {
                             Long totalAmount = supplierMoney + sysMoney;
                             signNumAmountMap.merge(shopSupplier.getSignNum(), totalAmount, Long::sum);
@@ -1769,7 +1773,7 @@ public class CmShopOrderServiceImpl extends ServiceImpl<CmShopOrderMapper, CmSho
         param.setPayAmount(convertYuanToCents(payPrice));
         // 营销金额
         param.setPromotionAmount(0L);
-        param.setReqsUrl("http://www.baidu.com");
+//        param.setReqsUrl("http://www.baidu.com");
         param.setRespUrl("http://test.allinpay.com/open/testNotify");
         // 订单过期时间
         Date deadlineTime = new Date(System.currentTimeMillis() + minutes * 60 * 1000);
@@ -1777,13 +1781,71 @@ public class CmShopOrderServiceImpl extends ServiceImpl<CmShopOrderMapper, CmSho
         param.setOrderValidTime(sdf.format(deadlineTime));
         param.setGoodsType("1");
         // 商户商品编号
-        param.setBizGoodsNo("bizGoodsNo123456");
+//        param.setBizGoodsNo("bizGoodsNo123456");
         // 商品名称
-        param.setGoodsName("苹果手机壳");
+//        param.setGoodsName("苹果手机壳");
         // 商品描述
-        param.setGoodsDesc("苹果手机壳描述...");
+//        param.setGoodsDesc("苹果手机壳描述...");
         //摘要（透传渠道）
-        param.setSummary("摘要");
+//        param.setSummary("摘要");
+        // 支付模式
+        JSONObject payModeJson = new JSONObject();
+        JSONObject scanWeixinObj = new JSONObject();
+        scanWeixinObj.put("vspCusid", "");
+        payModeJson.put("SCAN_WEIXIN", scanWeixinObj);
+        param.setPayMode(payModeJson);
+        param.setReceiverList(receiverJson);
+        return param;
+    }
+
+    @Override
+    public CmGuaranteeConsumeParam guaranteeConsumeOffline(CmGuaranteeConsumeOffline consumeOffline) {
+        BigDecimal payPrice = consumeOffline.getPayPrice();
+        CmShopSupplier supplier = supplierService.getOne(new LambdaQueryWrapper<CmShopSupplier>().eq(CmShopSupplier::getSignNum, consumeOffline.getSignNum()));
+        if (oConvertUtils.isEmpty(supplier)){
+            throw new RuntimeException("商户不存在");
+        }
+        // 收款人列表
+        List<JSONObject> receiverJson = new ArrayList<>();
+        if (ShopConstant.DISTRIBUTION_FLAG_YES.equals(consumeOffline.getFlag())) {
+            // 二八分账
+            // 商户收款人
+            JSONObject merchantReceiver = new JSONObject();
+            merchantReceiver.put("signNum", supplier.getSignNum());
+            merchantReceiver.put("amount", convertYuanToCents(payPrice.multiply(new BigDecimal("0.8"))));
+            receiverJson.add(merchantReceiver);
+            // 平台收款人
+            JSONObject platformReceiver = new JSONObject();
+            platformReceiver.put("signNum", sysBaseAPI.querySysSignNum());
+            platformReceiver.put("amount", convertYuanToCents(payPrice.multiply(new BigDecimal("0.2"))));
+            receiverJson.add(platformReceiver);
+        } else {
+            JSONObject receiver = new JSONObject();
+            receiver.put("signNum", supplier.getSignNum());
+            receiver.put("amount", convertYuanToCents(payPrice));
+            receiverJson.add(receiver);
+        }
+
+        // 组装担保消费参数
+        CmGuaranteeConsumeParam param = new CmGuaranteeConsumeParam();
+        // 商户会员编号-付款人
+        param.setSignNum(UUID.randomUUID().toString());
+        // 订单金额
+        param.setOrderAmount(convertYuanToCents(payPrice));
+        param.setRespUrl("http://test.allinpay.com/open/testNotify");
+        param.setGoodsType("2");
+        // 支付金额
+        param.setPayAmount(convertYuanToCents(payPrice));
+        // 营销金额
+        param.setPromotionAmount(0L);
+        // 商户商品编号
+//        param.setBizGoodsNo("bizGoodsNo123456");
+        // 商品名称
+//        param.setGoodsName("苹果手机壳");
+        // 商品描述
+//        param.setGoodsDesc("苹果手机壳描述...");
+        //摘要（透传渠道）
+//        param.setSummary("摘要");
         // 支付模式
         JSONObject payModeJson = new JSONObject();
         JSONObject scanWeixinObj = new JSONObject();

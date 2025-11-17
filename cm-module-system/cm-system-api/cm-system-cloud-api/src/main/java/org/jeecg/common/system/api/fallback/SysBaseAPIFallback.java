@@ -545,5 +545,10 @@ public class SysBaseAPIFallback implements ISysBaseAPI {
         return "";
     }
 
+    @Override
+    public JSONObject queryMemberInfoByOpenAccountState(String certificationId) {
+        return null;
+    }
+
 
 }
