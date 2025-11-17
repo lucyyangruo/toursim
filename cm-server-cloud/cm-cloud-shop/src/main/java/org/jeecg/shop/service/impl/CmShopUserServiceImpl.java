@@ -10,6 +10,7 @@ import org.jeecg.common.system.vo.RechargeInfoVo;
 import org.jeecg.common.util.oConvertUtils;
 import org.jeecg.exterior.params.CmRechargeRequestParam;
 import org.jeecg.exterior.service.ICmPaymentApi;
+import org.jeecg.exterior.service.IShopConfigService;
 import org.jeecg.exterior.vo.ChnlFrontParamInfo;
 import org.jeecg.exterior.vo.CmRechargeRequestVo;
 import org.jeecg.shop.entity.CmShopUser;
@@ -27,6 +28,7 @@ import org.springframework.stereotype.Service;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 
 import java.math.BigDecimal;
+import java.util.HashMap;
 import java.util.Map;
 
 /**
@@ -46,6 +48,8 @@ public class CmShopUserServiceImpl extends ServiceImpl<CmShopUserMapper, CmShopU
     private ICmShopUserCouponService userCouponService;
     @Autowired
     private IShopUserGradeService userGradeService;
+    @Autowired
+    private IShopConfigService shopConfigService;
     @Autowired
     private ICmPaymentApi paymentApi;
 
@@ -96,33 +100,41 @@ public class CmShopUserServiceImpl extends ServiceImpl<CmShopUserMapper, CmShopU
         // 账户类型：01表示簿记账户（接口文档规定，当receiverSignNum为固定值时必填）
         requestParam.setPlatAcctType("01");
         // 后台通知地址：支付结果异步回调接口
-        requestParam.setRespUrl("http://jy46183sr81.vicp.fun/cmEnterprise/rechargeResultNotify");
+        requestParam.setRespUrl(shopConfigService.getConfigByType("recharge_resp_url").getContext());
         // 付款人会员编号：商户系统中的付款用户唯一标识
-        requestParam.setSignNum("1988893433295073285");
+        //获取当前用户
+        LoginUser sysUser = (LoginUser) SecurityUtils.getSubject().getPrincipal();
+        requestParam.setSignNum(sysUser.getId());
         // 订单金额：单位分（订单金额=支付金额+营销金额，此处无营销金额，与支付金额一致）
         requestParam.setOrderAmount(amountInFen);
-        // 支付金额：单位分（用户实际需支付的金额）
         requestParam.setPayAmount(amountInFen);
+        requestParam.setPromotionAmount(0L);
         // 是否处理渠道手续费：0=不处理（仅对账户类型09有效，此处为01可不处理）
         requestParam.setIsHandleChannelFee("0");
-        // 前台通知地址：支付完成后前端跳转页面
-        requestParam.setReqsUrl("http://jy46183sr81.vicp.fun/cmEnterprise/rechargeResultNotify");
         // 商品名称：快捷支付/H5收银台等场景必填
         requestParam.setGoodsName("会员账户充值-日常储值");
         // 商品描述：补充说明充值用途
         requestParam.setGoodsDesc("平台会员账户充值，可用于购买平台商品");
-        // 订单摘要：简要描述订单信息
-        requestParam.setSummary("20251116会员常规充值");
-        // 支付模式配置：微信扫码支付（根据接口文档要求的格式设置）
+        String payModeUrl = shopConfigService.getConfigByType("pay_mode").getContext();
+        // 支付模式配置：微信小程序支付（根据接口文档要求的格式设置）
         JSONObject payMode = new JSONObject();
-        payMode.put("SCAN_WEIXIN", ""); // 微信扫码支付标识
-//        payMode.put("WECHATPAY_MINIPROGRAM", ""); // 微信小程序支付标识
+
+        // 微信小程序支付参数（合并到一个对象中）
+        JSONObject wechatMiniProgram = new JSONObject();
+        wechatMiniProgram.put("limitPay", "no_credit"); // 限制不使用信用卡
+        wechatMiniProgram.put("acct", rechargeInfoVo.getOpenId()); // 放入openId
+
+        // 将微信小程序支付配置放入支付模式，键为支付方式标识（例如"WECHATPAY_MINIPROGRAM"）
+        payMode.put("WECHATPAY_MINIPROGRAM", wechatMiniProgram);
+        //微信正扫
+//        payMode.put("SCAN_WEIXIN",wechatMiniProgram);
+
+        // 微信小程序支付标识
         requestParam.setPayMode(payMode);
 
         try {
             // 4. 调用支付接口发起充值请求，获取响应
             CmRechargeRequestVo responseVo = paymentApi.rechargeRequest(requestParam);
-            System.out.println("responseVo = " + responseVo);
             // 5. 解析响应中的二维码信息
             if (responseVo == null || responseVo.getChnlFrontParamInfo() == null) {
                 throw new RuntimeException("支付接口未返回二维码信息");
@@ -143,6 +155,7 @@ public class CmShopUserServiceImpl extends ServiceImpl<CmShopUserMapper, CmShopU
             // 统一异常处理，封装错误信息
             throw new RuntimeException("获取充值二维码失败：" + e.getMessage(), e);
         }
+
     }
 
     /**

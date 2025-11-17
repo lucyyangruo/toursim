@@ -30,6 +30,8 @@ import org.jeecg.config.shiro.IgnoreAuth;
 import org.jeecg.modules.system.entity.CmCertificationInfo;
 import org.jeecg.modules.system.service.ICmCertificationInfoService;
 import org.jeecg.modules.system.vo.OpenAccountNotifyVo;
+import org.jeecg.modules.system.vo.RechargeNotifyBizVO;
+import org.jeecg.shop.entity.CmMemberRechargeRecord;
 import org.jeecgframework.poi.excel.ExcelImportUtil;
 import org.jeecgframework.poi.excel.def.NormalExcelConstants;
 import org.jeecgframework.poi.excel.entity.ExportParams;
@@ -272,7 +274,24 @@ public class CmCertificationInfoController extends JeecgController<CmCertificati
 	 @PostMapping(value = "/rechargeResultNotify")
 	 public void rechargeResultNotify(@RequestBody String messageBody){
 		 JSONObject param = JSON.parseObject(messageBody);
-		 JSONObject bizData = param.getJSONObject("bizData");
+		 RechargeNotifyBizVO bizData = JSON.parseObject(param.getString("bizData"), RechargeNotifyBizVO.class);
+		 RechargeNotifyBizVO.ChannelParamInfoVO channelInfo = bizData.getChannelParamInfo();
+		 // 2.1 基础字段映射（直接从VO中取值）
+		 CmMemberRechargeRecord rechargeRecord = new CmMemberRechargeRecord();
+		 rechargeRecord.setReqTraceNum(bizData.getReqTraceNum()); // 商户订单号
+		 rechargeRecord.setRespTraceNum(bizData.getRespTraceNum()); // 通联订单号
+		 rechargeRecord.setSignNum(bizData.getSignNum()); // 会员编号
+		 rechargeRecord.setChannelTrxId(channelInfo.getChnlTrxid()); // 渠道交易号
+		 rechargeRecord.setFinishTime(bizData.getFinishTime()); // 支付完成时间
+		 rechargeRecord.setNotifyTime(param.getString("notifyTime")); // 通知时间（顶层参数）
+		 rechargeRecord.setPayAcctNo(channelInfo.getPayAcctNo()); // 交易账号（微信openid等）
+		 //获取充值金额
+		 Long orderAmount = bizData.getOrderAmount();
+		 rechargeRecord.setRechargeAmount(orderAmount);
+		 //根据充值金额计算充值获取的积分
+
+
+
 		 System.out.println("param = " + param);
 	 }
 

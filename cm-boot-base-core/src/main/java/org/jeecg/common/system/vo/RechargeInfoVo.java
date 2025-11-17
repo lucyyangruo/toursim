@@ -21,4 +21,9 @@ public class RechargeInfoVo {
      */
     private String rechargeAmount;
 
+    /*
+    微信openId
+     */
+    private String openId;
+
 }
