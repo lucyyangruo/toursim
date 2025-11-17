@@ -541,6 +541,9 @@ public class SysBaseAPIFallback implements ISysBaseAPI {
     }
 
     @Override
+    public void rechargeResultNotify(String messageBody) {}
+
+    @Override
     public String certificationInfoUpdate(JSONObject jsonObject) {
         return "";
     }
@@ -549,6 +552,5 @@ public class SysBaseAPIFallback implements ISysBaseAPI {
     public JSONObject queryMemberInfoByOpenAccountState(String certificationId) {
         return null;
     }
-
 
 }

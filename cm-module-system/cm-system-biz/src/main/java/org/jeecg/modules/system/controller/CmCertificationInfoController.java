@@ -264,6 +264,18 @@ public class CmCertificationInfoController extends JeecgController<CmCertificati
 			cmCertificationInfoService.updateById(c);
 		}
 	}
+
+	 /**
+	  * 充值结果通知
+	  * @return
+	  */
+	 @PostMapping(value = "/rechargeResultNotify")
+	 public void rechargeResultNotify(@RequestBody String messageBody){
+		 JSONObject param = JSON.parseObject(messageBody);
+		 JSONObject bizData = param.getJSONObject("bizData");
+		 System.out.println("param = " + param);
+	 }
+
 	 @GetMapping(value = "/querySysSignNum")
 	 public String querySysSignNum() {
 		 String signNum = "";

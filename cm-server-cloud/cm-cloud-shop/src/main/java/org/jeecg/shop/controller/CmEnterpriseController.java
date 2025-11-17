@@ -44,12 +44,21 @@ public class CmEnterpriseController {
     }
 
     /**
-     * 企业会员实名开户结果通知
+     * 企业会员实名开户结果通知g
      * @return
      */
     @PostMapping("/openAccountNotify")
     public void openAccountNotify(@RequestBody String messageBody){
         sysBaseAPI.openAccountNotify(messageBody);
+    }
+
+    /**
+     * 充值结果通知
+     * @param messageBody 通知消息体
+     */
+    @PostMapping("/rechargeResultNotify")
+    public void rechargeResultNotify(@RequestBody String messageBody){
+        sysBaseAPI.rechargeResultNotify(messageBody);
     }
 
 

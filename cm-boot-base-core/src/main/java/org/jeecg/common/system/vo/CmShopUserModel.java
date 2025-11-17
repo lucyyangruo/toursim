@@ -73,7 +73,7 @@ public class CmShopUserModel implements Serializable {
 	/**实际消费的金额(不含退款)*/
     private BigDecimal expendMoney;
 	/**会员等级id*/
-    private Integer gradeId;
+    private String gradeId;
 	/**推荐人id*/
     private String refereeId;
 	/**累计积分*/

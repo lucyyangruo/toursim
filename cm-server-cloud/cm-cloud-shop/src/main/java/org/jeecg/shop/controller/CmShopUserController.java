@@ -14,7 +14,9 @@ import org.jeecg.common.aspect.annotation.AutoLog;
 import org.jeecg.common.system.base.controller.JeecgController;
 import org.jeecg.common.system.query.QueryGenerator;
 import org.jeecg.common.system.vo.CmShopUserModel;
+import org.jeecg.common.system.vo.RechargeInfoVo;
 import org.jeecg.config.shiro.IgnoreAuth;
+import org.jeecg.exterior.service.ICmPaymentApi;
 import org.jeecg.shop.entity.CmShopUser;
 import org.jeecg.shop.service.ICmShopUserService;
 import org.jeecg.shop.vo.CmShopUserVo;
@@ -24,6 +26,7 @@ import org.springframework.web.bind.annotation.*;
 import org.springframework.web.servlet.ModelAndView;
 import javax.servlet.http.HttpServletRequest;
 import javax.servlet.http.HttpServletResponse;
+import javax.swing.*;
 import java.util.Arrays;
 
  /**
@@ -255,6 +258,17 @@ public class CmShopUserController extends JeecgController<CmShopUser, ICmShopUse
 		}
 		return Result.OK("充值成功");
 	}
+
+	 /**
+	  * 获取充值链接
+	  * @return
+	  */
+	 @PostMapping(value = "/getRechargeUrl")
+	 public Result getRechargeUrl(@RequestBody RechargeInfoVo rechargeInfoVo){
+		 String rechargeUrl = cmShopUserService.getRechargeUrl(rechargeInfoVo);
+		 System.out.println("rechargeUrl = " + rechargeUrl);
+		 return Result.OK("获取二维码成功!", rechargeUrl);
+	 }
 
 	 @GetMapping(value = "/queryShopUserByUserId")
 	 public JSONObject queryShopUserByUserId(@RequestParam("userId")String userId){

@@ -121,7 +121,7 @@ public class CmShopUser implements Serializable {
 	@Excel(name = "会员等级", width = 15)
     @Dict(dictTable = "cm_shop_user_grade", dicCode = "id", dicText = "name", ds = "slave")
     @ApiModelProperty(value = "会员等级")
-    private Integer gradeId;
+    private String gradeId;
 	/**推荐人id*/
 	@Excel(name = "推荐人id", width = 15)
     @ApiModelProperty(value = "推荐人id")

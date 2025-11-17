@@ -2,6 +2,7 @@ package org.jeecg.shop.service;
 
 import com.alibaba.fastjson.JSONObject;
 import com.baomidou.mybatisplus.extension.service.IService;
+import org.jeecg.common.system.vo.RechargeInfoVo;
 import org.jeecg.shop.entity.CmShopUser;
 import org.jeecg.shop.vo.CmShopUserVo;
 
@@ -16,4 +17,7 @@ public interface ICmShopUserService extends IService<CmShopUser> {
     Boolean recharge(JSONObject jsonObject);
 
     JSONObject queryShopUserByUserId(String userId);
+
+    String getRechargeUrl(RechargeInfoVo rechargeInfoVo);
+
 }
