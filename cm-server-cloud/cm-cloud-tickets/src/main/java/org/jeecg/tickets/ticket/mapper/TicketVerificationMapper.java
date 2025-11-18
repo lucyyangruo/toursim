@@ -8,7 +8,7 @@ public interface TicketVerificationMapper {
 
     void reduceOnce(@Param("verificationCode")  String verificationCode);
 
-    void save(@Param("ticketVerification")  TicketVerification ticketVerification);
+    void save(@Param("verification")  TicketVerification ticketVerification);
 
     TicketVerification getVerificationByCodeAndDate(@Param("verificationCode") String verificationCode, @Param("date") String date);
 }

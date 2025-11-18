@@ -16,4 +16,8 @@ public class TicketOrderService {
 
         ticketOrderMapper.saveOrder(ticketOrder);
     }
+
+    public TicketOrder getOrderByCode(String orderCode) {
+       return ticketOrderMapper.getOrderByCode(orderCode);
+    }
 }

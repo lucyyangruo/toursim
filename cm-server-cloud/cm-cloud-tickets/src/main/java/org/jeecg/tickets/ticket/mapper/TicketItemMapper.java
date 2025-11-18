@@ -15,4 +15,6 @@ public interface TicketItemMapper {
     TicketItem getTicketByVerificationCode(@Param("verificationCode")  String verificationCode);
 
     void update(@Param("item") TicketItem ticketItem);
+
+    void save(@Param("item") TicketItem ticketItem);
 }

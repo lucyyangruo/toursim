@@ -106,7 +106,7 @@ public class TicketApi extends TicketsApi {
         cmGuaranteeConsumeParam.setReqTraceNum(ticketOrder.getOrderCode());
         cmGuaranteeConsumeParam.setOrderAmount(Long.valueOf(ticketOrder.getPrice()));
         cmGuaranteeConsumeParam.setPayAmount(Long.valueOf(ticketOrder.getPrice().toString()));
-        cmGuaranteeConsumeParam.setRespUrl("http://ly.shuzhishehui.cn/ticket_server/tickets/un_auth/api/payStatus");
+        cmGuaranteeConsumeParam.setRespUrl("https://ly.shuzhishehui.cn/ticket_server/api/payStatus");
         JSONObject payModeJson = new JSONObject();
         JSONObject scanWeixinObj = new JSONObject();
         scanWeixinObj.put("vspCusid", "");

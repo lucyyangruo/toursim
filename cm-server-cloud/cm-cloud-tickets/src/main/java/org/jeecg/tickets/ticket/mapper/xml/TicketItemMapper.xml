@@ -2,7 +2,8 @@
 <!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
 <mapper namespace="org.jeecg.tickets.ticket.mapper.TicketItemMapper">
     <insert id="save">
-
+        INSERT INTO cm_ticket_item (item_id,user_id,ticket_code,TICKET_NAME,VERIFICATIN_DATE,ticket_status)
+        values (#{item.itemId},#{item.userId},#{item.ticketCode},#{item.ticketName},#{item.verificationDate},#{item.ticketStatus})
     </insert>
     <select id="page" resultType="org.jeecg.tickets.ticket.entity.TicketItem">
         SELECT item_id as itemId, user_id as userId, ticket_code AS ticketCode,

@@ -104,4 +104,8 @@ public class TicketVerificationService {
         }
         return false;
     }
+
+    public void save(TicketVerification verification) {
+        this.ticketVerificationMapper.save(verification);
+    }
 }

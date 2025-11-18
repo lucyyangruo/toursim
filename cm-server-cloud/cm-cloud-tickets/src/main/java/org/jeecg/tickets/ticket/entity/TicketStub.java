@@ -13,4 +13,5 @@ public class TicketStub{
     String ticketType;
     String verificationCategory;
     String verificationChannel;
+    Integer verificationTimes = 1;
 }

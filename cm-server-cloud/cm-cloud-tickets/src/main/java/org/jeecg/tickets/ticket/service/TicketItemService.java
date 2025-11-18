@@ -33,4 +33,8 @@ public class TicketItemService {
     public void update(TicketItem ticketItem) {
         ticketItemMapper.update(ticketItem);
     }
+
+    public void save(TicketItem ticketItem) {
+        ticketItemMapper.save(ticketItem);
+    }
 }
