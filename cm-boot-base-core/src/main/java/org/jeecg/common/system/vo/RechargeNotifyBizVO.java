@@ -1,4 +1,4 @@
-package org.jeecg.modules.system.vo;
+package org.jeecg.common.system.vo;
 
 import lombok.Data;
 

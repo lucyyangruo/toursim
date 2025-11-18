@@ -1,5 +1,6 @@
 package org.jeecg.exterior.service;
 
+import org.jeecg.common.system.vo.RechargeInfoVo;
 import org.jeecg.exterior.params.CmGuaranteeConsumeParam;
 import org.jeecg.exterior.params.CmRechargeRequestParam;
 import org.jeecg.exterior.params.CmRefundRequestParam;
@@ -17,4 +18,7 @@ public interface ICmPaymentApi {
     CmRechargeRequestVo rechargeRequest(CmRechargeRequestParam param);
     //退款申请
     CmRefundRequestVo refundRequest(CmRefundRequestParam param);
+
+    //获取充值二维码链接
+    String getRechargeUrl(RechargeInfoVo rechargeInfoVo);
 }

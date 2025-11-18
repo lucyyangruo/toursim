@@ -15,6 +15,7 @@ import org.jeecg.common.system.base.controller.JeecgController;
 import org.jeecg.common.system.query.QueryGenerator;
 import org.jeecg.common.system.vo.CmShopUserModel;
 import org.jeecg.common.system.vo.RechargeInfoVo;
+import org.jeecg.common.system.vo.RechargeNotifyBizVO;
 import org.jeecg.config.shiro.IgnoreAuth;
 import org.jeecg.exterior.service.ICmPaymentApi;
 import org.jeecg.shop.entity.CmShopUser;
@@ -259,19 +260,18 @@ public class CmShopUserController extends JeecgController<CmShopUser, ICmShopUse
 		return Result.OK("充值成功");
 	}
 
-	 /**
-	  * 获取充值链接
-	  * @return
-	  */
-	 @PostMapping(value = "/getRechargeUrl")
-	 public Result getRechargeUrl(@RequestBody RechargeInfoVo rechargeInfoVo){
-		 String rechargeUrl = cmShopUserService.getRechargeUrl(rechargeInfoVo);
-		 System.out.println("rechargeUrl = " + rechargeUrl);
-		 return Result.OK("获取二维码成功!", rechargeUrl);
-	 }
 
 	 @GetMapping(value = "/queryShopUserByUserId")
 	 public JSONObject queryShopUserByUserId(@RequestParam("userId")String userId){
 		 return cmShopUserService.queryShopUserByUserId(userId);
+	 }
+
+	 @PostMapping(value = "/rechargeResultHandle")
+	 public Result recharge(@RequestBody RechargeNotifyBizVO bizData){
+		 Boolean recharge = cmShopUserService.rechargeResultHandle(bizData);
+		 if (!recharge){
+			 return Result.error("充值失败");
+		 }
+		 return Result.OK("充值成功");
 	 }
 }

@@ -5,6 +5,7 @@ import org.apache.shiro.SecurityUtils;
 import org.jeecg.common.api.vo.Result;
 import org.jeecg.common.system.api.ISysBaseAPI;
 import org.jeecg.common.system.vo.LoginUser;
+import org.jeecg.common.system.vo.RechargeInfoVo;
 import org.jeecg.common.util.oConvertUtils;
 import org.jeecg.exterior.service.ICmMemberApi;
 import org.jeecg.exterior.service.ICmPaymentApi;
@@ -182,6 +183,17 @@ public class CmEnterpriseController {
         CmMemberInfoVo cmMemberInfoVo = memberApi.queryMemberInfo(JSONObject.parseObject(jsonObject.toJSONString(), CmMemberInfoParam.class));
         cmMemberInfoVo.setId(supplier.getSignNum());
         return Result.ok(cmMemberInfoVo);
+    }
+
+    /**
+     * 获取通联支付充值链接
+     * @param rechargeInfoVo
+     * @return
+     */
+    @PostMapping(value = "/getRechargeUrl")
+    public Result getRechargeUrl(@RequestBody RechargeInfoVo rechargeInfoVo){
+        String rechargeUrl = paymentApi.getRechargeUrl(rechargeInfoVo);
+        return Result.OK("获取二维码成功!", rechargeUrl);
     }
 
 }

@@ -19,6 +19,10 @@ public class PointsVo implements Serializable {
     private Integer registerPoints;
     private Boolean isShoppingGift;
     private Integer giftRatio;
+    //是否开启充值送积分
+    private Boolean isRechargePoint;
+    //积分赠送比例
+    private Integer rechargeRatio;
     private Boolean isShoppingDiscount;
     private Discount discount;
 

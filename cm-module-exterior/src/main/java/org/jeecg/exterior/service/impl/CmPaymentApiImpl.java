@@ -2,6 +2,9 @@ package org.jeecg.exterior.service.impl;
 
 import com.alibaba.fastjson.JSON;
 import com.alibaba.fastjson.JSONObject;
+import org.apache.shiro.SecurityUtils;
+import org.jeecg.common.system.vo.LoginUser;
+import org.jeecg.common.system.vo.RechargeInfoVo;
 import org.jeecg.exterior.service.ICmPaymentApi;
 import org.jeecg.exterior.service.IShopConfigService;
 import org.jeecg.exterior.config.CmPaymentConfig;
@@ -11,11 +14,14 @@ import org.jeecg.exterior.params.CmRechargeRequestParam;
 import org.jeecg.exterior.params.CmRefundRequestParam;
 import org.jeecg.exterior.response.CmTxResponse;
 import org.jeecg.exterior.util.CmTxClient;
+import org.jeecg.exterior.vo.ChnlFrontParamInfo;
 import org.jeecg.exterior.vo.CmGuaranteeConsumeVo;
 import org.jeecg.exterior.vo.CmRechargeRequestVo;
 import org.jeecg.exterior.vo.CmRefundRequestVo;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
+
+import java.math.BigDecimal;
 
 @Service
 public class CmPaymentApiImpl implements ICmPaymentApi {
@@ -53,6 +59,8 @@ public class CmPaymentApiImpl implements ICmPaymentApi {
         }
     }
 
+
+
     @Override
     public CmRefundRequestVo refundRequest(CmRefundRequestParam param) {
         try {
@@ -67,4 +75,85 @@ public class CmPaymentApiImpl implements ICmPaymentApi {
         }
     }
 
+    /**
+     * 获取通联支付充值链接
+     * @param rechargeInfoVo
+     * @return
+     */
+    @Override
+    public String getRechargeUrl(RechargeInfoVo rechargeInfoVo) {
+        // 1. 校验输入参数合法性
+        if (rechargeInfoVo == null || rechargeInfoVo.getRechargeAmount() == null || rechargeInfoVo.getRechargeAmount().trim().isEmpty()) {
+            throw new RuntimeException("充值金额不能为空");
+        }
+        // 2. 将前端传入的元单位金额转换为分单位（解决浮点数精度问题）
+        Long amountInFen;
+        try {
+            // 使用BigDecimal处理高精度计算，避免0.1元转分出现0.999...的问题
+            BigDecimal yuanAmount = new BigDecimal(rechargeInfoVo.getRechargeAmount());
+            // 元 * 100 转为分，四舍五入取整
+            amountInFen = yuanAmount.multiply(new BigDecimal("100")).longValue();
+        } catch (NumberFormatException e) {
+            throw new RuntimeException("充值金额格式错误，必须为数字", e);
+        }
+
+        // 校验转换后的金额有效性（最小0.01元=1分）
+        if (amountInFen < 1) {
+            throw new RuntimeException("充值金额不能小于0.01元");
+        }
+
+        // 3. 构建充值请求参数对象
+        CmRechargeRequestParam requestParam = new CmRechargeRequestParam();
+        // 收款方标识：固定为平台B2C账户（根据接口文档要求）
+        requestParam.setReceiverSignNum("#yunBizUserId_B2C#");
+        // 账户类型：01表示簿记账户（接口文档规定，当receiverSignNum为固定值时必填）
+        requestParam.setPlatAcctType("01");
+        // 后台通知地址：支付结果异步回调接口
+        requestParam.setRespUrl(shopConfigService.getConfigByType("recharge_resp_url").getContext());
+        // 付款人会员编号：商户系统中的付款用户唯一标识
+        //获取当前用户
+        LoginUser sysUser = (LoginUser) SecurityUtils.getSubject().getPrincipal();
+        requestParam.setSignNum(sysUser.getId());
+        // 订单金额：单位分（订单金额=支付金额+营销金额，此处无营销金额，与支付金额一致）
+        requestParam.setOrderAmount(amountInFen);
+        //支付金额
+        requestParam.setPayAmount(amountInFen);
+        //营销金额
+        requestParam.setPromotionAmount(0L);
+        // 是否处理渠道手续费：0=不处理（仅对账户类型09有效，此处为01可不处理）
+        requestParam.setIsHandleChannelFee("0");
+        // 商品名称：快捷支付/H5收银台等场景必填
+        requestParam.setGoodsName("会员账户充值");
+        // 商品描述：补充说明充值用途
+        requestParam.setGoodsDesc("平台会员账户充值，可用于购买平台商品");
+        // 支付模式配置
+        JSONObject payMode = new JSONObject();
+        //微信正扫
+        payMode.put("SCAN_WEIXIN","");
+        requestParam.setPayMode(payMode);
+
+        try {
+            // 4. 调用支付接口发起充值请求，获取响应
+            CmRechargeRequestVo responseVo = rechargeRequest(requestParam);
+            // 5. 解析响应中的二维码信息
+            if (responseVo == null || responseVo.getChnlFrontParamInfo() == null) {
+                throw new RuntimeException("支付接口未返回二维码信息");
+            }
+            // 将渠道参数信息JSON字符串解析为实体类
+            ChnlFrontParamInfo chnlFrontParamInfo = JSON.parseObject(
+                    responseVo.getChnlFrontParamInfo(),
+                    ChnlFrontParamInfo.class
+            );
+            // 校验二维码链接有效性
+            if (chnlFrontParamInfo == null || chnlFrontParamInfo.getChnlPayInfo() == null) {
+                throw new RuntimeException("解析二维码信息失败");
+            }
+
+            // 返回二维码链接
+            return chnlFrontParamInfo.getChnlPayInfo();
+        } catch (Exception e) {
+            // 统一异常处理，封装错误信息
+            throw new RuntimeException("获取充值二维码失败：" + e.getMessage(), e);
+        }
+    }
 }

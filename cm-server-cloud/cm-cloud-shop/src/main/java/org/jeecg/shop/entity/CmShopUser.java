@@ -109,6 +109,10 @@ public class CmShopUser implements Serializable {
 	@Excel(name = "用户可用积分", width = 15)
     @ApiModelProperty(value = "用户可用积分")
     private Integer points;
+    /**用户充值积分*/
+    @Excel(name = "充值积分", width = 15)
+    @ApiModelProperty(value = "充值积分")
+    private Integer rechargePoints;
 	/**用户总支付的金额*/
 	@Excel(name = "用户总支付的金额", width = 15)
     @ApiModelProperty(value = "用户总支付的金额")

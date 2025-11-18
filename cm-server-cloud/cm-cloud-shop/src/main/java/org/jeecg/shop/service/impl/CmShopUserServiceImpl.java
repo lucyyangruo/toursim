@@ -3,10 +3,14 @@ package org.jeecg.shop.service.impl;
 import com.alibaba.fastjson.JSON;
 import com.alibaba.fastjson.JSONObject;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
+import lombok.extern.slf4j.Slf4j;
 import org.apache.shiro.SecurityUtils;
 import org.jeecg.common.constant.CommonConstant;
-import org.jeecg.common.system.vo.LoginUser;
+import org.jeecg.common.shop.api.IShopBaseAPI;
+import org.jeecg.common.api.vo.Result;
+import org.jeecg.common.system.vo.PointsVo;
 import org.jeecg.common.system.vo.RechargeInfoVo;
+import org.jeecg.common.system.vo.RechargeNotifyBizVO;
 import org.jeecg.common.util.oConvertUtils;
 import org.jeecg.exterior.params.CmRechargeRequestParam;
 import org.jeecg.exterior.service.ICmPaymentApi;
@@ -28,6 +32,7 @@ import org.springframework.stereotype.Service;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 
 import java.math.BigDecimal;
+import java.math.RoundingMode;
 import java.util.HashMap;
 import java.util.Map;
 
@@ -38,6 +43,7 @@ import java.util.Map;
  * @Version: V1.0
  */
 @Service
+@Slf4j
 public class CmShopUserServiceImpl extends ServiceImpl<CmShopUserMapper, CmShopUser> implements ICmShopUserService {
 
     @Autowired
@@ -51,7 +57,7 @@ public class CmShopUserServiceImpl extends ServiceImpl<CmShopUserMapper, CmShopU
     @Autowired
     private IShopConfigService shopConfigService;
     @Autowired
-    private ICmPaymentApi paymentApi;
+    private IShopBaseAPI shopBaseAPI;
 
     @Override
     public Boolean recharge(JSONObject jsonObject) {
@@ -64,98 +70,99 @@ public class CmShopUserServiceImpl extends ServiceImpl<CmShopUserMapper, CmShopU
         return false;
     }
 
-    /**
-     * 获取充值二维码链接
-     * 处理流程：参数校验 -> 金额转换(元转分) -> 构建请求参数 -> 调用接口 -> 解析二维码
-     *
-     * @param rechargeInfoVo 前端传入的充值信息，包含充值金额（单位：元，字符串类型）
-     * @return 支付二维码图片链接
-     */
-    public String getRechargeUrl(RechargeInfoVo rechargeInfoVo) {
-        // 1. 校验输入参数合法性
-        if (rechargeInfoVo == null || rechargeInfoVo.getRechargeAmount() == null || rechargeInfoVo.getRechargeAmount().trim().isEmpty()) {
-            throw new RuntimeException("充值金额不能为空");
-        }
-
-        // 2. 将前端传入的元单位金额转换为分单位（解决浮点数精度问题）
-        Long amountInFen;
+    @Override
+    public Boolean rechargeResultHandle(RechargeNotifyBizVO bizData) {
         try {
-            // 使用BigDecimal处理高精度计算，避免0.1元转分出现0.999...的问题
-            BigDecimal yuanAmount = new BigDecimal(rechargeInfoVo.getRechargeAmount());
-            // 元 * 100 转为分，四舍五入取整
-            amountInFen = yuanAmount.multiply(new BigDecimal("100")).longValue();
-        } catch (NumberFormatException e) {
-            throw new RuntimeException("充值金额格式错误，必须为数字", e);
-        }
+            // 2. 转换充值金额（分 -> 元）
+            Long orderAmount = bizData.getOrderAmount();
+            BigDecimal moneyInYuan = BigDecimal.valueOf(orderAmount)
+                    .divide(BigDecimal.valueOf(100), 2, RoundingMode.HALF_UP);
 
-        // 校验转换后的金额有效性（最小0.01元=1分）
-        if (amountInFen < 1) {
-            throw new RuntimeException("充值金额不能小于0.01元");
-        }
+            // 3. 获取支付相关信息
+            RechargeNotifyBizVO.ChannelParamInfoVO channelInfo = bizData.getChannelParamInfo();
+            String chnlTrxid = channelInfo != null ? channelInfo.getChnlTrxid() : "";
+            String payAcctNo = channelInfo != null ? channelInfo.getPayAcctNo() : "";
+            String userId = bizData.getSignNum(); // 用户ID
 
-        // 3. 构建充值请求参数对象
-        CmRechargeRequestParam requestParam = new CmRechargeRequestParam();
-        // 收款方标识：固定为平台B2C账户（根据接口文档要求）
-        requestParam.setReceiverSignNum("#yunBizUserId_B2C#");
-        // 账户类型：01表示簿记账户（接口文档规定，当receiverSignNum为固定值时必填）
-        requestParam.setPlatAcctType("01");
-        // 后台通知地址：支付结果异步回调接口
-        requestParam.setRespUrl(shopConfigService.getConfigByType("recharge_resp_url").getContext());
-        // 付款人会员编号：商户系统中的付款用户唯一标识
-        //获取当前用户
-        LoginUser sysUser = (LoginUser) SecurityUtils.getSubject().getPrincipal();
-        requestParam.setSignNum(sysUser.getId());
-        // 订单金额：单位分（订单金额=支付金额+营销金额，此处无营销金额，与支付金额一致）
-        requestParam.setOrderAmount(amountInFen);
-        requestParam.setPayAmount(amountInFen);
-        requestParam.setPromotionAmount(0L);
-        // 是否处理渠道手续费：0=不处理（仅对账户类型09有效，此处为01可不处理）
-        requestParam.setIsHandleChannelFee("0");
-        // 商品名称：快捷支付/H5收银台等场景必填
-        requestParam.setGoodsName("会员账户充值-日常储值");
-        // 商品描述：补充说明充值用途
-        requestParam.setGoodsDesc("平台会员账户充值，可用于购买平台商品");
-        String payModeUrl = shopConfigService.getConfigByType("pay_mode").getContext();
-        // 支付模式配置：微信小程序支付（根据接口文档要求的格式设置）
-        JSONObject payMode = new JSONObject();
-
-        // 微信小程序支付参数（合并到一个对象中）
-        JSONObject wechatMiniProgram = new JSONObject();
-        wechatMiniProgram.put("limitPay", "no_credit"); // 限制不使用信用卡
-        wechatMiniProgram.put("acct", rechargeInfoVo.getOpenId()); // 放入openId
-
-        // 将微信小程序支付配置放入支付模式，键为支付方式标识（例如"WECHATPAY_MINIPROGRAM"）
-//        payMode.put("WECHATPAY_MINIPROGRAM", wechatMiniProgram);
-        //微信正扫
-        payMode.put("SCAN_WEIXIN",wechatMiniProgram);
-
-        // 微信小程序支付标识
-        requestParam.setPayMode(payMode);
-
-        try {
-            // 4. 调用支付接口发起充值请求，获取响应
-            CmRechargeRequestVo responseVo = paymentApi.rechargeRequest(requestParam);
-            // 5. 解析响应中的二维码信息
-            if (responseVo == null || responseVo.getChnlFrontParamInfo() == null) {
-                throw new RuntimeException("支付接口未返回二维码信息");
+            // 4. 计算赠送积分
+            Result<JSONObject> result = shopBaseAPI.getSetting();
+            if (!result.isSuccess() || result.getResult() == null) {
+                log.error("获取积分配置失败");
+                return false;
             }
-            // 将渠道参数信息JSON字符串解析为实体类
-            ChnlFrontParamInfo chnlFrontParamInfo = JSON.parseObject(
-                    responseVo.getChnlFrontParamInfo(),
-                    ChnlFrontParamInfo.class
-            );
-            // 校验二维码链接有效性
-            if (chnlFrontParamInfo == null || chnlFrontParamInfo.getChnlPayInfo() == null) {
-                throw new RuntimeException("解析二维码信息失败");
+            JSONObject setting = result.getResult();
+            PointsVo pointsVo = setting.toJavaObject(PointsVo.class);
+
+            Integer points = 0;
+            if (pointsVo != null && Boolean.TRUE.equals(pointsVo.getIsRechargePoint())) {
+                Integer rechargeRatio = pointsVo.getRechargeRatio();
+                if (rechargeRatio != null && rechargeRatio > 0) {
+                    // 积分 = 充值金额(元) * 积分比例，四舍五入取整
+                    points = moneyInYuan.multiply(new BigDecimal(rechargeRatio))
+                            .setScale(0, RoundingMode.HALF_UP)
+                            .intValue();
+                }
             }
 
-            // 返回二维码链接
-            return chnlFrontParamInfo.getChnlPayInfo();
+            // 5. 保存余额变动记录
+            ShopUserBalance balanceRecord = new ShopUserBalance();
+            balanceRecord.setScene(10); // 场景：用户充值
+            balanceRecord.setUserId(userId);
+            balanceRecord.setMoney(moneyInYuan); // 正值表示增加
+            balanceRecord.setDescription(String.format(
+                    "用户充值：%s元，微信交易单号：%s，微信openId：%s",
+                    moneyInYuan, chnlTrxid, payAcctNo
+            ));
+            balanceRecord.setDelFlag(CommonConstant.DEL_FLAG_0);
+            if (!userBalanceService.save(balanceRecord)) {
+                log.error("保存余额变动记录失败");
+                return false;
+            }
+
+            // 6. 保存积分变动记录（如有积分）
+            if (points > 0) {
+                ShopUserPoints pointsRecord = new ShopUserPoints();
+                pointsRecord.setUserId(userId);
+                pointsRecord.setValue(points); // 正值表示增加
+                pointsRecord.setDescription(String.format("充值赠送积分：%s分", points));
+                pointsRecord.setDelFlag(CommonConstant.DEL_FLAG_0);
+                if (!userPointsService.save(pointsRecord)) {
+                    log.error("保存积分变动记录失败");
+                    // 这里可以考虑事务回滚，实际应用中建议使用@Transactional注解
+                    return false;
+                }
+            }
+
+            // 7. 更新用户表余额和积分
+            CmShopUser user = getById(userId);
+            if (user == null) {
+                log.error("用户不存在，userId：{}", userId);
+                return false;
+            }
+
+            // 更新余额（累加）
+            BigDecimal newBalance = user.getBalance() != null ? user.getBalance() : BigDecimal.ZERO;
+            newBalance = newBalance.add(moneyInYuan);
+            user.setBalance(newBalance);
+
+            // 更新积分（累加，使用rechargePoints字段）
+            Integer newPoints = user.getRechargePoints() != null ? user.getRechargePoints() : 0;
+            newPoints += points;
+            user.setRechargePoints(newPoints);
+
+            if (!updateById(user)) {
+                log.error("更新用户余额和积分失败");
+                return false;
+            }
+
+            log.info("充值结果处理成功，userId：{}，充值金额：{}元，赠送积分：{}分",
+                    userId, moneyInYuan, points);
+            return true;
+
         } catch (Exception e) {
-            // 统一异常处理，封装错误信息
-            throw new RuntimeException("获取充值二维码失败：" + e.getMessage(), e);
+            log.error("充值结果处理异常", e);
+            return false;
         }
-
     }
 
     /**
