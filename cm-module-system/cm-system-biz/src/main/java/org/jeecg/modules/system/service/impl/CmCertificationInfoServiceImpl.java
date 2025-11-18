@@ -1,6 +1,7 @@
 package org.jeecg.modules.system.service.impl;
 
 import com.alibaba.fastjson.JSONObject;
+import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.baomidou.mybatisplus.core.toolkit.IdWorker;
@@ -94,7 +95,8 @@ public class CmCertificationInfoServiceImpl extends ServiceImpl<CmCertificationI
 
     @Override
     public void saveInfo(CmCertificationInfo cmCertificationInfo) {
-        if ("3".equals(cmCertificationInfo.getStoreType())){
+        CmCertificationInfo certificationInfo = cmCertificationInfoMapper.selectOne(new LambdaQueryWrapper<CmCertificationInfo>().eq(CmCertificationInfo::getStoreType, 3));
+        if (null != certificationInfo){
             throw new RuntimeException("系统中已存在该平台数据");
         }
         cmCertificationInfo.setId(IdWorker.getIdStr());

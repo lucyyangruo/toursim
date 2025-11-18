@@ -35,6 +35,7 @@ import org.jeecg.common.util.DateUtils;
 import org.jeecg.common.util.oConvertUtils;
 import org.jeecg.exterior.params.CmGuaranteeConsumeOffline;
 import org.jeecg.exterior.params.CmGuaranteeConsumeParam;
+import org.jeecg.exterior.service.IShopConfigService;
 import org.jeecg.shop.constant.ShopConstant;
 import org.jeecg.shop.entity.*;
 import org.jeecg.shop.enums.*;
@@ -126,6 +127,8 @@ public class CmShopOrderServiceImpl extends ServiceImpl<CmShopOrderMapper, CmSho
     private ICmLiveOrdersService cmLiveOrdersService;
     @Autowired
     private ICmLiveServeService liveServeService;
+    @Autowired
+    private IShopConfigService shopConfigService;
 
     @Override
     @Transactional
@@ -1748,20 +1751,13 @@ public class CmShopOrderServiceImpl extends ServiceImpl<CmShopOrderMapper, CmSho
                 }
             }
         }
-        //计算订单支付剩余时间
-        long minutes = 0L;
+
         CmShopUser shopUser = shopUserService.getById(sysUser.getId());
         CmShopOrder order = baseMapper.selectOne(new LambdaQueryWrapper<CmShopOrder>()
                 .eq(CmShopOrder::getId, orderIds.get(0))
                 .eq(CmShopOrder::getUserId, shopUser.getId())
                 .eq(CmShopOrder::getPayStatus,ShopConstant.PAY_STATUS_WFG)
                 .eq(CmShopOrder::getOrderStatus, ORDER_STATUS_JXZ));
-        Date payEndTime = stringToDate(order.getPayEndTime());
-        Date createTime = new Date();
-        // 判断当前时间是否在付款截止之前
-        if (createTime.before(payEndTime)) {
-            minutes = calculateRemainingMinutes(createTime, payEndTime);
-        }
 
         // 组装担保消费参数
         CmGuaranteeConsumeParam param = new CmGuaranteeConsumeParam();
@@ -1774,16 +1770,13 @@ public class CmShopOrderServiceImpl extends ServiceImpl<CmShopOrderMapper, CmSho
         // 营销金额
         param.setPromotionAmount(0L);
 //        param.setReqsUrl("http://www.baidu.com");
-        param.setRespUrl("http://test.allinpay.com/open/testNotify");
-        // 订单过期时间
-        Date deadlineTime = new Date(System.currentTimeMillis() + minutes * 60 * 1000);
-        SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd HH:mm:ss");
-        param.setOrderValidTime(sdf.format(deadlineTime));
+        param.setRespUrl(shopConfigService.getConfigByType("guarantee_consume_callback_url").getContext());
+        param.setOrderValidTime(order.getPayEndTime());
         param.setGoodsType("1");
         // 商户商品编号
 //        param.setBizGoodsNo("bizGoodsNo123456");
         // 商品名称
-//        param.setGoodsName("苹果手机壳");
+        param.setGoodsName("商品订单购买");
         // 商品描述
 //        param.setGoodsDesc("苹果手机壳描述...");
         //摘要（透传渠道）
@@ -1799,7 +1792,7 @@ public class CmShopOrderServiceImpl extends ServiceImpl<CmShopOrderMapper, CmSho
     }
 
     @Override
-    public CmGuaranteeConsumeParam guaranteeConsumeOffline(CmGuaranteeConsumeOffline consumeOffline) {
+    public CmGuaranteeConsumeParam buildGuaranteeConsumeOffline(CmGuaranteeConsumeOffline consumeOffline) {
         BigDecimal payPrice = consumeOffline.getPayPrice();
         CmShopSupplier supplier = supplierService.getOne(new LambdaQueryWrapper<CmShopSupplier>().eq(CmShopSupplier::getSignNum, consumeOffline.getSignNum()));
         if (oConvertUtils.isEmpty(supplier)){
@@ -1854,6 +1847,40 @@ public class CmShopOrderServiceImpl extends ServiceImpl<CmShopOrderMapper, CmSho
         param.setPayMode(payModeJson);
         param.setReceiverList(receiverJson);
         return param;
+    }
+
+    @Override
+    public void guaranteeConsumeNotify(String messageBody) {
+        JSONObject param = JSON.parseObject(messageBody);
+        String orderStatus = param.getJSONObject("bizData").get("result").toString();
+        if ("1".equals(orderStatus)){
+            CmShopOrder order = this.getOne(new LambdaQueryWrapper<CmShopOrder>().eq(CmShopOrder::getTransactionId, param.getJSONObject("bizData").get("respTraceNum")));
+            if (oConvertUtils.isNotEmpty(order)){
+                // 更新订单状态
+                CmShopOrder updateOrder = new CmShopOrder();
+                updateOrder.setId(order.getId());
+                updateOrder.setPayStatus(ShopConstant.PAY_STATUS_YFG);
+                updateOrder.setPayTime(DateUtils.now());
+                updateOrder.setPayType(ShopConstant.PAT_TYPE_WX);
+                //自提更新状态为待取货
+                if (ShopConstant.DELIVERY_SMZT.equals(order.getDeliveryType())) {
+                    updateOrder.setDeliveryStatus(ShopConstant.DELIVERY_STATUS_YFH);
+                }
+                updateById(updateOrder);
+                // 累积用户总消费金额
+                setIncPayMoney(order.getUserId(), order.getId());
+            }
+        }
+    }
+
+    @Override
+    public void initOrderPay(String orderId, String respTraceNum) {
+        CmShopOrder order = this.getById(orderId);
+        if (oConvertUtils.isEmpty(order)){
+            throw new RuntimeException("订单不存在");
+        }
+        order.setTransactionId(respTraceNum);
+        this.updateById(order);
     }
 
     @Override

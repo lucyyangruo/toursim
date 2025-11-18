@@ -78,5 +78,9 @@ public interface ICmShopOrderService extends IService<CmShopOrder> {
 
     CmGuaranteeConsumeParam buildGuaranteeConsumeParam(String orderId);
 
-    CmGuaranteeConsumeParam guaranteeConsumeOffline(CmGuaranteeConsumeOffline param);
+    CmGuaranteeConsumeParam buildGuaranteeConsumeOffline(CmGuaranteeConsumeOffline param);
+
+    void guaranteeConsumeNotify(String messageBody);
+
+    void initOrderPay(String orderId, String respTraceNum);
 }

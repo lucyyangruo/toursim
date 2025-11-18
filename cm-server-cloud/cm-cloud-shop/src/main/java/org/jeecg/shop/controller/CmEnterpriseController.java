@@ -11,10 +11,12 @@ import org.jeecg.exterior.service.ICmMemberApi;
 import org.jeecg.exterior.service.ICmPaymentApi;
 import org.jeecg.exterior.params.*;
 import org.jeecg.exterior.vo.*;
+import org.jeecg.shop.entity.CmShopOrder;
 import org.jeecg.shop.entity.CmShopSupplier;
 import org.jeecg.shop.service.ICmShopOrderService;
 import org.jeecg.shop.service.ICmShopSupplierService;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.transaction.annotation.Transactional;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
@@ -45,7 +47,7 @@ public class CmEnterpriseController {
     }
 
     /**
-     * 企业会员实名开户结果通知g
+     * 企业会员实名开户结果通知
      * @return
      */
     @PostMapping("/openAccountNotify")
@@ -135,9 +137,14 @@ public class CmEnterpriseController {
      * @return
      */
     @GetMapping("/guaranteeConsumeOnline")
+    @Transactional
     public Result<CmGuaranteeConsumeVo> guaranteeConsumeOnline(@RequestParam("orderId")String orderId) {
         CmGuaranteeConsumeParam param = cmShopOrderService.buildGuaranteeConsumeParam(orderId);
-        return Result.ok(paymentApi.guaranteeConsume(param));
+        CmGuaranteeConsumeVo cmGuaranteeConsumeVo = paymentApi.guaranteeConsume(param);
+        if (oConvertUtils.isNotEmpty(cmGuaranteeConsumeVo)){
+            cmShopOrderService.initOrderPay(orderId,cmGuaranteeConsumeVo.getRespTraceNum());
+        }
+        return Result.ok(cmGuaranteeConsumeVo);
     }
 
     /**
@@ -146,7 +153,7 @@ public class CmEnterpriseController {
      */
     @PostMapping("/guaranteeConsumeOffline")
     public Result<CmGuaranteeConsumeVo> guaranteeConsumeOffline(@Validated @RequestBody CmGuaranteeConsumeOffline param) {
-        CmGuaranteeConsumeParam consumeParam = cmShopOrderService.guaranteeConsumeOffline(param);
+        CmGuaranteeConsumeParam consumeParam = cmShopOrderService.buildGuaranteeConsumeOffline(param);
         return Result.ok(paymentApi.guaranteeConsume(consumeParam));
     }
 
@@ -194,6 +201,15 @@ public class CmEnterpriseController {
     public Result getRechargeUrl(@RequestBody RechargeInfoVo rechargeInfoVo){
         String rechargeUrl = paymentApi.getRechargeUrl(rechargeInfoVo);
         return Result.OK("获取二维码成功!", rechargeUrl);
+    }
+
+    /**
+     * 商城微信支付结果通知
+     * @return
+     */
+    @PostMapping("/guaranteeConsumeNotify")
+    public void guaranteeConsumeNotify(@RequestBody String messageBody) {
+        cmShopOrderService.guaranteeConsumeNotify(messageBody);
     }
 
 }

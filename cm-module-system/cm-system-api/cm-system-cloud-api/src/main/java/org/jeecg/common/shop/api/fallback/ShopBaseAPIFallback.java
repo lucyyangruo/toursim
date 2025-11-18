@@ -91,4 +91,9 @@ public class ShopBaseAPIFallback implements IShopBaseAPI {
 
     }
 
+    @Override
+    public void rechargeResultHandle(RechargeNotifyBizVO bizData) {
+
+    }
+
 }

@@ -131,6 +131,7 @@ public class ShiroConfig {
         filterChainDefinitionMap.put("/sys/system/cmCertificationInfo/openAccountNotify", "anon");
         filterChainDefinitionMap.put("/sys/system/cmCertificationInfo/protocolSignCabllk", "anon");
         filterChainDefinitionMap.put("/cmEnterprise/rechargeResultNotify", "anon");
+        filterChainDefinitionMap.put("/cmEnterprise/guaranteeConsumeNotify", "anon");
         filterChainDefinitionMap.put("/sys/system/cmCertificationInfo/rechargeResultNotify", "anon");
 
         //filterChainDefinitionMap.put("/sys/common/view/**", "anon");//图片预览不限制token
