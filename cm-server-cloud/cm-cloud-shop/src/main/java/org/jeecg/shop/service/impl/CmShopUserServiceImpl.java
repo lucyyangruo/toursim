@@ -125,9 +125,9 @@ public class CmShopUserServiceImpl extends ServiceImpl<CmShopUserMapper, CmShopU
         wechatMiniProgram.put("acct", rechargeInfoVo.getOpenId()); // 放入openId
 
         // 将微信小程序支付配置放入支付模式，键为支付方式标识（例如"WECHATPAY_MINIPROGRAM"）
-        payMode.put("WECHATPAY_MINIPROGRAM", wechatMiniProgram);
+//        payMode.put("WECHATPAY_MINIPROGRAM", wechatMiniProgram);
         //微信正扫
-//        payMode.put("SCAN_WEIXIN",wechatMiniProgram);
+        payMode.put("SCAN_WEIXIN",wechatMiniProgram);
 
         // 微信小程序支付标识
         requestParam.setPayMode(payMode);
