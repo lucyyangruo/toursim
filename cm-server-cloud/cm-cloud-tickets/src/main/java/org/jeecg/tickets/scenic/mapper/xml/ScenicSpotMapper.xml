@@ -1,0 +1,87 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="org.jeecg.tickets.scenic.mapper.ScenicSpotMapper">
+    <select id="page" resultType="org.jeecg.tickets.scenic.entity.ScenicSpot">
+        select ID, SCENIC_NAME as scenicName,SCENIC_LEVEL as scenicLevel,
+        summary, cover_uri coverUri, address, opening_time openingTime, closing_time closingTime, status
+        from cm_ticket_scenic_spot
+        <where>
+            <if test="scenicName != null and scenicName!= ''">
+                AND scenic_name LIKE CONCAT("%",#{scenicName},"%")
+            </if>
+        </where>
+        LIMIT #{offset},#{pageSize}
+    </select>
+    <select id="apiPage" resultType="org.jeecg.tickets.scenic.entity.ScenicSpot">
+        select ID, SCENIC_NAME as scenicName,SCENIC_LEVEL as scenicLevel,
+        summary, cover_uri coverUri, address,
+        <if test="currentCoordinate != null and currentCoordinate != ''">
+            round(ST_Distance_Sphere(POINT(112.5539433326827,37.86449383251911),coordinate)/1000,2) as distance,
+        </if>
+        opening_time openingTime, closing_time closingTime, status
+        from cm_ticket_scenic_spot
+        <where>
+            <if test="scenicName != null and scenicName!= ''">
+                AND scenic_name LIKE CONCAT("%",#{scenicName},"%")
+            </if>
+        </where>
+        LIMIT #{offset},#{pageSize}
+    </select>
+    <select id="count" resultType="Integer">
+        select COUNT(*)
+        from cm_ticket_scenic_spot
+        <where>
+            <if test="scenicName != null and scenicName!= ''">
+                AND scenic_name LIKE CONCAT("%",#{scenicName},"%")
+            </if>
+        </where>
+    </select>
+    <select id="getItemById" resultType="org.jeecg.tickets.scenic.entity.ScenicSpot">
+        select ID, SCENIC_NAME as scenicName,SCENIC_LEVEL as scenicLevel,
+               summary, cover_uri coverUri, address,CONCAT(X(coordinate),',',Y(coordinate)) coordinate,opening_time openingTime, closing_time closingTime, status
+        from cm_ticket_scenic_spot
+        where ID = #{id}
+    </select>
+
+    <insert id="add">
+        INSERT INTO cm_ticket_scenic_spot
+        (
+         ID,SCENIC_NAME,SCENIC_LEVEL,summary,cover_uri,address,coordinate,opening_time,closing_time,status
+        )
+        VALUES
+        (#{scenicSpot.id},#{scenicSpot.scenicName},#{scenicSpot.scenicLevel},
+         #{scenicSpot.summary},#{scenicSpot.coverUri},#{scenicSpot.address},POINT(${scenicSpot.coordinate}),
+         #{scenicSpot.openingTime},#{scenicSpot.closingTime},#{scenicSpot.status})
+    </insert>
+    <update id="edit">
+        UPDATE cm_ticket_scenic_spot SET ID = ID
+        <if test="scenicSpot.scenicName != null and scenicSpot.scenicName != ''">
+            ,SCENIC_NAME = #{scenicSpot.scenicName}
+        </if>
+        <if test="scenicSpot.scenicLevel != null and scenicSpot.scenicLevel != ''">
+            ,SCENIC_LEVEL = #{scenicSpot.scenicLevel}
+        </if>
+        <if test="scenicSpot.summary != null and scenicSpot.summary != ''">
+            ,summary = #{scenicSpot.summary}
+        </if>
+        <if test="scenicSpot.coverUri != null and scenicSpot.coverUri != ''">
+            ,cover_uri = #{scenicSpot.coverUri}
+        </if>
+        <if test="scenicSpot.address != null and scenicSpot.address != ''">
+            ,address = #{scenicSpot.address}
+        </if>
+        <if test="scenicSpot.coordinate != null and scenicSpot.coordinate != ''">
+            ,coordinate = POINT(${scenicSpot.coordinate})
+        </if>
+        <if test="scenicSpot.openingTime != null and scenicSpot.openingTime != ''">
+            ,opening_time = #{scenicSpot.openingTime}
+        </if>
+        <if test="scenicSpot.closingTime != null and scenicSpot.closingTime != ''">
+            ,closing_time = #{scenicSpot.closingTime}
+        </if>
+        <if test="scenicSpot.status != null and scenicSpot.status != ''">
+            ,status = #{scenicSpot.status}
+        </if>
+        where ID = #{scenicSpot.id}
+    </update>
+</mapper>

@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="org.jeecg.tickets.ticket.mapper.TicketVerificationMapper">
+    <select id="getVerificationByCode" resultType="org.jeecg.tickets.ticket.entity.TicketVerification">
+        SELECT verification_code as verificationCode ,verification_times as  verificationTimes,
+               verification_date as verificationDate
+               FROM cm_ticket_verification
+        where verification_code = #{verificationCode}
+    </select>
+    <select id="getVerificationByCodeAndDate" resultType="org.jeecg.tickets.ticket.entity.TicketVerification">
+        SELECT verification_code as verificationCode ,verification_times as  verificationTimes,
+               verification_date as verificationDate
+        FROM cm_ticket_verification
+        where verification_code = #{verificationCode} and verification_date = #{date}
+    </select>
+    <update id="reduceOnce">
+        UPDATE  cm_ticket_verification set verification_times = verification_times -1 where verification_code = #{verificationCode}
+    </update>
+    <insert id="save">
+        INSERT INTO cm_ticket_verification (verification_code,verification_times,verification_date)
+        VALUES (#{verification.verificationCode},#{verification.verificationTimes},#{verification.verificationDate})
+    </insert>
+</mapper>
