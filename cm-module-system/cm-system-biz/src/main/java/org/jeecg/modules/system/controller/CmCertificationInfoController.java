@@ -1,5 +1,7 @@
 package org.jeecg.modules.system.controller;
 
+import java.math.BigDecimal;
+import java.math.RoundingMode;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
@@ -17,9 +19,12 @@ import com.alibaba.fastjson.JSONObject;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import org.apache.shiro.SecurityUtils;
 import org.jeecg.common.api.vo.Result;
+import org.jeecg.common.config.mqtoken.UserTokenContext;
 import org.jeecg.common.constant.CommonConstant;
+import org.jeecg.common.shop.api.IShopBaseAPI;
 import org.jeecg.common.system.query.QueryGenerator;
 import org.jeecg.common.system.vo.LoginUser;
+import org.jeecg.common.system.vo.PointsVo;
 import org.jeecg.common.util.oConvertUtils;
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.baomidou.mybatisplus.core.metadata.IPage;
@@ -32,6 +37,8 @@ import org.jeecg.modules.system.service.ICmCertificationInfoService;
 import org.jeecg.modules.system.vo.OpenAccountNotifyVo;
 import org.jeecg.modules.system.vo.RechargeNotifyBizVO;
 import org.jeecg.shop.entity.CmMemberRechargeRecord;
+import org.jeecg.shop.entity.ShopUserBalance;
+import org.jeecg.shop.entity.ShopUserPoints;
 import org.jeecgframework.poi.excel.ExcelImportUtil;
 import org.jeecgframework.poi.excel.def.NormalExcelConstants;
 import org.jeecgframework.poi.excel.entity.ExportParams;
@@ -62,6 +69,9 @@ import org.apache.shiro.authz.annotation.RequiresPermissions;
 public class CmCertificationInfoController extends JeecgController<CmCertificationInfo, ICmCertificationInfoService> {
 	@Autowired
 	private ICmCertificationInfoService cmCertificationInfoService;
+
+	@Autowired
+	private IShopBaseAPI shopBaseAPI;
 
 	String[] roleCodes = {"tourist","merchant", "company"};
      @Autowired
@@ -276,21 +286,49 @@ public class CmCertificationInfoController extends JeecgController<CmCertificati
 		 JSONObject param = JSON.parseObject(messageBody);
 		 RechargeNotifyBizVO bizData = JSON.parseObject(param.getString("bizData"), RechargeNotifyBizVO.class);
 		 RechargeNotifyBizVO.ChannelParamInfoVO channelInfo = bizData.getChannelParamInfo();
-		 // 2.1 基础字段映射（直接从VO中取值）
-		 CmMemberRechargeRecord rechargeRecord = new CmMemberRechargeRecord();
-		 rechargeRecord.setReqTraceNum(bizData.getReqTraceNum()); // 商户订单号
-		 rechargeRecord.setRespTraceNum(bizData.getRespTraceNum()); // 通联订单号
-		 rechargeRecord.setSignNum(bizData.getSignNum()); // 会员编号
-		 rechargeRecord.setChannelTrxId(channelInfo.getChnlTrxid()); // 渠道交易号
-		 rechargeRecord.setFinishTime(bizData.getFinishTime()); // 支付完成时间
-		 rechargeRecord.setNotifyTime(param.getString("notifyTime")); // 通知时间（顶层参数）
-		 rechargeRecord.setPayAcctNo(channelInfo.getPayAcctNo()); // 交易账号（微信openid等）
-		 //获取充值金额
+		 //获取充值金额 单位 分
 		 Long orderAmount = bizData.getOrderAmount();
-		 rechargeRecord.setRechargeAmount(orderAmount);
-		 //根据充值金额计算充值获取的积分
+		 //将充值金额转换为元 且类型转换为BigDecimal
+		 BigDecimal moneyInYuan = BigDecimal.valueOf(orderAmount).divide(BigDecimal.valueOf(100), 2, RoundingMode.HALF_UP);
 
+		 //余额变动表
+		 ShopUserBalance shopUserBalance = new ShopUserBalance();
+		 //设置变动场景为用户充值
+		 shopUserBalance.setScene(10);
+		 //设置用户id
+		 shopUserBalance.setUserId(bizData.getSignNum());
+		 //设置变动金额（元为单位的BigDecimal）
+		 shopUserBalance.setMoney(moneyInYuan);
+		 //设置描述
+		 shopUserBalance.setDescription("用户充值：" + moneyInYuan + "元");
+		 //设置删除标识
+		 shopUserBalance.setDelFlag(CommonConstant.DEL_FLAG_0);
 
+		 //获取积分配置
+		 Result<JSONObject> result = shopBaseAPI.getSetting();
+		 JSONObject setting = result.getResult();
+		 PointsVo pointsVo = setting.toJavaObject(PointsVo.class);
+		 //是否开启充值积分
+		 Boolean isRechargePoint = pointsVo.getIsRechargePoint();
+		 //积分比例
+		 Integer rechargeRatio = pointsVo.getRechargeRatio();
+
+		 //如果开启了充值送积分 根据充值金额计算充值获取的积分 积分类型是int
+		 Integer points = 0;
+		 if (Boolean.TRUE.equals(isRechargePoint) && rechargeRatio != null && rechargeRatio > 0) {
+			 // 计算逻辑：积分 = 充值金额(元) * 积分比例，结果四舍五入取整
+			 points = moneyInYuan.multiply(new BigDecimal(rechargeRatio))  // 将Integer转为BigDecimal后相乘
+					 .setScale(0, RoundingMode.HALF_UP)  // 保留0位小数，四舍五入
+					 .intValue();  // 转换为int类型
+		 }
+
+		 // 更新记录
+		 ShopUserPoints userPointsLog = new ShopUserPoints();
+		 userPointsLog.setUserId(bizData.getSignNum());
+		 //设置计算出的赠送积分
+		 userPointsLog.setValue(points);
+		 userPointsLog.setDescription("充值送积分：" + points + "分");
+		 userPointsLog.setDelFlag(CommonConstant.DEL_FLAG_0);
 
 		 System.out.println("param = " + param);
 	 }
