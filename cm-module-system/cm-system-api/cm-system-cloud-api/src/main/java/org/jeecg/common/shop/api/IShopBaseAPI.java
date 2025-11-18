@@ -114,6 +114,4 @@ public interface IShopBaseAPI {
     @PostMapping(value = "/shop/cmShopSupplier/addSupplier")
     void addSupplier(@RequestBody JSONObject jsonObject);
 
-    @PostMapping("/shop/cmShopUser/rechargeResultHandle")
-    void rechargeResultHandle(@RequestBody RechargeNotifyBizVO bizData);
 }

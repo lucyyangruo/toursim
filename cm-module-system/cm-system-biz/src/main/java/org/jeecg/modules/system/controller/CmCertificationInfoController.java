@@ -9,6 +9,7 @@ import java.util.List;
 import javax.servlet.http.HttpServletRequest;
 import javax.servlet.http.HttpServletResponse;
 
+import cn.hutool.json.JSONException;
 import com.alibaba.fastjson.JSONObject;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import org.apache.shiro.SecurityUtils;
@@ -16,6 +17,7 @@ import org.jeecg.common.api.vo.Result;
 import org.jeecg.common.constant.CommonConstant;
 import org.jeecg.common.shop.api.IShopBaseAPI;
 import org.jeecg.common.system.query.QueryGenerator;
+import org.jeecg.common.system.vo.ChannelParamInfoVO;
 import org.jeecg.common.system.vo.LoginUser;
 import org.jeecg.common.system.vo.RechargeNotifyBizVO;
 import org.jeecg.common.util.oConvertUtils;
@@ -259,18 +261,6 @@ public class CmCertificationInfoController extends JeecgController<CmCertificati
 		}
 	}
 
-	 /**
-	  * 充值结果通知
-	  * @return
-	  */
-	 @PostMapping(value = "/rechargeResultNotify")
-	 public void rechargeResultNotify(@RequestBody String messageBody){
-		 System.out.println("messageBody = " + messageBody);
-		 JSONObject param = JSON.parseObject(messageBody);
-		 RechargeNotifyBizVO bizData = JSON.parseObject(param.getString("bizData"), RechargeNotifyBizVO.class);
-		 //充值成功的处理方法
-		 shopBaseAPI.rechargeResultHandle(bizData);
-	 }
 
 	 @GetMapping(value = "/querySysSignNum")
 	 public String querySysSignNum() {

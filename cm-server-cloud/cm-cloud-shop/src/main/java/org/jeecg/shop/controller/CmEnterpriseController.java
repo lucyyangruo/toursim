@@ -55,14 +55,6 @@ public class CmEnterpriseController {
         sysBaseAPI.openAccountNotify(messageBody);
     }
 
-    /**
-     * 充值结果通知
-     * @param messageBody 通知消息体
-     */
-    @PostMapping("/rechargeResultNotify")
-    public void rechargeResultNotify(@RequestBody String messageBody){
-        sysBaseAPI.rechargeResultNotify(messageBody);
-    }
 
 
     /**

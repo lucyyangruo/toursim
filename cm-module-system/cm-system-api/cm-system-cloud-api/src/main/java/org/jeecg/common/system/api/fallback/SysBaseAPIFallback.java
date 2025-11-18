@@ -541,9 +541,6 @@ public class SysBaseAPIFallback implements ISysBaseAPI {
     }
 
     @Override
-    public void rechargeResultNotify(String messageBody) {}
-
-    @Override
     public String certificationInfoUpdate(JSONObject jsonObject) {
         return "";
     }

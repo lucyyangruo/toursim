@@ -1996,11 +1996,6 @@ public class SysBaseApiImpl implements ISysBaseAPI {
 	}
 
 	@Override
-	public void rechargeResultNotify(String messageBody) {
-
-	}
-
-	@Override
 	public String querySysSignNum() {
 		return "";
 	}

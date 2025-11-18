@@ -266,9 +266,14 @@ public class CmShopUserController extends JeecgController<CmShopUser, ICmShopUse
 		 return cmShopUserService.queryShopUserByUserId(userId);
 	 }
 
+	 /**
+	  * 充值结果处理
+	  * @param messageBody
+	  * @return
+	  */
 	 @PostMapping(value = "/rechargeResultHandle")
-	 public Result recharge(@RequestBody RechargeNotifyBizVO bizData){
-		 Boolean recharge = cmShopUserService.rechargeResultHandle(bizData);
+	 public Result recharge(@RequestBody String messageBody){
+		 Boolean recharge = cmShopUserService.rechargeResultHandle(messageBody);
 		 if (!recharge){
 			 return Result.error("充值失败");
 		 }

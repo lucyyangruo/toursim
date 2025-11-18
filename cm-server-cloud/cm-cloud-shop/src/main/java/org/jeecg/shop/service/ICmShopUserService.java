@@ -20,5 +20,5 @@ public interface ICmShopUserService extends IService<CmShopUser> {
     JSONObject queryShopUserByUserId(String userId);
 
 
-    Boolean rechargeResultHandle(RechargeNotifyBizVO bizData);
+    Boolean rechargeResultHandle(String messageBody);
 }

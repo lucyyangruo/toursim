@@ -886,8 +886,6 @@ public interface ISysBaseAPI extends CommonAPI {
 
     @GetMapping(value = "/sys/system/cmCertificationInfo/querySysSignNum")
     String querySysSignNum();
-    @PostMapping(value = "/sys/system/cmCertificationInfo/rechargeResultNotify")
-    void rechargeResultNotify(String messageBody);
 
     @PostMapping(value = "/sys/system/cmCertificationInfo/edit")
     String certificationInfoUpdate(@RequestBody JSONObject jsonObject);
