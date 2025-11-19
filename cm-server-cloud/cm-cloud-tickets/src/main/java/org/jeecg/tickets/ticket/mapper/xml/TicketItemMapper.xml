@@ -2,8 +2,8 @@
 <!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
 <mapper namespace="org.jeecg.tickets.ticket.mapper.TicketItemMapper">
     <insert id="save">
-        INSERT INTO cm_ticket_item (item_id,user_id,ticket_code,TICKET_NAME,VERIFICATIN_DATE,ticket_status)
-        values (#{item.itemId},#{item.userId},#{item.ticketCode},#{item.ticketName},#{item.verificationDate},#{item.ticketStatus})
+        INSERT INTO cm_ticket_item (item_id,user_id,ticket_code,TICKET_NAME,VERIFICATIN_DATE,VERIFICATION_CATEGORY,VERIFICATION_CODE,ticket_status,identity_code)
+        values (#{item.itemId},#{item.userId},#{item.ticketCode},#{item.ticketName},#{item.verificationDate},#{item.verificationCategory},#{item.verificationCode},#{item.ticketStatus},#{item.identityCode})
     </insert>
     <select id="page" resultType="org.jeecg.tickets.ticket.entity.TicketItem">
         SELECT item_id as itemId, user_id as userId, ticket_code AS ticketCode,
@@ -24,7 +24,7 @@
         SELECT item_id as itemId, user_id as userId, ticket_code AS ticketCode,
         TICKET_NAME as ticketName ,VERIFICATIN_DATE AS verificationDate,
         VERIFICATION_CATEGORY as verificationCategory,
-        VERIFICATION_CODE as verificationCode,
+        VERIFICATION_CODE as verificationCode,identity_code as identityCode,
         ticket_status as ticketStatus
         FROM cm_ticket_item
         <where>
@@ -35,11 +35,22 @@
         SELECT item_id as itemId, user_id as userId, ticket_code AS ticketCode,
         TICKET_NAME as ticketName ,VERIFICATIN_DATE AS verificationDate,
         VERIFICATION_CATEGORY as verificationCategory,
-        VERIFICATION_CODE as verificationCode,
+        VERIFICATION_CODE as verificationCode,identity_code as identityCode,
         ticket_status as ticketStatus
         FROM cm_ticket_item
         <where>
             VERIFICATION_CODE = #{verificationCode}
+        </where>
+    </select>
+    <select id="getTicketByIdentityCode" resultType="org.jeecg.tickets.ticket.entity.TicketItem">
+        SELECT item_id as itemId, user_id as userId, ticket_code AS ticketCode,
+        TICKET_NAME as ticketName ,VERIFICATIN_DATE AS verificationDate,
+        VERIFICATION_CATEGORY as verificationCategory,
+        VERIFICATION_CODE as verificationCode,identity_code as identityCode,
+        ticket_status as ticketStatus
+        FROM cm_ticket_item
+        <where>
+            identity_code = #{identityCode}
         </where>
     </select>
     <select id="count" resultType="Integer">

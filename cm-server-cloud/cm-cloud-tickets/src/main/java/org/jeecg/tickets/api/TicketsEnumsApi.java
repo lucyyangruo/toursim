@@ -3,10 +3,7 @@ package org.jeecg.tickets.api;
 import org.jeecg.common.api.vo.Result;
 import org.jeecg.tickets.scenic.enums.ScenicLevel;
 import org.jeecg.tickets.scenic.enums.ScenicStatus;
-import org.jeecg.tickets.ticket.enums.TicketCategory;
-import org.jeecg.tickets.ticket.enums.TicketType;
-import org.jeecg.tickets.ticket.enums.VerificationCategory;
-import org.jeecg.tickets.ticket.enums.VerificationChannel;
+import org.jeecg.tickets.ticket.enums.*;
 import org.jeecg.tickets.veiw.SelectNode;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
@@ -56,6 +53,15 @@ public class TicketsEnumsApi{
         List<SelectNode> selectNodes = new ArrayList<>();
         for (TicketType enumItem : TicketType.values()) {
             SelectNode selectNode = new SelectNode(enumItem.value, enumItem.code);
+            selectNodes.add(selectNode);
+        }
+        return Result.ok(selectNodes);
+    }
+    @RequestMapping("/ticket/status")
+    public Result getTicketStatus() {
+        List<SelectNode> selectNodes = new ArrayList<>();
+        for (TicketStatus enumItem : TicketStatus.values()) {
+            SelectNode selectNode = new SelectNode(enumItem.value, enumItem.code.toString());
             selectNodes.add(selectNode);
         }
         return Result.ok(selectNodes);

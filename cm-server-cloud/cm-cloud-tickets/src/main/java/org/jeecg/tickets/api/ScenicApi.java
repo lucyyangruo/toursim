@@ -8,6 +8,8 @@ import org.jeecg.tickets.scenic.service.ScenicSpotService;
 import org.jeecg.tickets.scenic.service.ScenicTicketService;
 import org.jeecg.tickets.scenic.view.ScenicTicketView;
 import org.jeecg.tickets.scenic.view.ScenicView;
+import org.jeecg.tickets.ticket.entity.CombinedTicket;
+import org.jeecg.tickets.ticket.service.CombinedTicketService;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
@@ -22,10 +24,12 @@ import java.util.Map;
 public class ScenicApi extends TicketsApi {
     private final ScenicSpotService scenicSpotService;
     private final ScenicTicketService scenicTicketService;
+    private final CombinedTicketService combinedTicketService;
 
-    public ScenicApi(ScenicSpotService scenicSpotService, ScenicTicketService scenicTicketService) {
+    public ScenicApi(ScenicSpotService scenicSpotService, ScenicTicketService scenicTicketService, CombinedTicketService combinedTicketService) {
         this.scenicSpotService = scenicSpotService;
         this.scenicTicketService = scenicTicketService;
+        this.combinedTicketService = combinedTicketService;
     }
 
     /***
@@ -60,13 +64,15 @@ public class ScenicApi extends TicketsApi {
     @RequestMapping("/tickets")
     public Result scenicTickets(String scenicId) {
         List<ScenicTicketView> scenicTicketList = scenicTicketService.list(scenicId);
-        Map<String,List<ScenicTicketView>> map = new HashMap<>();
+        Map<String,Object> map = new HashMap<>();
         for (ScenicTicketView scenicTicketView : scenicTicketList) {
             if (!map.containsKey(scenicTicketView.getTicketCategory())) {
-                map.put(scenicTicketView.getTicketCategory(),new ArrayList<>());
+                map.put(scenicTicketView.getTicketCategory(),new ArrayList<ScenicTicketView>());
             }
-            map.get(scenicTicketView.getTicketCategory()).add(scenicTicketView);
+            ((List)map.get(scenicTicketView.getTicketCategory())).add(scenicTicketView);
         }
+        List<CombinedTicket> combinedTickets = combinedTicketService.getCombinedTickets(scenicId);
+        map.put("union",combinedTickets);
         return Result.ok(map);
     }
 

@@ -5,6 +5,7 @@ import org.jeecg.common.util.SpringContextUtils;
 import org.jeecg.tickets.ticket.entity.TicketItem;
 import org.jeecg.tickets.ticket.entity.TicketVerification;
 import org.jeecg.tickets.ticket.enums.TicketItemStatus;
+import org.jeecg.tickets.ticket.enums.TicketType;
 import org.jeecg.tickets.ticket.enums.VerificationCategory;
 import org.jeecg.tickets.ticket.mapper.TicketVerificationMapper;
 import org.jeecg.tickets.utils.safe.TOTP;
@@ -80,8 +81,18 @@ public class TicketVerificationService {
         return false;
     }
 
-    public boolean checkHDTicket(String verificationCode) {
-        TicketItem ticketItem = ticketItemService.getTicketByVerificationCode(verificationCode);
+    public boolean checkHDTicket(String code, TicketType ticketType) {
+        TicketItem ticketItem = null;
+        switch (ticketType) {
+            case QR:
+                ticketItem = ticketItemService.getTicketByVerificationCode(code);
+                if (ticketItem == null){
+                    return false;
+                }
+            case ID_CARD:
+                ticketItem = ticketItemService.getTicketByIdentityCode(code);
+
+        }
         if (ticketItem == null){
             return false;
         }
@@ -97,7 +108,7 @@ public class TicketVerificationService {
                 case TIMES:
                     return verifyTimesTicket(ticketItem.getVerificationCode());
                 case TERM:
-                    return verifyTermTicket(ticketItem,verificationCode);
+                    return verifyTermTicket(ticketItem,code);
             }
         }catch (Exception e){
             return false;

@@ -25,4 +25,6 @@ public class TicketItem {
     String verificationCategory;
     String verificationCode;
     String ticketStatus;
+    String identityCode;
+
 }

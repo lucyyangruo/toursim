@@ -37,4 +37,8 @@ public class TicketItemService {
     public void save(TicketItem ticketItem) {
         ticketItemMapper.save(ticketItem);
     }
+
+    public TicketItem getTicketByIdentityCode(String code) {
+        return ticketItemMapper.getTicketByIdentityCode(code);
+    }
 }

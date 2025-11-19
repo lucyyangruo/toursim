@@ -3,14 +3,14 @@
 <mapper namespace="org.jeecg.tickets.ticket.mapper.TicketStubMapper">
     <insert id="saveStub">
         INSERT INTO cm_ticket_stub (ticket_code,ticket_category,ticket_type,
-                                    verification_category,verification_channel)
+                                    verification_category,verification_channel,verification_times)
         values (#{ticketStub.ticketCode},#{ticketStub.ticketCategory},#{ticketStub.ticketType}
-               ,#{ticketStub.verificationCategory},#{ticketStub.verificationChannel})
+               ,#{ticketStub.verificationCategory},#{ticketStub.verificationChannel},#{ticketStub.verificationTimes})
     </insert>
 
     <select id="getStubByCode" resultType="org.jeecg.tickets.ticket.entity.TicketStub">
         SELECT ticket_code as ticketCode,ticket_category as ticketCategory,ticket_type as ticketType,
-               verification_category as verificationCategory ,verification_channel  as verificationChannel
+               verification_category as verificationCategory ,verification_channel  as verificationChannel,verification_times as verificationTimes
         FROM cm_ticket_stub where ticket_code = #{ticketCode}
     </select>
 </mapper>

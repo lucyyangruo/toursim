@@ -2,30 +2,32 @@
 <!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
 <mapper namespace="org.jeecg.tickets.scenic.mapper.ScenicTicketMapper">
     <select id="page" resultType="org.jeecg.tickets.scenic.view.ScenicTicketView">
-        select scenic_id as scenicId,ticket.ticket_code as ticketCode,ticket_name as ticketName,
+        select scenic_id as scenicId,spot.scenic_name as scenicName,ticket.ticket_code as ticketCode,ticket_name as ticketName,
                ticket_summary as ticketSummary,ticket_price as ticketPrice,ticket_category as ticketCategory,
                ticket_type as ticketType,verification_category as verificationCategory,
-               verification_channel as verificationChannel
-        from cm_ticket_scenic_ticket ticket,cm_ticket_stub stub
+               verification_channel as verificationChannel,ticket_status as ticketStatus,
+               verification_times as verificationTimes
+        from cm_ticket_scenic_spot spot,cm_ticket_scenic_ticket ticket,cm_ticket_stub stub
         <where>
-            ticket.ticket_code = stub.ticket_code
-            <if test="scenicId != null">
+            ticket.ticket_code = stub.ticket_code and spot.ID = scenic_id
+            <if test="scenicId != null and scenicId != ''">
                 AND scenic_id = #{scenicId}
             </if>
-            <if test="ticketName != null">
+            <if test="ticketName != null and ticketName != ''">
                 AND ticket_name LIKE CONCAT("%", #{ticketName},"%")
             </if>
         </where>
         LIMIT #{offset},#{pageSize}
     </select>
     <select id="detail" resultType="org.jeecg.tickets.scenic.view.ScenicTicketView">
-        select scenic_id as scenicId,ticket.ticket_code as ticketCode,ticket_name as ticketName,
+        select scenic_id as scenicId,spot.scenic_name as scenicName,ticket.ticket_code as ticketCode,ticket_name as ticketName,
         ticket_summary as ticketSummary,ticket_price as ticketPrice,ticket_category as ticketCategory,
         ticket_type as ticketType,verification_category as verificationCategory,
-        verification_channel as verificationChannel
-        from cm_ticket_scenic_ticket ticket,cm_ticket_stub stub
+        verification_channel as verificationChannel,ticket_status as ticketStatus,
+        verification_times as verificationTimes
+        from cm_ticket_scenic_spot spot,cm_ticket_scenic_ticket ticket,cm_ticket_stub stub
         <where>
-        ticket.ticket_code = stub.ticket_code AND ticket.ticket_code = #{ticketCode}
+        ticket.ticket_code = stub.ticket_code  and spot.ID = scenic_id AND ticket.ticket_code = #{ticketCode}
         </where>
     </select>
     <select id="count" resultType="Integer">
@@ -33,32 +35,34 @@
         from cm_ticket_scenic_ticket ticket,cm_ticket_stub stub
         <where>
             ticket.ticket_code = stub.ticket_code
-            <if test="scenicId != null">
+            <if test="scenicId != null and scenicId != ''">
                 AND scenic_id = #{scenicId}
             </if>
-            <if test="ticketName != null">
+            <if test="ticketName != null and ticketName != ''">
                 AND ticket_name LIKE CONCAT("%", #{ticketName},"%")
             </if>
         </where>
     </select>
-    <select id="list">
-        select scenic_id as scenicId,ticket.ticket_code as ticketCode,ticket_name as ticketName,
+    <select id="list"  resultType="org.jeecg.tickets.scenic.view.ScenicTicketView">
+        select scenic_id as scenicId,spot.scenic_name as scenicName,ticket.ticket_code as ticketCode,ticket_name as ticketName,
                ticket_summary as ticketSummary,ticket_price as ticketPrice,ticket_category as ticketCategory,
         ticket_type as ticketType,verification_category as verificationCategory,
-        verification_channel as verificationChannel
-        from cm_ticket_scenic_ticket ticket,cm_ticket_stub stub
+        verification_channel as verificationChannel,ticket_status as ticketStatus,
+        verification_times as verificationTimes
+
+        from cm_ticket_scenic_spot spot,cm_ticket_scenic_ticket ticket,cm_ticket_stub stub
         <where>
-            ticket.ticket_code = stub.ticket_code
-            <if test="scenicId != null">
+            ticket.ticket_code = stub.ticket_code  and spot.ID = scenic_id
+            <if test="scenicId != null and scenicId != ''">
                 AND scenic_id = #{scenicId}
             </if>
         </where>
     </select>
 
     <insert id="add">
-        INSERT INTO cm_ticket_scenic_ticket (scenic_id,ticket_code,ticket_name,ticket_summary,ticket_price)
+        INSERT INTO cm_ticket_scenic_ticket (scenic_id,ticket_code,ticket_name,ticket_summary,ticket_price,ticket_status)
         values (#{scenicTicket.scenicId},#{scenicTicket.ticketCode},#{scenicTicket.ticketName},
-                #{scenicTicket.ticketSummary},#{scenicTicket.ticketPrice})
+                #{scenicTicket.ticketSummary},#{scenicTicket.ticketPrice},#{scenicTicket.status})
     </insert>
     <update id="edit">
         UPDATE cm_ticket_scenic_ticket set ticket_code = ticket_code
@@ -70,6 +74,9 @@
         </if>
         <if test="scenicTicket.ticketPrice != null and scenicTicket.ticketPrice != ''">
             ,ticket_price = #{scenicTicket.ticketPrice}
+        </if>
+        <if test="scenicTicket.status != null and scenicTicket.status != ''">
+            ,ticket_status = #{scenicTicket.status}
         </if>
         <where>
             ticket_code = #{scenicTicket.ticketCode}

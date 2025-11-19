@@ -22,4 +22,12 @@ public enum TicketType {
     public String getCode() {
         return code;
     }
+    public static TicketType getTicketTypeByCode(String code) {
+        for (TicketType ticketType : TicketType.values()) {
+            if (ticketType.code.equals(code)) {
+                return ticketType;
+            }
+        }
+        return null;
+    }
 }

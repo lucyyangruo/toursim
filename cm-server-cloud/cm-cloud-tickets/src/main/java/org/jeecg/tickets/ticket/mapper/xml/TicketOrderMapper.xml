@@ -2,10 +2,10 @@
 <!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
 <mapper namespace="org.jeecg.tickets.ticket.mapper.TicketOrderMapper">
     <insert id="saveOrder">
-        INSERT INTO cm_ticket_order (ORDER_CODE, USER_ID, TICKET_CODE, ticket_name, VERIFICATION_DATE, PRICE)
+        INSERT INTO cm_ticket_order (ORDER_CODE, USER_ID, TICKET_CODE, ticket_name, VERIFICATION_DATE, PRICE,ticket_category,identity_code)
         VALUES (#{ticketOrder.orderCode},#{ticketOrder.userId},
                 #{ticketOrder.ticketCode},#{ticketOrder.ticketName},#{ticketOrder.verificationDate},
-                #{ticketOrder.price})
+                #{ticketOrder.price},#{ticketOrder.ticketCategory},#{ticketOrder.identityCode})
     </insert>
     <select id="getOrderByCode" resultType="org.jeecg.tickets.ticket.entity.TicketOrder">
         SELECT * FROM cm_ticket_order

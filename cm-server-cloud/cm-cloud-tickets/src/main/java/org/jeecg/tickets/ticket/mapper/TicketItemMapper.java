@@ -17,4 +17,6 @@ public interface TicketItemMapper {
     void update(@Param("item") TicketItem ticketItem);
 
     void save(@Param("item") TicketItem ticketItem);
+
+    TicketItem getTicketByIdentityCode(@Param("identityCode")  String identityCode);
 }

@@ -10,6 +10,7 @@ import java.math.BigDecimal;
 @Data
 public class ScenicTicket {
     String scenicId;
+    String scenicName;
     String ticketCode;
     String ticketName;
     String ticketSummary;

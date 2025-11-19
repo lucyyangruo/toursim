@@ -9,6 +9,7 @@ spring:
         server-addr: @config.server-addr@
         group: @config.group@
         namespace: @config.namespace@
+#        namespace: 347f0373-054d-46f6-9276-e02e3b2c8603
         username: @config.username@
         password: @config.password@
       discovery:

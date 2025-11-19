@@ -16,15 +16,13 @@ import org.jeecg.exterior.vo.CmGuaranteeConsumeVo;
 import org.jeecg.tickets.scenic.entity.ScenicTicket;
 import org.jeecg.tickets.scenic.service.ScenicTicketService;
 import org.jeecg.tickets.scenic.view.ScenicTicketView;
+import org.jeecg.tickets.ticket.entity.CombinedTicket;
 import org.jeecg.tickets.ticket.entity.TicketItem;
 import org.jeecg.tickets.ticket.entity.TicketOrder;
 import org.jeecg.tickets.ticket.entity.TicketStub;
 import org.jeecg.tickets.ticket.enums.TicketCategory;
 import org.jeecg.tickets.ticket.enums.VerificationCategory;
-import org.jeecg.tickets.ticket.service.TicketItemService;
-import org.jeecg.tickets.ticket.service.TicketOrderService;
-import org.jeecg.tickets.ticket.service.TicketStubService;
-import org.jeecg.tickets.ticket.service.TicketVerificationService;
+import org.jeecg.tickets.ticket.service.*;
 import org.jeecg.tickets.utils.safe.TOTP;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.format.annotation.DateTimeFormat;
@@ -47,8 +45,9 @@ public class TicketApi extends TicketsApi {
     private final TicketStubService ticketStubService;
     private final ICmPaymentApi cmPaymentApi;
     private final ISysBaseAPI sysBaseAPI;
+    private final CombinedTicketService combinedTicketService;
 
-    public TicketApi(TicketVerificationService ticketVerificationService, TicketItemService ticketItemService, ScenicTicketService scenicTicketService, TicketOrderService ticketOrderService, TicketStubService ticketStubService, ICmPaymentApi cmPaymentApi, @Qualifier("org.jeecg.common.system.api.ISysBaseAPI") ISysBaseAPI iSysBaseAPI, ISysBaseAPI sysBaseAPI) {
+    public TicketApi(TicketVerificationService ticketVerificationService, TicketItemService ticketItemService, ScenicTicketService scenicTicketService, TicketOrderService ticketOrderService, TicketStubService ticketStubService, ICmPaymentApi cmPaymentApi, @Qualifier("org.jeecg.common.system.api.ISysBaseAPI") ISysBaseAPI iSysBaseAPI, ISysBaseAPI sysBaseAPI, CombinedTicketService combinedTicketService) {
         this.ticketVerificationService = ticketVerificationService;
         this.ticketItemService = ticketItemService;
         this.scenicTicketService = scenicTicketService;
@@ -57,6 +56,7 @@ public class TicketApi extends TicketsApi {
         this.cmPaymentApi = cmPaymentApi;
 
         this.sysBaseAPI = sysBaseAPI;
+        this.combinedTicketService = combinedTicketService;
     }
 
     /***
@@ -70,6 +70,8 @@ public class TicketApi extends TicketsApi {
             case TRAFFIC:
                 ScenicTicketView scenicTicketView = scenicTicketService.detail(ticketCode);
                 return Result.ok(scenicTicketView);
+            case UNION:
+                CombinedTicket combinedTicket = combinedTicketService.getTicketByCode(ticketCode);
         }
         throw new JeecgBootException("暂无票据信息");
     }
@@ -78,12 +80,17 @@ public class TicketApi extends TicketsApi {
      * 票务购买
      */
     @RequestMapping("/purchase/{ticketCategory}")
-    public Result ticketPurchase(@PathVariable String ticketCategory, String ticketCode, @DateTimeFormat(pattern = "yyyy-MM-dd") Date orderDate) {
+    public Result ticketPurchase(@PathVariable String ticketCategory,
+                                 String ticketCode,
+                                 @DateTimeFormat(pattern = "yyyy-MM-dd") Date orderDate,
+                                 String identityCode) {
         TicketOrder ticketOrder = new TicketOrder();
         ticketOrder.setTicketCode(ticketCode);
+        ticketOrder.setIdentityCode(identityCode);
         ticketOrder.setVerificationDate(orderDate);
         LoginUser loginUser = (LoginUser) SecurityUtils.getSubject().getPrincipal();
         ticketOrder.setUserId(loginUser.getId());
+        ticketOrder.setTicketCategory(ticketCategory);
         switch (Objects.requireNonNull(TicketCategory.getTicketCategory(ticketCategory))) {
             case SCENIC:
             case SERVICE:
@@ -91,6 +98,11 @@ public class TicketApi extends TicketsApi {
                 ScenicTicketView scenicTicketView = scenicTicketService.detail(ticketCode);
                 ticketOrder.setPrice(scenicTicketView.getTicketPrice().multiply(new BigDecimal(100)).intValue());
                 ticketOrder.setTicketName(scenicTicketView.getTicketName());
+                break;
+            case UNION:
+                CombinedTicket combinedTicket = combinedTicketService.getTicketByCode(ticketCode);
+                ticketOrder.setPrice(combinedTicket.getTicketPrice().multiply(new BigDecimal(100)).intValue());
+                ticketOrder.setTicketName(combinedTicket.getTicketName());
         }
         ticketOrder.setOrderCode(IdWorker.get32UUID());
         ticketOrderService.save(ticketOrder);

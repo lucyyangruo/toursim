@@ -41,6 +41,7 @@ public class ScenicTicketService {
         ticketStub.setTicketType(scenicTicketView.getTicketType());
         ticketStub.setVerificationChannel(scenicTicketView.getVerificationChannel());
         ticketStub.setVerificationCategory(scenicTicketView.getVerificationCategory());
+        ticketStub.setVerificationTimes(scenicTicketView.getVerificationTimes());
         ticketStubService.saveStub(ticketStub);
         ScenicTicket scenicTicket = new ScenicTicket();
         scenicTicket.setTicketCode(ticketStub.getTicketCode());
