@@ -2,4 +2,12 @@
 <!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
 <mapper namespace="org.jeecg.exterior.mapper.ShopConfigMapper">
 
+    <select id="getConfigsByTypes" resultType="org.jeecg.exterior.entity.ShopConfig">
+        SELECT id,name,flag,context,context FROM cm_shop_config
+        WHERE flag IN
+        <foreach collection="list" item="item" open="(" separator="," close=")">
+            #{item}
+        </foreach>
+    </select>
+
 </mapper>

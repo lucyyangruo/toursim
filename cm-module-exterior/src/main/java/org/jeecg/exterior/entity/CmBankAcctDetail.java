@@ -1,11 +1,7 @@
 package org.jeecg.exterior.entity;
 
-import com.fasterxml.jackson.databind.annotation.JsonDeserialize;
 import lombok.Data;
-import org.jeecg.exterior.util.CmEncryptedStringDeserializer;
 import org.jeecgframework.poi.excel.annotation.Excel;
-
-import javax.validation.constraints.NotNull;
 
 /**
  * 银行账户信息

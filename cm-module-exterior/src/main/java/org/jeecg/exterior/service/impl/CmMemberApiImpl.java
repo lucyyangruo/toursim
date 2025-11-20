@@ -13,45 +13,54 @@ import org.apache.http.impl.client.CloseableHttpClient;
 import org.apache.http.impl.client.HttpClients;
 import org.apache.http.util.EntityUtils;
 import org.jeecg.common.util.DateUtils;
+import org.jeecg.common.util.oConvertUtils;
+import org.jeecg.exterior.entity.ShopConfig;
 import org.jeecg.exterior.service.ICmMemberApi;
 import org.jeecg.exterior.config.CmPaymentConfig;
 import org.jeecg.exterior.constant.CmResponseConstant;
 import org.jeecg.exterior.params.*;
 import org.jeecg.exterior.response.CmTxResponse;
 import org.jeecg.exterior.service.IShopConfigService;
+import org.jeecg.exterior.util.CmPaymentConfigUtils;
 import org.jeecg.exterior.util.CmSM2Utils;
+import org.jeecg.exterior.util.CmSM4Utils;
 import org.jeecg.exterior.util.CmTxClient;
 import org.jeecg.exterior.vo.*;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
-
 import java.io.IOException;
 import java.io.InputStream;
 import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
 import java.security.PrivateKey;
-import java.text.SimpleDateFormat;
-import java.util.Base64;
-import java.util.Date;
-import java.util.Random;
+import java.util.*;
+import java.util.function.Function;
+import java.util.stream.Collectors;
 
 @Service
 public class CmMemberApiImpl implements ICmMemberApi {
 
     @Autowired
-    private CmPaymentConfig paymentConfig;
-    @Autowired
-    private IShopConfigService shopConfigService;
+    private CmPaymentConfigUtils paymentConfigUtils;
 
     @Override
     public CmEnterpriseMemberVo openAnAccount(CmEnterpriseRealNameParam param) {
         try{
+            CmPaymentConfig paymentConfig = paymentConfigUtils.buildDynamicPaymentConfig();
             CmTxClient txClient = new CmTxClient(paymentConfig);
             param.setReqTraceNum(DateUtils.genReqTraceNum());
             param.setMemberRole("收款方");
-            param.setNotifyUrl(shopConfigService.getConfigByType("open_account_callback_url").getContext());
-            CmTxResponse txResponse = txClient.sendRequest("1020", (JSONObject) JSON.toJSON(param), shopConfigService.getConfigByType("open_account_url").getContext());
+            String legalPersonCerNum = param.getEnterpriseBaseInfo().getLegalPersonCerNum();
+            String acctNum = param.getBankAcctDetail().getAcctNum();
+            if (oConvertUtils.isNotEmpty(legalPersonCerNum)){
+                param.getEnterpriseBaseInfo().setLegalPersonCerNum(CmSM4Utils.encryptEcb(paymentConfig.getSecretKey(), legalPersonCerNum));
+            }
+            if (oConvertUtils.isNotEmpty(acctNum)){
+                param.getBankAcctDetail().setAcctNum(CmSM4Utils.encryptEcb(paymentConfig.getSecretKey(), acctNum));
+            }
+            param.setNotifyUrl(paymentConfig.getOpenAccountCallbackUrl());
+            CmTxResponse txResponse = txClient.sendRequest("1020", (JSONObject) JSON.toJSON(param), paymentConfig.getMemberUrl());
             if (!CmResponseConstant.SUCCESS.equals(txResponse.getCode())){
                 throw new RuntimeException(txResponse.getMsg());
             }
@@ -63,13 +72,14 @@ public class CmMemberApiImpl implements ICmMemberApi {
 
     @Override
     public CmMemberUploadVo payUpload(MultipartFile file, String fileType) {
+        CmPaymentConfig paymentConfig = paymentConfigUtils.buildDynamicPaymentConfig();
         CmMemberUploadVo payUploadVo = null;
         try {
             String timestamp = FastDateFormat.getInstance("yyyy-MM-dd HH:mm:ss").format(new Date());
 
             // 创建HttpClient
             CloseableHttpClient httpClient = HttpClients.createDefault();
-            HttpPost httpPost = new HttpPost(shopConfigService.getConfigByType("upload_url").getContext());
+            HttpPost httpPost = new HttpPost(paymentConfig.getFileUploadUrl());
 
             MultipartEntityBuilder builder = MultipartEntityBuilder.create().setCharset(StandardCharsets.UTF_8);
             builder.setMode(HttpMultipartMode.RFC6532);
@@ -114,8 +124,9 @@ public class CmMemberApiImpl implements ICmMemberApi {
     @Override
     public CmEnterpriseMemberVo memberInfoSupplement(CmMemberInfoSupplementParam param) {
         try {
+            CmPaymentConfig paymentConfig = paymentConfigUtils.buildDynamicPaymentConfig();
             CmTxClient txClient = new CmTxClient(paymentConfig);
-            CmTxResponse txResponse = txClient.sendRequest("1022", (JSONObject) JSON.toJSON(param), shopConfigService.getConfigByType("open_account_url").getContext());
+            CmTxResponse txResponse = txClient.sendRequest("1022", (JSONObject) JSON.toJSON(param), paymentConfig.getMemberUrl());
             if (!CmResponseConstant.SUCCESS.equals(txResponse.getCode())){
                 throw new RuntimeException(txResponse.getMsg());
             }
@@ -128,14 +139,15 @@ public class CmMemberApiImpl implements ICmMemberApi {
     @Override
     public CmProtocolSignVo protocolSign(CmProtocolSignParam param) {
         try {
+            CmPaymentConfig paymentConfig = paymentConfigUtils.buildDynamicPaymentConfig();
             CmTxClient txClient = new CmTxClient(paymentConfig);
-            param.setNotifyUrl(shopConfigService.getConfigByType("protocol_sign_callback_url").getContext());
-            param.setJumpUrl(shopConfigService.getConfigByType("protocol_sign_jump_url").getContext());
+            param.setNotifyUrl(paymentConfig.getProtocolSignCallbackUrl());
+            param.setJumpUrl(paymentConfig.getProtocolSignJumpUrl());
             //协议类型(1 簿记账户  2 支付账户)
             param.setAgreementType("1");
             //跳转页面类型(1-H5页面 2-小程序页面)
             param.setJumpPageType("1");
-            CmTxResponse txResponse = txClient.sendRequest("1050",(JSONObject) JSON.toJSON(param), shopConfigService.getConfigByType("open_account_url").getContext());
+            CmTxResponse txResponse = txClient.sendRequest("1050",(JSONObject) JSON.toJSON(param), paymentConfig.getMemberUrl());
             if (!CmResponseConstant.SUCCESS.equals(txResponse.getCode())){
                 throw new RuntimeException(txResponse.getMsg());
             }
@@ -148,8 +160,9 @@ public class CmMemberApiImpl implements ICmMemberApi {
     @Override
     public CmMemberInfoVo queryMemberInfo(CmMemberInfoParam param) {
         try {
+            CmPaymentConfig paymentConfig = paymentConfigUtils.buildDynamicPaymentConfig();
             CmTxClient txClient = new CmTxClient(paymentConfig);
-            CmTxResponse txResponse = txClient.sendRequest("1027", (JSONObject) JSON.toJSON(param), shopConfigService.getConfigByType("open_account_url").getContext());
+            CmTxResponse txResponse = txClient.sendRequest("1027", (JSONObject) JSON.toJSON(param), paymentConfig.getMemberUrl());
             if (!CmResponseConstant.SUCCESS.equals(txResponse.getCode())){
                 throw new RuntimeException(txResponse.getMsg());
             }
@@ -162,8 +175,9 @@ public class CmMemberApiImpl implements ICmMemberApi {
     @Override
     public CmApplyBindPhoneVo applyBindPhone(CmApplyBindPhoneParam param) {
         try {
+            CmPaymentConfig paymentConfig = paymentConfigUtils.buildDynamicPaymentConfig();
             CmTxClient txClient = new CmTxClient(paymentConfig);
-            CmTxResponse txResponse = txClient.sendRequest("1030", (JSONObject) JSON.toJSON(param), shopConfigService.getConfigByType("open_account_url").getContext());
+            CmTxResponse txResponse = txClient.sendRequest("1030", (JSONObject) JSON.toJSON(param), paymentConfig.getMemberUrl());
             if (!CmResponseConstant.SUCCESS.equals(txResponse.getCode())){
                 throw new RuntimeException(txResponse.getMsg());
             }
@@ -176,8 +190,9 @@ public class CmMemberApiImpl implements ICmMemberApi {
     @Override
     public CmConfirmPhoneBindingVo confirmPhoneBinding(CmConfirmPhoneBindingParam param) {
         try {
+            CmPaymentConfig paymentConfig = paymentConfigUtils.buildDynamicPaymentConfig();
             CmTxClient txClient = new CmTxClient(paymentConfig);
-            CmTxResponse txResponse = txClient.sendRequest("1032", (JSONObject) JSON.toJSON(param), shopConfigService.getConfigByType("open_account_url").getContext());
+            CmTxResponse txResponse = txClient.sendRequest("1032", (JSONObject) JSON.toJSON(param), paymentConfig.getMemberUrl());
             if (!CmResponseConstant.SUCCESS.equals(txResponse.getCode())){
                 throw new RuntimeException(txResponse.getMsg());
             }
@@ -190,8 +205,9 @@ public class CmMemberApiImpl implements ICmMemberApi {
     @Override
     public CmApplyUnBindPhoneVo applyUnbindPhone(CmApplyUnBindPhoneParam param) {
         try {
+            CmPaymentConfig paymentConfig = paymentConfigUtils.buildDynamicPaymentConfig();
             CmTxClient txClient = new CmTxClient(paymentConfig);
-            CmTxResponse txResponse = txClient.sendRequest("1031", (JSONObject) JSON.toJSON(param), shopConfigService.getConfigByType("open_account_url").getContext());
+            CmTxResponse txResponse = txClient.sendRequest("1031", (JSONObject) JSON.toJSON(param), paymentConfig.getMemberUrl());
             if (!CmResponseConstant.SUCCESS.equals(txResponse.getCode())){
                 throw new RuntimeException(txResponse.getMsg());
             }

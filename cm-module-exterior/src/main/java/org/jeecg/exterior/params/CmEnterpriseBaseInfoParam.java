@@ -1,9 +1,6 @@
 package org.jeecg.exterior.params;
 
-import com.fasterxml.jackson.databind.annotation.JsonDeserialize;
 import lombok.Data;
-import org.jeecg.exterior.util.CmEncryptedStringDeserializer;
-
 import javax.validation.constraints.NotNull;
 
 /**
@@ -30,7 +27,6 @@ public class CmEnterpriseBaseInfoParam {
     private String legalPersonCerType;
     //法人证件号码
     @NotNull(message = "法人证件号码不能为空")
-    @JsonDeserialize(using = CmEncryptedStringDeserializer.class)
     private String legalPersonCerNum;
     //法人证件有效开始日期
     private String idValidateStart;

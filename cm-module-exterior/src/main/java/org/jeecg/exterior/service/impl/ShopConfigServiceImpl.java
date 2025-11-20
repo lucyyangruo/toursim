@@ -8,6 +8,8 @@ import org.springframework.stereotype.Service;
 
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 
+import java.util.List;
+
 /**
  * @Description: 第三方支付配置
  * @Author: jeecg-boot
@@ -20,5 +22,10 @@ public class ShopConfigServiceImpl extends ServiceImpl<ShopConfigMapper, ShopCon
     @Override
     public ShopConfig getConfigByType(String type) {
         return this.getOne(new LambdaQueryWrapper<ShopConfig>().eq(ShopConfig::getFlag, type));
+    }
+
+    @Override
+    public List<ShopConfig> getConfigsByTypes(List<String> configTypes) {
+        return baseMapper.getConfigsByTypes(configTypes);
     }
 }

@@ -13,6 +13,7 @@ import org.jeecg.exterior.params.CmGuaranteeConsumeParam;
 import org.jeecg.exterior.params.CmRechargeRequestParam;
 import org.jeecg.exterior.params.CmRefundRequestParam;
 import org.jeecg.exterior.response.CmTxResponse;
+import org.jeecg.exterior.util.CmPaymentConfigUtils;
 import org.jeecg.exterior.util.CmTxClient;
 import org.jeecg.exterior.vo.ChnlFrontParamInfo;
 import org.jeecg.exterior.vo.CmGuaranteeConsumeVo;
@@ -27,15 +28,16 @@ import java.math.BigDecimal;
 public class CmPaymentApiImpl implements ICmPaymentApi {
 
     @Autowired
-    private CmPaymentConfig paymentConfig;
-    @Autowired
     private IShopConfigService shopConfigService;
+    @Autowired
+    private CmPaymentConfigUtils paymentConfigUtils;
 
     @Override
     public CmGuaranteeConsumeVo guaranteeConsume(CmGuaranteeConsumeParam param) {
         try{
+            CmPaymentConfig paymentConfig = paymentConfigUtils.buildDynamicPaymentConfig();
             CmTxClient txClient = new CmTxClient(paymentConfig);
-            CmTxResponse txResponse = txClient.sendRequest("2089", (JSONObject) JSON.toJSON(param),shopConfigService.getConfigByType("pay_url").getContext());
+            CmTxResponse txResponse = txClient.sendRequest("2089", (JSONObject) JSON.toJSON(param),paymentConfig.getUrl());
             if (!CmResponseConstant.SUCCESS.equals(txResponse.getCode())){
                 throw new RuntimeException(txResponse.getMsg());
             }
@@ -48,8 +50,9 @@ public class CmPaymentApiImpl implements ICmPaymentApi {
     @Override
     public CmRechargeRequestVo rechargeRequest(CmRechargeRequestParam param) {
         try {
+            CmPaymentConfig paymentConfig = paymentConfigUtils.buildDynamicPaymentConfig();
             CmTxClient txClient = new CmTxClient(paymentConfig);
-            CmTxResponse txResponse = txClient.sendRequest("2096", (JSONObject) JSON.toJSON(param), shopConfigService.getConfigByType("pay_url").getContext());
+            CmTxResponse txResponse = txClient.sendRequest("2096", (JSONObject) JSON.toJSON(param), paymentConfig.getUrl());
             if (!CmResponseConstant.SUCCESS.equals(txResponse.getCode())){
                 throw new RuntimeException(txResponse.getMsg());
             }
@@ -64,8 +67,9 @@ public class CmPaymentApiImpl implements ICmPaymentApi {
     @Override
     public CmRefundRequestVo refundRequest(CmRefundRequestParam param) {
         try {
+            CmPaymentConfig paymentConfig = paymentConfigUtils.buildDynamicPaymentConfig();
             CmTxClient txClient = new CmTxClient(paymentConfig);
-            CmTxResponse txResponse = txClient.sendRequest("2294", (JSONObject) JSON.toJSON(param),shopConfigService.getConfigByType("pay_url").getContext());
+            CmTxResponse txResponse = txClient.sendRequest("2294", (JSONObject) JSON.toJSON(param),paymentConfig.getUrl());
             if (!CmResponseConstant.SUCCESS.equals(txResponse.getCode())){
                 throw new RuntimeException(txResponse.getMsg());
             }

@@ -1,9 +1,6 @@
 package org.jeecg.exterior.params;
 
-import com.fasterxml.jackson.databind.annotation.JsonDeserialize;
 import lombok.Data;
-import org.jeecg.exterior.util.CmEncryptedStringDeserializer;
-
 import javax.validation.constraints.NotNull;
 
 /**
@@ -15,7 +12,6 @@ public class CmBankAcctDetailParam {
     private String acctAttr;
     //账号
     @NotNull(message = "账号不能为空")
-    @JsonDeserialize(using = CmEncryptedStringDeserializer.class)
     private String acctNum;
     //银行预留手机，对私=0必填
     private String bankReservePhone;

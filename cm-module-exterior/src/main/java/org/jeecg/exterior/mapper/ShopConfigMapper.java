@@ -1,7 +1,10 @@
 package org.jeecg.exterior.mapper;
 
+import org.apache.ibatis.annotations.Param;
 import org.jeecg.exterior.entity.ShopConfig;
 import com.baomidou.mybatisplus.core.mapper.BaseMapper;
+
+import java.util.List;
 
 /**
  * @Description: 第三方支付配置
@@ -11,4 +14,5 @@ import com.baomidou.mybatisplus.core.mapper.BaseMapper;
  */
 public interface ShopConfigMapper extends BaseMapper<ShopConfig> {
 
+    List<ShopConfig> getConfigsByTypes(@Param("list") List<String> configTypes);
 }

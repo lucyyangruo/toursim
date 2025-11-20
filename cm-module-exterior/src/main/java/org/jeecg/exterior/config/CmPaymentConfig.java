@@ -1,12 +1,8 @@
 package org.jeecg.exterior.config;
 
 import lombok.Data;
-import org.springframework.boot.context.properties.ConfigurationProperties;
-import org.springframework.stereotype.Component;
 
 @Data
-@Component
-@ConfigurationProperties(prefix = "payment")
 public class CmPaymentConfig {
     private String allinpayPublicKeyStr;
     private String url;
@@ -23,4 +19,10 @@ public class CmPaymentConfig {
     private String notifyUrl;
     private String privateKeyStr;
     private String fileUploadUrl;
+    //企业开户通知接口
+    private String openAccountCallbackUrl;
+    //签约协议回显接口
+    private String protocolSignCallbackUrl;
+    //签约协议前台跳转地址
+    private String protocolSignJumpUrl;
 }

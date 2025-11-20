@@ -48,6 +48,8 @@ public class CmSysConfigServiceImpl extends ServiceImpl<CmSysConfigMapper, CmSys
                     roleName = "商户";
                 }else if (CommonConstant.ROLE_FLAG_COMPANY_USER.equals(cmSysConfig.getRoleFlag())){
                     roleName = "企业";
+                } else if (CommonConstant.ROLE_FLAG_TICKET_AGENT_USER.equals(cmSysConfig.getRoleFlag())){
+                    roleName = "景区票务员";
                 }
                 jo.put("id", cmSysConfig.getId());
                 jo.put("roleFlag", cmSysConfig.getRoleFlag());
