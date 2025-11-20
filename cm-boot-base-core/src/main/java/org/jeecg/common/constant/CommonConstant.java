@@ -700,4 +700,6 @@ public interface CommonConstant {
     String OPEN_ACCOUNT_AUDIT_SUCCESS = "3";
     String OPEN_ACCOUNT_AUDIT_FAIL = "4";
     String OPEN_ACCOUNT_AUDIT_DKH = "0";
+
+    String BANK_ACCT_LIST = "bankAcctList";
 }

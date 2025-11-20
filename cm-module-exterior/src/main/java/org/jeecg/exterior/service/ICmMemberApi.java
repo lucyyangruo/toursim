@@ -22,4 +22,6 @@ public interface ICmMemberApi {
     CmApplyBindPhoneVo applyBindPhone(CmApplyBindPhoneParam param);
     //确认绑定/解绑手机号
     CmConfirmPhoneBindingVo confirmPhoneBinding(CmConfirmPhoneBindingParam param);
+    //会员解绑手机号申请
+    CmApplyUnBindPhoneVo applyUnbindPhone(CmApplyUnBindPhoneParam param);
 }

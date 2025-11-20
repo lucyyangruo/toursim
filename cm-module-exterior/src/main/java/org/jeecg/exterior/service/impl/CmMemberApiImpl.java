@@ -187,6 +187,20 @@ public class CmMemberApiImpl implements ICmMemberApi {
         }
     }
 
+    @Override
+    public CmApplyUnBindPhoneVo applyUnbindPhone(CmApplyUnBindPhoneParam param) {
+        try {
+            CmTxClient txClient = new CmTxClient(paymentConfig);
+            CmTxResponse txResponse = txClient.sendRequest("1031", (JSONObject) JSON.toJSON(param), shopConfigService.getConfigByType("open_account_url").getContext());
+            if (!CmResponseConstant.SUCCESS.equals(txResponse.getCode())){
+                throw new RuntimeException(txResponse.getMsg());
+            }
+            return JSON.parseObject(txResponse.getBizData(), CmApplyUnBindPhoneVo.class);
+        }catch (Exception e){
+            throw new RuntimeException("会员解绑手机号申请失败: " + e.getMessage());
+        }
+    }
+
     public static String getFileMD5(InputStream in) throws IOException {
         if (in == null) {
             return null;

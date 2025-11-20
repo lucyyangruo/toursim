@@ -393,4 +393,13 @@ public interface ShopConstant {
      */
     String DISTRIBUTION_FLAG_YES = "1";
     String DISTRIBUTION_FLAG_NO = "2";
+
+    /**
+     * 分账方式(direct:直营 affiliate:连营 self:自营 assigned:指定商户)
+     */
+    String DISTRIBUTION_TYPE_DIRECT = "direct";
+    String DISTRIBUTION_TYPE_AFFILIATE = "affiliate";
+    String DISTRIBUTION_TYPE_SELF = "self";
+    String DISTRIBUTION_TYPE_ASSIGNED = "assigned";
+
 }

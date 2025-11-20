@@ -3,23 +3,38 @@ package org.jeecg.shop.controller;
 import com.alibaba.fastjson.JSONObject;
 import org.apache.shiro.SecurityUtils;
 import org.jeecg.common.api.vo.Result;
+import org.jeecg.common.constant.CommonConstant;
 import org.jeecg.common.system.api.ISysBaseAPI;
 import org.jeecg.common.system.vo.LoginUser;
 import org.jeecg.common.system.vo.RechargeInfoVo;
+import org.jeecg.common.util.MinioUtil;
 import org.jeecg.common.util.oConvertUtils;
+import org.jeecg.exterior.entity.CmBankAcctDetail;
 import org.jeecg.exterior.service.ICmMemberApi;
 import org.jeecg.exterior.service.ICmPaymentApi;
 import org.jeecg.exterior.params.*;
 import org.jeecg.exterior.vo.*;
-import org.jeecg.shop.entity.CmShopOrder;
 import org.jeecg.shop.entity.CmShopSupplier;
 import org.jeecg.shop.service.ICmShopOrderService;
 import org.jeecg.shop.service.ICmShopSupplierService;
+import org.jeecgframework.poi.excel.ExcelImportUtil;
+import org.jeecgframework.poi.excel.entity.ImportParams;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.core.io.ClassPathResource;
+import org.springframework.data.redis.core.StringRedisTemplate;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.util.CollectionUtils;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
+import retrofit2.http.Url;
+
+import javax.annotation.Resource;
+import java.io.File;
+import java.io.InputStream;
+import java.net.URL;
+import java.util.List;
+import java.util.stream.Collectors;
 
 @RestController
 @RequestMapping("/cmEnterprise")
@@ -35,6 +50,8 @@ public class CmEnterpriseController {
     private ICmShopOrderService cmShopOrderService;
     @Autowired
     private ICmShopSupplierService cmShopSupplierService;
+    @Resource
+    private StringRedisTemplate stringRedisTemplate;
 
     /**
      * 企业会员实名开户
@@ -113,6 +130,15 @@ public class CmEnterpriseController {
     @PostMapping("/applyBindPhone")
     public Result<CmApplyBindPhoneVo> applyBindPhone(@Validated @RequestBody CmApplyBindPhoneParam param) {
         return Result.ok(memberApi.applyBindPhone(param));
+    }
+
+    /**
+     * 会员解绑手机号申请
+     * @return
+     */
+    @PostMapping("/applyUnbindPhone")
+    public Result<CmApplyUnBindPhoneVo> applyUnbindPhone(@Validated @RequestBody CmApplyUnBindPhoneParam param) {
+        return Result.ok(memberApi.applyUnbindPhone(param));
     }
 
     /**
@@ -202,6 +228,37 @@ public class CmEnterpriseController {
     @PostMapping("/guaranteeConsumeNotify")
     public void guaranteeConsumeNotify(@RequestBody String messageBody) {
         cmShopOrderService.guaranteeConsumeNotify(messageBody);
+    }
+
+    /**
+     * 查询银行账户列表
+     * @return
+     */
+    @GetMapping("/queryBankAcctList")
+    public Result<?> queryBankAcctList() {
+        String jsonList = stringRedisTemplate.opsForValue().get(CommonConstant.BANK_ACCT_LIST);
+        if (jsonList != null) {
+            List<CmBankAcctDetail> list = JSONObject.parseArray(jsonList, CmBankAcctDetail.class);
+            return Result.ok(list);
+        }
+        try {
+            ImportParams params = new ImportParams();
+            params.setTitleRows(0);
+            params.setHeadRows(1);
+            InputStream inputStream = MinioUtil.getMinioFile("tourismfiles", "templates/云商通银行代码.xlsx");
+            List<CmBankAcctDetail> dataList = ExcelImportUtil.importExcel(
+                    inputStream,
+                    CmBankAcctDetail.class,
+                    params
+            );
+            if (!CollectionUtils.isEmpty(dataList)){
+                dataList = dataList.stream().filter(item -> item.getOpenBankBranchName() != null && !item.getOpenBankBranchName().trim().isEmpty()).collect(Collectors.toList());
+                stringRedisTemplate.opsForValue().set(CommonConstant.BANK_ACCT_LIST, JSONObject.toJSONString(dataList));
+            }
+            return Result.ok(dataList);
+        } catch (Exception e) {
+            return Result.error(e.getMessage());
+        }
     }
 
 }

@@ -95,8 +95,9 @@ public class CmCertificationInfoServiceImpl extends ServiceImpl<CmCertificationI
 
     @Override
     public void saveInfo(CmCertificationInfo cmCertificationInfo) {
-        CmCertificationInfo certificationInfo = cmCertificationInfoMapper.selectOne(new LambdaQueryWrapper<CmCertificationInfo>().eq(CmCertificationInfo::getStoreType, 3));
-        if (null != certificationInfo){
+        CmCertificationInfo ci = cmCertificationInfoMapper.selectOne(new LambdaQueryWrapper<CmCertificationInfo>().eq(CmCertificationInfo::getStoreType, 3));
+        if (null != ci){
+            if (ci.getStoreType().equals(cmCertificationInfo.getStoreType()))
             throw new RuntimeException("系统中已存在该平台数据");
         }
         cmCertificationInfo.setId(IdWorker.getIdStr());
