@@ -697,10 +697,12 @@ public interface CommonConstant {
     String STATE_PASS = "10";
     String STATE_REJECT = "20";
 
-    //开户审核状态
+    //开户状态（0待提交、1绑定手机号、2待签约、3开户成功  4驳回）
+    String OPEN_ACCOUNT_AUDIT_DTJ = "0";
+    String OPEN_ACCOUNT_AUDIT_DBD = "1";
+    String OPEN_ACCOUNT_AUDIT_DQY = "2";
     String OPEN_ACCOUNT_AUDIT_SUCCESS = "3";
-    String OPEN_ACCOUNT_AUDIT_FAIL = "4";
-    String OPEN_ACCOUNT_AUDIT_DKH = "0";
+    String OPEN_ACCOUNT_AUDIT_BH = "4";
 
     String BANK_ACCT_LIST = "bankAcctList";
 }

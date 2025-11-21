@@ -227,9 +227,6 @@ public class CmCertificationInfoController extends JeecgController<CmCertificati
 		CmCertificationInfo certificationInfo = cmCertificationInfoService.getById(openAccountNotifyVo.getSignNum());
 		CmCertificationInfo updateCertification = new CmCertificationInfo();
 		if (oConvertUtils.isNotEmpty(certificationInfo)) {
-			if (CommonConstant.OPEN_ACCOUNT_AUDIT_SUCCESS.equals(openAccountNotifyVo.getAuditResult())) {
-				updateCertification.setOpenAccountAuditResult(openAccountNotifyVo.getAuditResultMsg());
-			}
 			try {
 				DateTimeFormatter inputFormatter = DateTimeFormatter.ofPattern("yyyyMMddHHmmss");
 				LocalDateTime dateTime = LocalDateTime.parse(openAccountNotifyVo.getAuditTime(), inputFormatter);
@@ -239,7 +236,14 @@ public class CmCertificationInfoController extends JeecgController<CmCertificati
 				updateCertification.setOpenAccountAuditTime(openAccountNotifyVo.getAuditTime());
 			}
 			updateCertification.setId(certificationInfo.getId());
-			updateCertification.setOpenAccountState(openAccountNotifyVo.getAuditResult());
+			if ("3".equals(openAccountNotifyVo.getAuditResult())){
+				updateCertification.setOpenAccountState(CommonConstant.OPEN_ACCOUNT_AUDIT_BH);
+				updateCertification.setOpenAccountAuditResult(openAccountNotifyVo.getAuditResultMsg());
+			}else if ("2".equals(openAccountNotifyVo.getAuditResult())){
+				updateCertification.setOpenAccountState(CommonConstant.OPEN_ACCOUNT_AUDIT_DBD);
+			}else {
+				updateCertification.setOpenAccountState(openAccountNotifyVo.getAuditResult());
+			}
 			cmCertificationInfoService.updateById(updateCertification);
 		}
 	}
@@ -256,7 +260,7 @@ public class CmCertificationInfoController extends JeecgController<CmCertificati
 			String signNum = param.getJSONObject("bizData").get("signNum").toString();
 			CmCertificationInfo c = new CmCertificationInfo();
 			c.setId(signNum);
-			c.setOpenAccountState("3");
+			c.setOpenAccountState(CommonConstant.OPEN_ACCOUNT_AUDIT_SUCCESS);
 			cmCertificationInfoService.updateById(c);
 		}
 	}

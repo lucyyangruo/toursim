@@ -64,7 +64,7 @@ public class CmCertificationInfoServiceImpl extends ServiceImpl<CmCertificationI
             if ("store".equals(certificationInfo.getCertificationType())){
                 CmCertificationInfo updateCertification = new CmCertificationInfo();
                 updateCertification.setId(certificationInfo.getId());
-                updateCertification.setOpenAccountState(CommonConstant.OPEN_ACCOUNT_AUDIT_DKH);
+                updateCertification.setOpenAccountState(CommonConstant.OPEN_ACCOUNT_AUDIT_DTJ);
                 cmCertificationInfoMapper.updateById(updateCertification);
                 sysUserRole.setRoleId(sysRoleService.getOne(new QueryWrapper<SysRole>().eq("role_code","merchant")).getId());
             }else{
