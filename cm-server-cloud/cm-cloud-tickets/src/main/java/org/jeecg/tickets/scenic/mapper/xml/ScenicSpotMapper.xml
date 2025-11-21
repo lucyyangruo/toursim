@@ -36,9 +36,14 @@
             </if>
         </where>
     </select>
-    <select id="getItemById" resultType="org.jeecg.tickets.scenic.entity.ScenicSpot">
+    <select id="getSpotById" resultType="org.jeecg.tickets.scenic.entity.ScenicSpot">
         select ID, SCENIC_NAME as scenicName,SCENIC_LEVEL as scenicLevel,
                summary, cover_uri coverUri, address,CONCAT(X(coordinate),',',Y(coordinate)) coordinate,opening_time openingTime, closing_time closingTime, status
+        from cm_ticket_scenic_spot
+        where ID = #{id}
+    </select>
+    <select id="getIntro" resultType="String">
+        select intro
         from cm_ticket_scenic_spot
         where ID = #{id}
     </select>
@@ -82,6 +87,19 @@
         <if test="scenicSpot.status != null and scenicSpot.status != ''">
             ,status = #{scenicSpot.status}
         </if>
+        <if test="scenicSpot.intro != null and scenicSpot.intro != ''">
+            ,intro = #{scenicSpot.intro}
+        </if>
         where ID = #{scenicSpot.id}
     </update>
+    <update id="editIntro">
+        UPDATE cm_ticket_scenic_spot SET ID = ID
+        <if test="scenicSpot.intro != null and scenicSpot.intro != ''">
+            ,intro = #{scenicSpot.intro}
+        </if>
+        where ID = #{scenicSpot.id}
+    </update>
+    <select id="checkUserManager" resultType="String">
+        SELECT SCENIC_ID  FROM scenic_user_rel WHERE user_id = #{userId}
+    </select>
 </mapper>

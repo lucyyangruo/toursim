@@ -8,7 +8,37 @@
                 #{ticketOrder.price},#{ticketOrder.ticketCategory},#{ticketOrder.identityCode})
     </insert>
     <select id="getOrderByCode" resultType="org.jeecg.tickets.ticket.entity.TicketOrder">
-        SELECT * FROM cm_ticket_order
+        SELECT ORDER_CODE as orderCode, USER_ID userId,
+               TICKET_CODE as ticketCode,
+               ticket_name as ticketName,
+               VERIFICATION_DATE as verificationDate,
+               PRICE as price,
+               ticket_category as TicketCategory,
+               identity_code as identityCode FROM cm_ticket_order
         where ORDER_CODE = #{orderCode}
+    </select>
+    <update id="updateStatus">
+        UPDATE cm_ticket_order set order_status = #{ticketOrder.orderStatus},trace_code = #{ticketOrder.traceCode}
+        where ORDER_CODE = #{ticketOrder.orderCode}
+    </update>
+
+    <select id="page" resultType="org.jeecg.tickets.ticket.entity.TicketOrder">
+        SELECT ORDER_CODE as orderCode, USER_ID userId,
+               TICKET_CODE as ticketCode,
+               ticket_name as ticketName,
+               VERIFICATION_DATE as verificationDate,
+               PRICE as price,
+               ticket_category as TicketCategory,
+               identity_code as identityCode FROM cm_ticket_order
+        <where>
+            user_id = #{userId}
+        </where>
+        LIMIT #{offset},#{pageSize}
+    </select>
+    <select id="count" resultType="Integer">
+        SELECT COUNT(*) FROM cm_ticket_order
+        <where>
+            user_id = #{userId}
+        </where>
     </select>
 </mapper>

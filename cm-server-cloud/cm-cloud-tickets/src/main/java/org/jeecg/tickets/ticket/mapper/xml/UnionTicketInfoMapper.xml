@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="org.jeecg.tickets.ticket.mapper.UnionTicketInfoMapper">
+    <select id="getCombinedInfo" resultType="org.jeecg.tickets.ticket.entity.UnionTicketInfo">
+        SELECT union_code AS unionTicketCode,target_code AS ticketCode,ticket_category AS ticketCategory
+        FROM union_ticket_rel WHERE union_code = #{unionCode}
+    </select>
+
+    <insert id="batchSave">
+        INSERT INTO (union_code,target_code,ticket_category) VALUES
+        <foreach collection="ticketInfos" item="ticketInfo" separator=",">
+            (#{ticketInfo.unionTicketCode},#{ticketInfo.ticketCode},#{ticketInfo.ticketCategory})
+        </foreach>
+    </insert>
+    <delete id="clearCombinedInfo">
+        DELETE FROM union_ticket_rel WHERE union_code = #{ticketCode}
+    </delete>
+</mapper>

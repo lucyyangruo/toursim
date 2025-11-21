@@ -4,16 +4,12 @@ import org.jeecg.common.api.vo.Result;
 import org.jeecg.tickets.scenic.enums.ScenicLevel;
 import org.jeecg.tickets.scenic.enums.ScenicStatus;
 import org.jeecg.tickets.ticket.enums.*;
-import org.jeecg.tickets.veiw.SelectNode;
+import org.jeecg.tickets.view.SelectNode;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 import java.util.ArrayList;
-import java.util.HashMap;
 import java.util.List;
-import java.util.Map;
-
-import static kotlin.reflect.jvm.internal.impl.builtins.StandardNames.FqNames.map;
 
 @RestController
 @RequestMapping("/tickets/enum")

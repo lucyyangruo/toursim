@@ -1,0 +1,63 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="org.jeecg.tickets.ticket.mapper.CombinedTicketMapper">
+    <select id="getTicketByCode" resultType="org.jeecg.tickets.ticket.entity.CombinedTicket">
+        SELECT ticket_code as ticketCode, ticket_name ticketName, ticket_summary ticketSummary,
+               ticket_price as ticketPrice
+        FROM cm_combined_ticket where ticket_code = #{ticketCode}
+    </select>
+    <select id="getCombinedTickets" resultType="org.jeecg.tickets.ticket.entity.CombinedTicket">
+        SELECT distinct ticket_code as ticketCode, ticket_name ticketName, ticket_summary ticketSummary,
+               ticket_price as ticketPrice
+        FROM cm_combined_ticket ticket where ticket.ticket_status = 1 and ticket_code in
+        (SELECT union_code from union_ticket_rel where target_code in
+         (SELECT ticket_code from cm_ticket_scenic_ticket where scenic_id = #{scenicId}))
+    </select>
+    <select id="page" resultType="org.jeecg.tickets.ticket.entity.CombinedTicket">
+        SELECT ticket_code as ticketCode, ticket_name ticketName, ticket_summary ticketSummary,
+               ticket_price as ticketPrice,ticket_status as ticketStatus
+        FROM cm_combined_ticket
+        <where>
+            <if test="ticketName != null">
+                AND ticket_name LIKE CONCAT("%",#{ticketName},"%")
+            </if>
+        </where>
+        LIMIT #{offset},#{pageSize}
+    </select>
+    <select id="count" resultType="Integer">
+        SELECT COUNT(*)
+        FROM cm_combined_ticket
+        <where>
+            <if test="ticketName != null">
+                AND ticket_name LIKE CONCAT("%",#{ticketName},"%")
+            </if>
+        </where>
+    </select>
+
+
+
+    <update id="edit">
+        UPDATE cm_combined_ticket SET  ticket_code = ticket_code
+        <if test="combinedTicket.ticketName != null and combinedTicket.ticketName != ''">
+            ,ticket_name = #{combinedTicket.ticketName}
+        </if>
+        <if test="combinedTicket.ticketSummary != null and combinedTicket.ticketSummary != ''">
+            ,ticket_summary = #{combinedTicket.ticketSummary}
+        </if>
+        <if test="combinedTicket.ticketPrice != null and combinedTicket.ticketPrice != ''">
+            ,ticket_price =#{combinedTicket.ticketPrice}
+        </if>
+        <if test="combinedTicket.ticketStatus != null">
+            ,ticket_status =#{combinedTicket.ticketStatus}
+        </if>
+        WHERE  ticket_code = #{combinedTicket.ticketCode}
+    </update>
+    <update id="edit">
+        UPDATE cm_combined_ticket SET  ticket_status = 1^ticket_status
+        WHERE  ticket_code = #{ticketCode}
+    </update>
+    <insert id="save">
+        INSERT INTO cm_combined_ticket (ticket_code,ticket_name,ticket_summary,ticket_price)
+        values ( #{combinedTicket.ticketCode},#{combinedTicket.ticketName},#{combinedTicket.ticketSummary},#{combinedTicket.ticketPrice})
+    </insert>
+</mapper>

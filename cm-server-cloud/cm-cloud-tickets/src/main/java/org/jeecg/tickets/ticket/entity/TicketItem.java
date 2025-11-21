@@ -19,6 +19,7 @@ public class TicketItem {
      */
     String userId;
     String ticketName;
+    String ticketCategory;
 
     String ticketCode;
     Date verificationDate;

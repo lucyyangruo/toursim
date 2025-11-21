@@ -17,4 +17,5 @@ public class ScenicTicketView {
     String verificationCategory;
     String verificationChannel;
     Integer verificationTimes;
+    Integer saleNum;
 }

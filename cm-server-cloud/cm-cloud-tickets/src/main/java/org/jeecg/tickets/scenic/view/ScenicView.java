@@ -8,6 +8,7 @@ import java.util.List;
 @Data
 public class ScenicView {
     ScenicSpot scenicSpot;
+    String intro;
     List<ScenicPic> scenicPicList;
     List<ScenicTicket> scenicTicketList;
     List<ScenicNews> scenicNewsList;

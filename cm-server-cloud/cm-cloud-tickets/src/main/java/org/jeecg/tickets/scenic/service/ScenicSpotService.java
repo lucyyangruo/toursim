@@ -43,8 +43,19 @@ public class ScenicSpotService {
     }
 
     public ScenicSpot detail(String id) {
-        return scenicSpotMapper.getItemById(id);
+        return scenicSpotMapper.getSpotById(id);
     }
 
 
+    public void editIntro(ScenicSpot scenicSpot) {
+        scenicSpotMapper.editIntro(scenicSpot);
+    }
+
+    public String getIntro(String id) {
+        return scenicSpotMapper.getIntro(id);
+    }
+
+    public String checkUserManager(String userId) {
+        return scenicSpotMapper.checkUserManager(userId);
+    }
 }

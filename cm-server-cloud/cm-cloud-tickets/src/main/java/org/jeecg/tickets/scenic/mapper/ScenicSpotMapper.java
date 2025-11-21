@@ -14,7 +14,13 @@ public interface ScenicSpotMapper {
 
     void edit(@Param("scenicSpot") ScenicSpot scenicSpot);
 
-    ScenicSpot getItemById(@Param("id") String id);
+    ScenicSpot getSpotById(@Param("id") String id);
 
     List<ScenicSpot> apiPage(@Param("scenicName") String scenicName,@Param("currentCoordinate") String currentCoordinate,  @Param("offset") Integer offset, @Param("pageSize") Integer pageSize);
+
+    void editIntro(@Param("scenicSpot")  ScenicSpot scenicSpot);
+
+    String getIntro(@Param("id")  String id);
+
+    String checkUserManager(@Param("userId") String userId);
 }

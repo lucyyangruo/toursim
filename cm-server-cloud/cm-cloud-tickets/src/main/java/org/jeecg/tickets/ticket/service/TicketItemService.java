@@ -38,7 +38,11 @@ public class TicketItemService {
         ticketItemMapper.save(ticketItem);
     }
 
-    public TicketItem getTicketByIdentityCode(String code) {
-        return ticketItemMapper.getTicketByIdentityCode(code);
+    public List<TicketItem> getTicketByIdentityCode(String code, String date) {
+        return ticketItemMapper.getTicketByIdentityCode(code,date);
+    }
+
+    public List<TicketItem> getTicketByOrderCode(String orderCode) {
+        return ticketItemMapper.getTicketByOrderCode(orderCode);
     }
 }

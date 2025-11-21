@@ -1,4 +1,4 @@
-package org.jeecg.tickets.veiw;
+package org.jeecg.tickets.view;
 
 import lombok.Data;
 

@@ -4,6 +4,9 @@ import org.jeecg.common.exception.JeecgBootException;
 import org.jeecg.common.system.vo.LoginUser;
 import org.jeecg.common.util.Md5Util;
 import org.jeecg.common.util.SpringContextUtils;
+import org.jeecg.tickets.scenic.entity.ScenicTicket;
+import org.jeecg.tickets.scenic.service.ScenicTicketService;
+import org.jeecg.tickets.scenic.view.ScenicTicketView;
 import org.jeecg.tickets.ticket.entity.*;
 import org.jeecg.tickets.ticket.enums.TicketCategory;
 import org.jeecg.tickets.ticket.enums.TicketItemStatus;
@@ -67,6 +70,11 @@ public class TicketUtil {
                 TicketStub stub = ticketStubService.getStubByCode(order.getTicketCode());
                 String verificationCode = genVerificationCode(stub, order.getUserId());
                 ticketItem.setTicketStatus(TicketItemStatus.EFFECTIVE.code);
+                VerificationCategory verificationCategory = VerificationCategory.getVerificationCategoryByCode(stub.getVerificationCategory());
+                if (verificationCategory == null) {
+                    throw new JeecgBootException("无效的校验类型");
+                }
+                ticketItem.setTicketCategory(stub.getTicketCategory());
                 ticketItem.setTicketName(order.getTicketName());
                 ticketItem.setVerificationCode(verificationCode);
                 ticketItem.setVerificationCategory(stub.getVerificationCategory());
@@ -87,12 +95,9 @@ public class TicketUtil {
                 }
                 verification.setVerificationDate(order.getVerificationDate());
                 verification.setVerificationCode(verificationCode);
-                verification.setVerificationTimes(stub.getVerificationTimes());
+                verification.setVerificationTimes(stub.getVerificationTimes() * (order.getIdentityCode().split(",").length) );
                 TicketVerificationService verificationService = SpringContextUtils.getBean(TicketVerificationService.class);
-                VerificationCategory verificationCategory = VerificationCategory.getVerificationCategoryByCode(stub.getVerificationCategory());
-                if (verificationCategory == null) {
-                    throw new JeecgBootException("无效的校验类型");
-                }
+
                 switch (verificationCategory) {
                     case ONCE:
                     case TIMES:
@@ -115,9 +120,12 @@ public class TicketUtil {
                             TicketItem ticketItem = new TicketItem();
                             TicketStubService ticketStubService = SpringContextUtils.getBean(TicketStubService.class);
                             TicketStub stub = ticketStubService.getStubByCode(unionTicketInfo.getTicketCode());
+                            ScenicTicketService scenicTicketService = SpringContextUtils.getBean(ScenicTicketService.class);
+                            ScenicTicketView scenicTicketView = scenicTicketService.detail(unionTicketInfo.getTicketCode());
                             String verificationCode = genVerificationCode(stub, order.getUserId());
                             ticketItem.setTicketStatus(TicketItemStatus.EFFECTIVE.code);
-                            ticketItem.setTicketName(order.getTicketName());
+                            ticketItem.setTicketName(scenicTicketView.getTicketName());
+                            ticketItem.setTicketCategory(stub.getTicketCategory());
                             ticketItem.setVerificationCode(verificationCode);
                             ticketItem.setVerificationCategory(stub.getVerificationCategory());
                             ticketItem.setTicketCode(unionTicketInfo.getTicketCode());
@@ -137,7 +145,7 @@ public class TicketUtil {
                             }
                             verification.setVerificationDate(order.getVerificationDate());
                             verification.setVerificationCode(verificationCode);
-                            verification.setVerificationTimes(stub.getVerificationTimes());
+                            verification.setVerificationTimes(stub.getVerificationTimes() * (order.getIdentityCode().split(",").length));
                             TicketVerificationService verificationService = SpringContextUtils.getBean(TicketVerificationService.class);
                             VerificationCategory verificationCategory = VerificationCategory.getVerificationCategoryByCode(stub.getVerificationCategory());
                             if (verificationCategory == null) {

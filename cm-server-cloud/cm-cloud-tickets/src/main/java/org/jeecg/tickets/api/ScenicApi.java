@@ -1,7 +1,9 @@
 package org.jeecg.tickets.api;
 
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
+import org.apache.shiro.SecurityUtils;
 import org.jeecg.common.api.vo.Result;
+import org.jeecg.common.system.vo.LoginUser;
 import org.jeecg.tickets.scenic.entity.ScenicSpot;
 import org.jeecg.tickets.scenic.entity.ScenicTicket;
 import org.jeecg.tickets.scenic.service.ScenicSpotService;
@@ -52,8 +54,9 @@ public class ScenicApi extends TicketsApi {
     public Result scenicDetail(String scenicId) {
         ScenicView view = new ScenicView();
         ScenicSpot scenicSpot = scenicSpotService.detail(scenicId);
+        view.setIntro(scenicSpotService.getIntro(scenicId));
         view.setScenicSpot(scenicSpot);
-        return Result.ok(scenicSpot);
+        return Result.ok(view);
     }
 
     /***
@@ -118,5 +121,15 @@ public class ScenicApi extends TicketsApi {
     public Result scenicGuides(String scenicId) {
         Result result = new Result();
         return result;
+    }
+    /***
+     * 获取管理景区
+     * @return
+     */
+    @RequestMapping("/manage/scenic")
+    public Result Managescenic() {
+        LoginUser loginUser = (LoginUser) SecurityUtils.getSubject().getPrincipal();
+        String scenicId = scenicSpotService.checkUserManager(loginUser.getId());
+        return Result.ok(scenicId);
     }
 }

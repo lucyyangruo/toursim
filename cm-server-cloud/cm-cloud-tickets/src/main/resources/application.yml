@@ -25,3 +25,27 @@ spring:
       - optional:nacos:cm-payment-dev.yaml
 mybatis-plus:
   mapper-locations: classpath*:org/jeecg/**/xml/*Mapper.xml
+
+ticket:
+  payment:
+    # 测试通联公钥
+    allinpay-public-key-str: MFkwEwYHKoZIzj0CAQYIKoEcz1UBgi0DQgAE/VKHBem28IXD30yuZN1QcNgGE4gzqgd/eX1ZEouUleLNfrnQJkOs7LzAag3q10uaH/e9+5JyJDx3ULfKS4QZPw==
+    # 交易类接口测试地址
+    url: https://ibstest.allinpay.com/yst/yst-service-api/tx/handle
+    # 会员类接口测试地址
+    member-url: https://ibstest.allinpay.com/yst/yst-service-api/tm/handle
+    # 交易结果查询类接口测试地址
+    query-url: https://ibstest.allinpay.com/yst/yst-service-api/tq/handle
+    # 文件上传测试地址
+    file-upload-url: https://ibstest.allinpay.com/yst/yst-service-api/file/upload
+    # 公共服务商应用,1234567800
+    sp-app-id:
+    app-id: 21991681312124231682
+    secret-key: 3df6693acf1ff4d7988aa17da160d139
+    file-download-url: https://ibstest.allinpay.com/yst/yst-service-api/file/download
+    format: json
+    charset: UTF-8
+    sign-type: SM3withSM2
+    version: 1.0
+    notify-url:
+    private-key-str: MIGTAgEAMBMGByqGSM49AgEGCCqBHM9VAYItBHkwdwIBAQQgdTSUstgDxaL6sMMicukakvMW0teZZ130XWhxU+VFjlGgCgYIKoEcz1UBgi2hRANCAAQPtY9HGH2Qun7eTjYINHitjV2lkcwuDoWE1t72HUvNj/9fX8sxqojLtxbAAttI18gfv9nmTyYi5xJ90N2ZT3ZP

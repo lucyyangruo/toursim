@@ -48,11 +48,11 @@
                ticket_summary as ticketSummary,ticket_price as ticketPrice,ticket_category as ticketCategory,
         ticket_type as ticketType,verification_category as verificationCategory,
         verification_channel as verificationChannel,ticket_status as ticketStatus,
-        verification_times as verificationTimes
+        verification_times as verificationTimes ,(SELECT COUNT(*) FROM cm_ticket_order where ticket_code =stub.ticket_code and order_status = 1 ) as saleNum
 
         from cm_ticket_scenic_spot spot,cm_ticket_scenic_ticket ticket,cm_ticket_stub stub
         <where>
-            ticket.ticket_code = stub.ticket_code  and spot.ID = scenic_id
+            ticket.ticket_code = stub.ticket_code  and spot.ID = scenic_id and ticket.ticket_status = 1
             <if test="scenicId != null and scenicId != ''">
                 AND scenic_id = #{scenicId}
             </if>
@@ -75,7 +75,7 @@
         <if test="scenicTicket.ticketPrice != null and scenicTicket.ticketPrice != ''">
             ,ticket_price = #{scenicTicket.ticketPrice}
         </if>
-        <if test="scenicTicket.status != null and scenicTicket.status != ''">
+        <if test="scenicTicket.status != null">
             ,ticket_status = #{scenicTicket.status}
         </if>
         <where>

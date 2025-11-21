@@ -44,4 +44,15 @@ public class ScenicSpotController {
         ScenicSpot scenicSpot = scenicSpotService.detail(id);
         return Result.ok(scenicSpot);
     }
+    @RequestMapping("/get/intro")
+    public Result getIntro(String id) {
+        Result r = Result.ok(scenicSpotService.getIntro(id));
+        r.setMessage("");
+        return r;
+    }
+    @RequestMapping("/edit/intro")
+    public Result editIntro(@RequestBody ScenicSpot scenicSpot) {
+        scenicSpotService.editIntro(scenicSpot);
+        return Result.ok();
+    }
 }
