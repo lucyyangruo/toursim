@@ -52,7 +52,7 @@
     </select>
 
     <select id="getDemandListTobeConfirmed" resultType="org.jeecg.demand.entity.CmDemandDemand">
-        SELECT * FROM cm_demand_demand WHERE APPROVAL_STATUS = '2' AND demand_state = '3'
+        SELECT * FROM cm_demand_demand WHERE APPROVAL_STATUS = '2' AND demand_state = '3' AND PUBLISHER=#{userId}
         UNION ALL
         SELECT dd.* FROM cm_demand_demand dd LEFT JOIN cm_demand_supplier ds ON dd.ID = ds.DEMAND_ID
         WHERE dd.PUBLISHER = #{userId} AND dd.APPROVAL_STATUS = '2' AND dd.demand_state = '1'
