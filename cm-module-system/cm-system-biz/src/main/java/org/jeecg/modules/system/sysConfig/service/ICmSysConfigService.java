@@ -17,7 +17,7 @@ public interface ICmSysConfigService extends IService<CmSysConfig> {
 
     List<Map<String,Object>> querySysConfigTypeList(String roleFlag);
 
-    List<JSONObject> queryRoleTreeList();
+    List<Map<String,Object>> queryRoleTreeList();
 
     /**
      * 语音处理

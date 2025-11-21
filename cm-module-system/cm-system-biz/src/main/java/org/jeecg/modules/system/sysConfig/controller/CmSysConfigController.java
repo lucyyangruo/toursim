@@ -213,7 +213,7 @@ public class CmSysConfigController extends JeecgController<CmSysConfig, ICmSysCo
     }
 
     @GetMapping(value = "/queryRoleTreeList")
-    public Result<List<JSONObject>> queryRoleList(){
+    public Result<List<Map<String,Object>>> queryRoleList(){
         return Result.OK(cmSysConfigService.queryRoleTreeList());
     }
 

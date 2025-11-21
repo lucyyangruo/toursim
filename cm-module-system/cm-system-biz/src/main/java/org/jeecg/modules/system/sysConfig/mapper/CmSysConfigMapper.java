@@ -18,5 +18,5 @@ public interface CmSysConfigMapper extends BaseMapper<CmSysConfig> {
 
     List<Map<String,Object>> querySysConfigTypeList(@Param("roleFlag") String roleFlag);
 
-    List<CmSysConfig> querySysConfigRoleList();
+    List<Map<String,Object>> querySysConfigRoleList();
 }

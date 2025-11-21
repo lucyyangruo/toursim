@@ -80,4 +80,7 @@ public class SysRole implements Serializable {
 
     /**租户ID*/
     private java.lang.Integer tenantId;
+
+    //是否应用配置
+    private String isAppConfig;
 }

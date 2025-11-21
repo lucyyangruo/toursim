@@ -6,15 +6,25 @@
         SELECT '页签' AS label, 'tab' AS `value`, '#87d068' AS color, tab AS num
         FROM (SELECT SUM(CASE WHEN type = 'tab' THEN 1 ELSE 0 END)  AS tab,
                      SUM(CASE WHEN type = 'page' THEN 1 ELSE 0 END) AS page
-              FROM cm_sys_config) t2
+              FROM cm_sys_config
+        <where>
+            <if test="roleFlag != null and roleFlag != ''">
+                role_flag = #{roleFlag}
+            </if>
+        </where>) t2
         UNION ALL
         SELECT '页面' AS label, 'page' AS `value`, '#f50' AS color, page AS num
         FROM (SELECT SUM(CASE WHEN type = 'tab' THEN 1 ELSE 0 END)  AS tab,
                      SUM(CASE WHEN type = 'page' THEN 1 ELSE 0 END) AS page
-              FROM cm_sys_config) t1
+              FROM cm_sys_config
+        <where>
+            <if test="roleFlag != null and roleFlag != ''">
+                 role_flag = #{roleFlag}
+            </if>
+        </where>) t1
     </select>
 
-    <select id="querySysConfigRoleList" resultType="org.jeecg.modules.system.sysConfig.entity.CmSysConfig">
-        select MIN(id) as id,role_flag from cm_sys_config where del_flag='0' GROUP BY role_flag
+    <select id="querySysConfigRoleList" resultType="map">
+        select id,role_code as roleFlag,role_name as roleName,null as children from sys_role where is_app_config = 1
     </select>
 </mapper>
