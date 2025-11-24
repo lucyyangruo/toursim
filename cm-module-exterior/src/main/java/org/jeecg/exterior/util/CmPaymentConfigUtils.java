@@ -37,6 +37,7 @@ public class CmPaymentConfigUtils {
         dynamicConfig.setOpenAccountCallbackUrl(getConfigContext(configMap, "open_account_callback_url"));
         dynamicConfig.setProtocolSignCallbackUrl(getConfigContext(configMap, "protocol_sign_callback_url"));
         dynamicConfig.setProtocolSignJumpUrl(getConfigContext(configMap, "protocol_sign_jump_url"));
+        dynamicConfig.setMemberInfoSupplementCallbackUrl(getConfigContext(configMap, "member_info_supplement_callback_url"));
         return dynamicConfig;
     }
 

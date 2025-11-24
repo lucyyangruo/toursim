@@ -17,7 +17,6 @@ public class CmMemberInfoSupplementParam {
     @NotNull(message = "请求流水号不能为空")
     private String reqTraceNum;
     //会员资料补录结果异步通知地址
-    @NotNull(message = "会员资料补录结果异步通知地址不能为空")
     private String notifyUrl;
     //法人身份证（肖像面）
     private String legpCerFront;

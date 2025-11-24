@@ -35,8 +35,6 @@ import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
 import java.security.PrivateKey;
 import java.util.*;
-import java.util.function.Function;
-import java.util.stream.Collectors;
 
 @Service
 public class CmMemberApiImpl implements ICmMemberApi {
@@ -125,6 +123,7 @@ public class CmMemberApiImpl implements ICmMemberApi {
     public CmEnterpriseMemberVo memberInfoSupplement(CmMemberInfoSupplementParam param) {
         try {
             CmPaymentConfig paymentConfig = paymentConfigUtils.buildDynamicPaymentConfig();
+            param.setNotifyUrl(paymentConfig.getMemberInfoSupplementCallbackUrl());
             CmTxClient txClient = new CmTxClient(paymentConfig);
             CmTxResponse txResponse = txClient.sendRequest("1022", (JSONObject) JSON.toJSON(param), paymentConfig.getMemberUrl());
             if (!CmResponseConstant.SUCCESS.equals(txResponse.getCode())){

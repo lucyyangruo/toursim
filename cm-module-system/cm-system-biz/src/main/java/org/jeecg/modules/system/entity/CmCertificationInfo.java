@@ -137,4 +137,6 @@ public class CmCertificationInfo implements Serializable {
     private String openAccountAuditTime;
     @ApiModelProperty(value = "失败原因")
     private String openAccountAuditResult;
+    @ApiModelProperty(value = "人工审核备注")
+    private String remark;
 }

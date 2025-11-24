@@ -2010,6 +2010,11 @@ public class SysBaseApiImpl implements ISysBaseAPI {
 		return null;
 	}
 
+	@Override
+	public void memberInfoSupplementCallback(String messageBody) {
+
+	}
+
 	private Boolean doRemoveRoleUser(SysRole role,SysUser user){
 		sysUserRoleMapper.delete(new QueryWrapper<SysUserRole>()
 				.eq("user_id",user.getId())

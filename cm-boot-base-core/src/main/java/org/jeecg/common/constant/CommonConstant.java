@@ -705,4 +705,5 @@ public interface CommonConstant {
     String OPEN_ACCOUNT_AUDIT_BH = "4";
 
     String BANK_ACCT_LIST = "bankAcctList";
+    String REGION_CODE_LIST = "regionCodeList";
 }

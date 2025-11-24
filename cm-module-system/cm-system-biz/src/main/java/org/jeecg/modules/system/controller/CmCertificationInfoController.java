@@ -236,13 +236,12 @@ public class CmCertificationInfoController extends JeecgController<CmCertificati
 				updateCertification.setOpenAccountAuditTime(openAccountNotifyVo.getAuditTime());
 			}
 			updateCertification.setId(certificationInfo.getId());
-			if ("3".equals(openAccountNotifyVo.getAuditResult())){
+			if ("3".equals(openAccountNotifyVo.getAuditResult()) && oConvertUtils.isNotEmpty(openAccountNotifyVo.getRemark())) {
 				updateCertification.setOpenAccountState(CommonConstant.OPEN_ACCOUNT_AUDIT_BH);
 				updateCertification.setOpenAccountAuditResult(openAccountNotifyVo.getAuditResultMsg());
-			}else if ("2".equals(openAccountNotifyVo.getAuditResult())){
+				updateCertification.setRemark(openAccountNotifyVo.getRemark());
+			} else if ("2".equals(openAccountNotifyVo.getAuditResult())){
 				updateCertification.setOpenAccountState(CommonConstant.OPEN_ACCOUNT_AUDIT_DBD);
-			}else {
-				updateCertification.setOpenAccountState(openAccountNotifyVo.getAuditResult());
 			}
 			cmCertificationInfoService.updateById(updateCertification);
 		}
@@ -285,6 +284,35 @@ public class CmCertificationInfoController extends JeecgController<CmCertificati
 		 param.put("signNum", certificationId);
 		 param.put("infoType", "1,4,5");
 		 return param;
+	 }
+
+	 /**
+	  * 资料补录结果通知
+	  * @return
+	  */
+	 @PostMapping(value = "/memberInfoSupplementCallback")
+	 public void memberInfoSupplementCallback(@RequestBody String messageBody){
+		 JSONObject param = JSON.parseObject(messageBody);
+		 String enterpriseCompareStatus = "";
+		 String legalPersonCompareStatus = "";
+		 JSONObject bizData = param.getJSONObject("bizData");
+		 if (oConvertUtils.isNotEmpty(bizData)) {
+			 Object enterpriseObj = bizData.get("enterpriseCompareResult");
+			 Object legalPersonObj = bizData.get("legalPersonCompareResult");
+			 if (oConvertUtils.isNotEmpty(enterpriseObj)) {
+				 enterpriseCompareStatus = enterpriseObj.toString();
+			 }
+			 if (oConvertUtils.isNotEmpty(legalPersonObj)) {
+				 legalPersonCompareStatus = legalPersonObj.toString();
+			 }
+		 }
+		 if("1".equals( enterpriseCompareStatus) || "1".equals( legalPersonCompareStatus)){
+			 String signNum = bizData.get("signNum").toString();
+			 CmCertificationInfo c = new CmCertificationInfo();
+			 c.setId(signNum);
+			 c.setOpenAccountState(CommonConstant.OPEN_ACCOUNT_AUDIT_DBD);
+			 cmCertificationInfoService.updateById(c);
+		 }
 	 }
 
  }

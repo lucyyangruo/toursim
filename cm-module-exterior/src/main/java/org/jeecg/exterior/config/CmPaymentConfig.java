@@ -25,4 +25,6 @@ public class CmPaymentConfig {
     private String protocolSignCallbackUrl;
     //签约协议前台跳转地址
     private String protocolSignJumpUrl;
+    //资料补录通知接口
+    private String memberInfoSupplementCallbackUrl;
 }

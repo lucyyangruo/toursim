@@ -30,6 +30,7 @@ public interface CmResponseConstant {
             "upload_url",
             "open_account_callback_url",
             "protocol_sign_callback_url",
-            "protocol_sign_jump_url"
+            "protocol_sign_jump_url",
+            "member_info_supplement_callback_url"
     );
 }

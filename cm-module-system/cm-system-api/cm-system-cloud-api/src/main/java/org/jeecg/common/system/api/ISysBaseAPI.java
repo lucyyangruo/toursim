@@ -893,4 +893,7 @@ public interface ISysBaseAPI extends CommonAPI {
     @GetMapping(value = "/sys/system/cmCertificationInfo/queryMemberInfoByOpenAccountState")
     JSONObject queryMemberInfoByOpenAccountState(@RequestParam("certificationId") String certificationId);
 
+    @PostMapping(value = "/sys/system/cmCertificationInfo/memberInfoSupplementCallback")
+    void memberInfoSupplementCallback(String messageBody);
+
 }

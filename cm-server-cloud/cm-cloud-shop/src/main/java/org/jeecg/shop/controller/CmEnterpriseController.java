@@ -10,6 +10,7 @@ import org.jeecg.common.system.vo.RechargeInfoVo;
 import org.jeecg.common.util.MinioUtil;
 import org.jeecg.common.util.oConvertUtils;
 import org.jeecg.exterior.entity.CmBankAcctDetail;
+import org.jeecg.exterior.entity.CmRegionCode;
 import org.jeecg.exterior.service.ICmMemberApi;
 import org.jeecg.exterior.service.ICmPaymentApi;
 import org.jeecg.exterior.params.*;
@@ -72,8 +73,6 @@ public class CmEnterpriseController {
         sysBaseAPI.openAccountNotify(messageBody);
     }
 
-
-
     /**
      * 文件上传接口
      * @param file
@@ -93,6 +92,15 @@ public class CmEnterpriseController {
     @PostMapping("/memberInfoSupplement")
     public Result<CmEnterpriseMemberVo> memberInfoSupplement(@Validated @RequestBody CmMemberInfoSupplementParam param) {
         return Result.ok(memberApi.memberInfoSupplement(param));
+    }
+
+    /**
+     * 资料补录结果通知
+     * @return
+     */
+    @PostMapping("/memberInfoSupplementCallback")
+    public void memberInfoSupplementCallback(@RequestBody String messageBody){
+        sysBaseAPI.memberInfoSupplementCallback(messageBody);
     }
 
     /**
@@ -254,6 +262,36 @@ public class CmEnterpriseController {
             if (!CollectionUtils.isEmpty(dataList)){
                 dataList = dataList.stream().filter(item -> item.getOpenBankBranchName() != null && !item.getOpenBankBranchName().trim().isEmpty()).collect(Collectors.toList());
                 stringRedisTemplate.opsForValue().set(CommonConstant.BANK_ACCT_LIST, JSONObject.toJSONString(dataList));
+            }
+            return Result.ok(dataList);
+        } catch (Exception e) {
+            return Result.error(e.getMessage());
+        }
+    }
+
+    /**
+     * 查询省市地区码列表
+     * @return
+     */
+    @GetMapping("/queryRegionCodeList")
+    public Result<?> queryRegionCodeList() {
+        String jsonList = stringRedisTemplate.opsForValue().get(CommonConstant.REGION_CODE_LIST);
+        if (jsonList != null) {
+            List<CmRegionCode> list = JSONObject.parseArray(jsonList, CmRegionCode.class);
+            return Result.ok(list);
+        }
+        try {
+            ImportParams params = new ImportParams();
+            params.setTitleRows(0);
+            params.setHeadRows(1);
+            InputStream inputStream = MinioUtil.getMinioFile("tourismfiles", "templates/省市地区码.xlsx");
+            List<CmRegionCode> dataList = ExcelImportUtil.importExcel(
+                    inputStream,
+                    CmRegionCode.class,
+                    params
+            );
+            if (!CollectionUtils.isEmpty(dataList)){
+                stringRedisTemplate.opsForValue().set(CommonConstant.REGION_CODE_LIST, JSONObject.toJSONString(dataList));
             }
             return Result.ok(dataList);
         } catch (Exception e) {
