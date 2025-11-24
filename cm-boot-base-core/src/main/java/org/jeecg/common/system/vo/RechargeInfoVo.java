@@ -29,6 +29,6 @@ public class RechargeInfoVo {
     /*
     用户Id
      */
-    private String userId;
+    private String openId;
 
 }

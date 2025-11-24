@@ -279,4 +279,18 @@ public class CmShopUserController extends JeecgController<CmShopUser, ICmShopUse
 		 }
 		 return Result.OK("充值成功");
 	 }
+
+	 /**
+	  * 储值卡订单核销结果处理
+	  * @param messageBody
+	  * @return
+	  */
+	 @PostMapping(value = "/prepaidCardPayResultHandle")
+	 public Result prepaidCardsPay(@RequestBody String messageBody){
+		 Boolean recharge = cmShopUserService.prepaidCardPayResultHandle(messageBody);
+		 if (!recharge){
+			 return Result.error("储值卡订单核销失败");
+		 }
+		 return Result.OK("储值卡订单核销成功");
+	 }
 }

@@ -1,5 +1,6 @@
 package org.jeecg.shop.controller;
 
+import com.alibaba.druid.util.StringUtils;
 import com.alibaba.fastjson.JSONObject;
 import org.apache.shiro.SecurityUtils;
 import org.jeecg.common.api.vo.Result;
@@ -14,10 +15,12 @@ import org.jeecg.exterior.entity.CmRegionCode;
 import org.jeecg.exterior.service.ICmMemberApi;
 import org.jeecg.exterior.service.ICmPaymentApi;
 import org.jeecg.exterior.params.*;
+import org.jeecg.exterior.service.IShopConfigService;
 import org.jeecg.exterior.vo.*;
 import org.jeecg.shop.entity.CmShopSupplier;
 import org.jeecg.shop.service.ICmShopOrderService;
 import org.jeecg.shop.service.ICmShopSupplierService;
+import org.jeecg.shop.service.ICmShopUserService;
 import org.jeecgframework.poi.excel.ExcelImportUtil;
 import org.jeecgframework.poi.excel.entity.ImportParams;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -37,6 +40,8 @@ import java.net.URL;
 import java.util.List;
 import java.util.stream.Collectors;
 
+import java.util.List;
+
 @RestController
 @RequestMapping("/cmEnterprise")
 public class CmEnterpriseController {
@@ -50,10 +55,13 @@ public class CmEnterpriseController {
     @Autowired
     private ICmShopOrderService cmShopOrderService;
     @Autowired
+    private ICmShopUserService cmShopUserService;
+    @Autowired
     private ICmShopSupplierService cmShopSupplierService;
+    @Autowired
+    private IShopConfigService shopConfigService;
     @Resource
     private StringRedisTemplate stringRedisTemplate;
-
     /**
      * 企业会员实名开户
      * @param param
@@ -160,17 +168,36 @@ public class CmEnterpriseController {
 
     /**
      * 担保消费(线上)
+     * consumeType 1余额支付   2线上支付
      * @return
      */
     @GetMapping("/guaranteeConsumeOnline")
     @Transactional
-    public Result<CmGuaranteeConsumeVo> guaranteeConsumeOnline(@RequestParam("orderId")String orderId) {
+    public Result<CmGuaranteeConsumeVo> guaranteeConsumeOnline(@RequestParam("orderId")String orderId, @RequestParam("consumeType")String consumeType) {
+
         CmGuaranteeConsumeParam param = cmShopOrderService.buildGuaranteeConsumeParam(orderId);
-        CmGuaranteeConsumeVo cmGuaranteeConsumeVo = paymentApi.guaranteeConsume(param);
-        if (oConvertUtils.isNotEmpty(cmGuaranteeConsumeVo)){
-            cmShopOrderService.initOrderPay(orderId,cmGuaranteeConsumeVo.getRespTraceNum());
+        //根据消费类型来判断是 使用什么方式支付  1余额支付   2线上支付
+        if (StringUtils.equals("1",consumeType)) {
+            List<JSONObject> receiverList = param.getReceiverList();
+            //余额是否足够支付当前订单 如果够就支付 不够就提示余额不足
+            Boolean enoughFlag =  cmShopUserService.prepaidCardsPay(param);
+            if (enoughFlag) {
+                CmPrePaidCardParam cmPrePaidCardParam = new CmPrePaidCardParam();
+                cmPrePaidCardParam.setReceiverList(receiverList);
+                cmPrePaidCardParam.setRespUrl(shopConfigService.getConfigByType("prepaid_card_url").getContext());
+                PrepaidCardRespVo prepaidCardRespVo = paymentApi.prepaidCardsPay(cmPrePaidCardParam);
+                System.out.println("prepaidCardRespVo = " + prepaidCardRespVo);
+                return Result.ok();
+            }else {
+                return Result.error("当前用户余额不足！");
+            }
+        }else{
+            CmGuaranteeConsumeVo cmGuaranteeConsumeVo = paymentApi.guaranteeConsume(param);
+            if (oConvertUtils.isNotEmpty(cmGuaranteeConsumeVo)){
+                cmShopOrderService.initOrderPay(orderId,cmGuaranteeConsumeVo.getRespTraceNum());
+            }
+            return Result.ok(cmGuaranteeConsumeVo);
         }
-        return Result.ok(cmGuaranteeConsumeVo);
     }
 
     /**

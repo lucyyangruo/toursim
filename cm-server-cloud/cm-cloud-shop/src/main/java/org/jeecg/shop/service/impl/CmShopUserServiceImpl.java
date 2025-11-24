@@ -9,11 +9,9 @@ import org.apache.shiro.SecurityUtils;
 import org.jeecg.common.constant.CommonConstant;
 import org.jeecg.common.shop.api.IShopBaseAPI;
 import org.jeecg.common.api.vo.Result;
-import org.jeecg.common.system.vo.ChannelParamInfoVO;
-import org.jeecg.common.system.vo.PointsVo;
-import org.jeecg.common.system.vo.RechargeInfoVo;
-import org.jeecg.common.system.vo.RechargeNotifyBizVO;
+import org.jeecg.common.system.vo.*;
 import org.jeecg.common.util.oConvertUtils;
+import org.jeecg.exterior.params.CmGuaranteeConsumeParam;
 import org.jeecg.exterior.params.CmRechargeRequestParam;
 import org.jeecg.exterior.service.ICmPaymentApi;
 import org.jeecg.exterior.service.IShopConfigService;
@@ -37,6 +35,7 @@ import org.springframework.transaction.annotation.Transactional;
 import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 
 /**
@@ -77,6 +76,7 @@ public class CmShopUserServiceImpl extends ServiceImpl<CmShopUserMapper, CmShopU
     @Override
     @Transactional(rollbackFor = Exception.class)
     public Boolean rechargeResultHandle(String messageBody) {
+        log.info(messageBody);
         // 解析充值成功的参数
         JSONObject param = JSON.parseObject(messageBody);
         JSONObject bizData = param.getJSONObject("bizData");
@@ -199,6 +199,54 @@ public class CmShopUserServiceImpl extends ServiceImpl<CmShopUserMapper, CmShopU
             log.error(errorMsg);
             throw new RuntimeException(errorMsg);
         }
+    }
+
+    @Override
+    public Boolean prepaidCardPayResultHandle(String messageBody) {
+        log.info(messageBody);
+        // 解析充值成功的参数
+        JSONObject param = JSON.parseObject(messageBody);
+        JSONObject bizData = param.getJSONObject("bizData");
+        System.out.println("bizData = " + bizData);
+        return null;
+    }
+
+    /**
+     * 判断用户余额是否足够支付
+     * @param param
+     * @return
+     */
+    @Override
+    public Boolean prepaidCardsPay(CmGuaranteeConsumeParam param) {
+        List<JSONObject> receiverList = param.getReceiverList();
+        //拿到收款人列表后需要计算核销的总金额
+        Long totalAmount = 0L;
+        for (JSONObject jsonObject : receiverList) {
+            Object amount = jsonObject.get("amount");
+            totalAmount += (Long) amount;
+        }
+        //获取当前登录用户
+        LoginUser sysUser = (LoginUser) SecurityUtils.getSubject().getPrincipal();
+        //根据id查询当前用户的账户信息
+        String userId = sysUser.getId();
+        CmShopUser user = this.getById(userId);
+        //获取用户的余额  单位 元
+        BigDecimal balance = user.getBalance();
+        //将用户的余额转换为 分和核销的 总金额进行比较 如果足够支付返回true 如果不够支付 提示用户余额不足
+        Long balanceInFen = balance.multiply(new BigDecimal("100"))
+                .setScale(0, BigDecimal.ROUND_UNNECESSARY)
+                .longValue();
+
+        if (balanceInFen >= totalAmount) {
+            // 余额充足
+            return true;
+        } else {
+            // 余额不足，抛出自定义业务异常（含明确的金额提示）
+            BigDecimal needPay = new BigDecimal(totalAmount).divide(new BigDecimal("100"));
+            log.info("用户余额不足，当前余额：" + balance + "元，需支付核销金额：" + needPay + "元");
+            return false;
+        }
+
     }
 
     /**

@@ -2,6 +2,7 @@ package org.jeecg.shop.service;
 
 import com.alibaba.fastjson.JSONObject;
 import com.baomidou.mybatisplus.extension.service.IService;
+import org.jeecg.exterior.params.CmGuaranteeConsumeParam;
 import org.jeecg.shop.entity.CmShopUser;
 
 /**
@@ -18,4 +19,8 @@ public interface ICmShopUserService extends IService<CmShopUser> {
 
 
     Boolean rechargeResultHandle(String messageBody);
+
+    Boolean prepaidCardPayResultHandle(String messageBody);
+
+    Boolean prepaidCardsPay(CmGuaranteeConsumeParam param);
 }

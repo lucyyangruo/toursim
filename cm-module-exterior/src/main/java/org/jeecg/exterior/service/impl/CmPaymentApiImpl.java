@@ -5,6 +5,7 @@ import com.alibaba.fastjson.JSONObject;
 import org.apache.shiro.SecurityUtils;
 import org.jeecg.common.system.vo.LoginUser;
 import org.jeecg.common.system.vo.RechargeInfoVo;
+import org.jeecg.exterior.params.CmPrePaidCardParam;
 import org.jeecg.exterior.service.ICmPaymentApi;
 import org.jeecg.exterior.service.IShopConfigService;
 import org.jeecg.exterior.config.CmPaymentConfig;
@@ -15,14 +16,13 @@ import org.jeecg.exterior.params.CmRefundRequestParam;
 import org.jeecg.exterior.response.CmTxResponse;
 import org.jeecg.exterior.util.CmPaymentConfigUtils;
 import org.jeecg.exterior.util.CmTxClient;
-import org.jeecg.exterior.vo.ChnlFrontParamInfo;
-import org.jeecg.exterior.vo.CmGuaranteeConsumeVo;
-import org.jeecg.exterior.vo.CmRechargeRequestVo;
-import org.jeecg.exterior.vo.CmRefundRequestVo;
+import org.jeecg.exterior.vo.*;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import java.math.BigDecimal;
+import java.util.HashMap;
+import java.util.Map;
 
 @Service
 public class CmPaymentApiImpl implements ICmPaymentApi {
@@ -48,6 +48,21 @@ public class CmPaymentApiImpl implements ICmPaymentApi {
     }
 
     @Override
+    public PrepaidCardRespVo prepaidCardsPay(CmPrePaidCardParam param) {
+        try{
+            CmPaymentConfig paymentConfig = paymentConfigUtils.buildDynamicPaymentConfig();
+            CmTxClient txClient = new CmTxClient(paymentConfig);
+            CmTxResponse txResponse = txClient.sendRequest("2094", (JSONObject) JSON.toJSON(param),shopConfigService.getConfigByType("pay_url").getContext());
+            if (!CmResponseConstant.SUCCESS.equals(txResponse.getCode())){
+                throw new RuntimeException(txResponse.getMsg());
+            }
+            return JSON.parseObject(txResponse.getBizData(), PrepaidCardRespVo.class);
+        }catch (Exception e){
+            throw new RuntimeException("储值卡订单核销失败: " + e.getMessage());
+        }
+    }
+
+    @Override
     public CmRechargeRequestVo rechargeRequest(CmRechargeRequestParam param) {
         try {
             CmPaymentConfig paymentConfig = paymentConfigUtils.buildDynamicPaymentConfig();
@@ -61,6 +76,7 @@ public class CmPaymentApiImpl implements ICmPaymentApi {
             throw new RuntimeException("充值申请失败: " + e.getMessage());
         }
     }
+
 
 
 
@@ -130,10 +146,17 @@ public class CmPaymentApiImpl implements ICmPaymentApi {
         requestParam.setGoodsName("会员账户充值");
         // 商品描述：补充说明充值用途
         requestParam.setGoodsDesc("平台会员账户充值，可用于购买平台商品");
-        // 支付模式配置
+        // 支付模式配置 微信小程序支付（字符串形式的JSON）
         JSONObject payMode = new JSONObject();
         //微信正扫
-        payMode.put("SCAN_WEIXIN","");
+        //        payMode.put("SCAN_WEIXIN","");
+        // 构建参数Map
+        Map<String, Object> wechatParams = new HashMap<>();
+        wechatParams.put("acct", rechargeInfoVo.getOpenId());
+        // 转换为JSON字符串
+        String wechatJson = new JSONObject(wechatParams).toString();
+        // 放入支付模式
+        payMode.put("WECHATPAY_MINIPROGRAM", wechatJson);
         requestParam.setPayMode(payMode);
 
         try {
@@ -141,7 +164,7 @@ public class CmPaymentApiImpl implements ICmPaymentApi {
             CmRechargeRequestVo responseVo = rechargeRequest(requestParam);
             // 5. 解析响应中的二维码信息
             if (responseVo == null || responseVo.getChnlFrontParamInfo() == null) {
-                throw new RuntimeException("支付接口未返回二维码信息");
+                throw new RuntimeException("支付接口未返回信息");
             }
             // 将渠道参数信息JSON字符串解析为实体类
             ChnlFrontParamInfo chnlFrontParamInfo = JSON.parseObject(
@@ -150,14 +173,14 @@ public class CmPaymentApiImpl implements ICmPaymentApi {
             );
             // 校验二维码链接有效性
             if (chnlFrontParamInfo == null || chnlFrontParamInfo.getChnlPayInfo() == null) {
-                throw new RuntimeException("解析二维码信息失败");
+                throw new RuntimeException("解析支付信息失败");
             }
 
-            // 返回二维码链接
+            // 返回支付信息
             return chnlFrontParamInfo.getChnlPayInfo();
         } catch (Exception e) {
             // 统一异常处理，封装错误信息
-            throw new RuntimeException("获取充值二维码失败：" + e.getMessage(), e);
+            throw new RuntimeException("获取支付信息失败：" + e.getMessage(), e);
         }
     }
 }
