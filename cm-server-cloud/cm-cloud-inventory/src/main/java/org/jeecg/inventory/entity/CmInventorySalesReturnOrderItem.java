@@ -40,6 +40,9 @@ public class CmInventorySalesReturnOrderItem implements Serializable {
 	@Excel(name = "退货订单id", width = 15)
     @ApiModelProperty(value = "退货订单id")
     private java.lang.String returnOrderId;
+    /**采购订单id*/
+    private String procurementOrderId;
+
 	/**商品id*/
 	@Excel(name = "商品id", width = 15)
     @ApiModelProperty(value = "商品id")

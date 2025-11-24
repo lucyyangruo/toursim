@@ -13,4 +13,6 @@ public interface ICmInventorySalesReturnOrderService extends IService<CmInventor
 
     void add(CmInventorySalesReturnOrder cmInventorySalesReturnOrder);
 
+    void returnProduct(CmInventorySalesReturnOrder cmInventorySalesReturnOrder);
+
 }

@@ -55,4 +55,13 @@ public class CmInventoryOrderServiceImpl extends ServiceImpl<CmInventoryOrderMap
 
 
     }
+
+    @Override
+    public void delete(String id) {
+        long count = cmInventoryOrderItemService.count(new QueryWrapper<CmInventoryOrderItem>().lambda().eq(CmInventoryOrderItem::getOrderId, id));
+        if(count > 0){
+            throw new RuntimeException("订单已生成明细，无法删除");
+        }
+        removeById(id);
+    }
 }

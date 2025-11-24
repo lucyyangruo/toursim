@@ -12,7 +12,11 @@ import javax.servlet.http.HttpServletResponse;
 import org.jeecg.common.api.vo.Result;
 import org.jeecg.common.system.query.QueryGenerator;
 import org.jeecg.common.util.oConvertUtils;
+import org.jeecg.inventory.entity.CmInventoryOrderItem;
+import org.jeecg.inventory.entity.CmInventoryProductArchive;
 import org.jeecg.inventory.entity.CmInventoryReceiptItem;
+import org.jeecg.inventory.service.ICmInventoryOrderItemService;
+import org.jeecg.inventory.service.ICmInventoryProductArchiveService;
 import org.jeecg.inventory.service.ICmInventoryReceiptItemService;
 
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
@@ -50,6 +54,12 @@ import org.apache.shiro.authz.annotation.RequiresPermissions;
 public class CmInventoryReceiptItemController extends JeecgController<CmInventoryReceiptItem, ICmInventoryReceiptItemService> {
 	@Autowired
 	private ICmInventoryReceiptItemService cmInventoryReceiptItemService;
+
+	@Autowired
+	private ICmInventoryOrderItemService cmInventoryOrderItemService;
+
+	@Autowired
+	private ICmInventoryProductArchiveService cmInventoryProductArchiveService;
 	
 	/**
 	 * 分页列表查询
@@ -79,8 +89,6 @@ public class CmInventoryReceiptItemController extends JeecgController<CmInventor
 	 * @param cmInventoryReceiptItem
 	 * @return
 	 */
-	@AutoLog(value = "cm_inventory_receipt_item-添加")
-	@ApiOperation(value="cm_inventory_receipt_item-添加", notes="cm_inventory_receipt_item-添加")
 	@PostMapping(value = "/add")
 	public Result<String> add(@RequestBody CmInventoryReceiptItem cmInventoryReceiptItem) {
 		cmInventoryReceiptItemService.save(cmInventoryReceiptItem);
@@ -93,8 +101,6 @@ public class CmInventoryReceiptItemController extends JeecgController<CmInventor
 	 * @param cmInventoryReceiptItem
 	 * @return
 	 */
-	@AutoLog(value = "cm_inventory_receipt_item-编辑")
-	@ApiOperation(value="cm_inventory_receipt_item-编辑", notes="cm_inventory_receipt_item-编辑")
 	@RequestMapping(value = "/edit", method = {RequestMethod.PUT,RequestMethod.POST})
 	public Result<String> edit(@RequestBody CmInventoryReceiptItem cmInventoryReceiptItem) {
 		cmInventoryReceiptItemService.updateById(cmInventoryReceiptItem);
@@ -107,8 +113,6 @@ public class CmInventoryReceiptItemController extends JeecgController<CmInventor
 	 * @param id
 	 * @return
 	 */
-	@AutoLog(value = "cm_inventory_receipt_item-通过id删除")
-	@ApiOperation(value="cm_inventory_receipt_item-通过id删除", notes="cm_inventory_receipt_item-通过id删除")
 	@DeleteMapping(value = "/delete")
 	public Result<String> delete(@RequestParam(name="id",required=true) String id) {
 		cmInventoryReceiptItemService.removeById(id);
@@ -121,8 +125,6 @@ public class CmInventoryReceiptItemController extends JeecgController<CmInventor
 	 * @param ids
 	 * @return
 	 */
-	@AutoLog(value = "cm_inventory_receipt_item-批量删除")
-	@ApiOperation(value="cm_inventory_receipt_item-批量删除", notes="cm_inventory_receipt_item-批量删除")
 	@DeleteMapping(value = "/deleteBatch")
 	public Result<String> deleteBatch(@RequestParam(name="ids",required=true) String ids) {
 		this.cmInventoryReceiptItemService.removeByIds(Arrays.asList(ids.split(",")));
@@ -136,7 +138,6 @@ public class CmInventoryReceiptItemController extends JeecgController<CmInventor
 	 * @return
 	 */
 	//@AutoLog(value = "cm_inventory_receipt_item-通过id查询")
-	@ApiOperation(value="cm_inventory_receipt_item-通过id查询", notes="cm_inventory_receipt_item-通过id查询")
 	@GetMapping(value = "/queryById")
 	public Result<CmInventoryReceiptItem> queryById(@RequestParam(name="id",required=true) String id) {
 		CmInventoryReceiptItem cmInventoryReceiptItem = cmInventoryReceiptItemService.getById(id);
@@ -152,7 +153,6 @@ public class CmInventoryReceiptItemController extends JeecgController<CmInventor
     * @param request
     * @param cmInventoryReceiptItem
     */
-    @RequiresPermissions("inventory:cm_inventory_receipt_item:exportXls")
     @RequestMapping(value = "/exportXls")
     public ModelAndView exportXls(HttpServletRequest request, CmInventoryReceiptItem cmInventoryReceiptItem) {
         return super.exportXls(request, cmInventoryReceiptItem, CmInventoryReceiptItem.class, "cm_inventory_receipt_item");
@@ -165,7 +165,6 @@ public class CmInventoryReceiptItemController extends JeecgController<CmInventor
     * @param response
     * @return
     */
-    @RequiresPermissions("inventory:cm_inventory_receipt_item:importExcel")
     @RequestMapping(value = "/importExcel", method = RequestMethod.POST)
     public Result<?> importExcel(HttpServletRequest request, HttpServletResponse response) {
         return super.importExcel(request, response, CmInventoryReceiptItem.class);
@@ -182,6 +181,20 @@ public class CmInventoryReceiptItemController extends JeecgController<CmInventor
 	public Result<?> warehousing(@RequestBody CmInventoryReceiptItem cmInventoryReceiptItem){
 		cmInventoryReceiptItemService.warehousing(cmInventoryReceiptItem);
 		return Result.OK("入库完成");
+	}
+
+
+	@GetMapping("/getAllItem")
+	public Result<?> getAllItem(String receiptId){
+		List<CmInventoryReceiptItem> list = cmInventoryReceiptItemService.list(new QueryWrapper<CmInventoryReceiptItem>().lambda().eq(CmInventoryReceiptItem::getReceiptId, receiptId));
+		list.forEach(e->{
+			CmInventoryOrderItem one = cmInventoryOrderItemService.getOne(new QueryWrapper<CmInventoryOrderItem>().lambda().eq(CmInventoryOrderItem::getOrderId, e.getOrderId())
+					.eq(CmInventoryOrderItem::getProductId, e.getProductId()));
+			e.setUnitPrice(one.getUnitPrice());
+			CmInventoryProductArchive byId = cmInventoryProductArchiveService.getById(e.getProductId());
+			e.setProductName(byId.getProductName());
+		});
+		return Result.OK(list);
 	}
 
 }

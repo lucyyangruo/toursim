@@ -53,4 +53,15 @@ public class CmInventoryReceiptServiceImpl extends ServiceImpl<CmInventoryReceip
         cmInventoryReceiptItemService.saveBatch(convert);
 
     }
+
+    @Override
+    public void delete(String id) {
+        long count = cmInventoryReceiptItemService.count(new QueryWrapper<CmInventoryReceiptItem>().lambda().eq(CmInventoryReceiptItem::getReceiptId, id));
+        if(count > 0){
+            throw new RuntimeException("该入库单存在入库明细，无法删除");
+        }else {
+            removeById(id);
+        }
+
+    }
 }

@@ -13,4 +13,5 @@ public interface ICmInventoryReceiptService extends IService<CmInventoryReceipt>
 
     void add(CmInventoryReceipt cmInventoryReceipt);
 
+    void delete(String id);
 }

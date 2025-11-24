@@ -81,7 +81,6 @@ public class CmInventoryReturnItemController extends JeecgController<CmInventory
 	 */
 	@AutoLog(value = "cm_inventory_return_item-添加")
 	@ApiOperation(value="cm_inventory_return_item-添加", notes="cm_inventory_return_item-添加")
-	@RequiresPermissions("inventory:cm_inventory_return_item:add")
 	@PostMapping(value = "/add")
 	public Result<String> add(@RequestBody CmInventoryReturnItem cmInventoryReturnItem) {
 		cmInventoryReturnItemService.save(cmInventoryReturnItem);
@@ -96,7 +95,6 @@ public class CmInventoryReturnItemController extends JeecgController<CmInventory
 	 */
 	@AutoLog(value = "cm_inventory_return_item-编辑")
 	@ApiOperation(value="cm_inventory_return_item-编辑", notes="cm_inventory_return_item-编辑")
-	@RequiresPermissions("inventory:cm_inventory_return_item:edit")
 	@RequestMapping(value = "/edit", method = {RequestMethod.PUT,RequestMethod.POST})
 	public Result<String> edit(@RequestBody CmInventoryReturnItem cmInventoryReturnItem) {
 		cmInventoryReturnItemService.updateById(cmInventoryReturnItem);
@@ -111,7 +109,6 @@ public class CmInventoryReturnItemController extends JeecgController<CmInventory
 	 */
 	@AutoLog(value = "cm_inventory_return_item-通过id删除")
 	@ApiOperation(value="cm_inventory_return_item-通过id删除", notes="cm_inventory_return_item-通过id删除")
-	@RequiresPermissions("inventory:cm_inventory_return_item:delete")
 	@DeleteMapping(value = "/delete")
 	public Result<String> delete(@RequestParam(name="id",required=true) String id) {
 		cmInventoryReturnItemService.removeById(id);
@@ -126,7 +123,6 @@ public class CmInventoryReturnItemController extends JeecgController<CmInventory
 	 */
 	@AutoLog(value = "cm_inventory_return_item-批量删除")
 	@ApiOperation(value="cm_inventory_return_item-批量删除", notes="cm_inventory_return_item-批量删除")
-	@RequiresPermissions("inventory:cm_inventory_return_item:deleteBatch")
 	@DeleteMapping(value = "/deleteBatch")
 	public Result<String> deleteBatch(@RequestParam(name="ids",required=true) String ids) {
 		this.cmInventoryReturnItemService.removeByIds(Arrays.asList(ids.split(",")));
@@ -156,7 +152,6 @@ public class CmInventoryReturnItemController extends JeecgController<CmInventory
     * @param request
     * @param cmInventoryReturnItem
     */
-    @RequiresPermissions("inventory:cm_inventory_return_item:exportXls")
     @RequestMapping(value = "/exportXls")
     public ModelAndView exportXls(HttpServletRequest request, CmInventoryReturnItem cmInventoryReturnItem) {
         return super.exportXls(request, cmInventoryReturnItem, CmInventoryReturnItem.class, "cm_inventory_return_item");
@@ -169,7 +164,6 @@ public class CmInventoryReturnItemController extends JeecgController<CmInventory
     * @param response
     * @return
     */
-    @RequiresPermissions("inventory:cm_inventory_return_item:importExcel")
     @RequestMapping(value = "/importExcel", method = RequestMethod.POST)
     public Result<?> importExcel(HttpServletRequest request, HttpServletResponse response) {
         return super.importExcel(request, response, CmInventoryReturnItem.class);

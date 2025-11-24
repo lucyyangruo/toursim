@@ -20,6 +20,7 @@
         <module>cm-cloud-shop</module>
         <module>cm-cloud-demand</module>
         <module>cm-cloud-inventory</module>
+        <module>cm-cloud-supply</module>
     </modules>
 
 </project>

@@ -114,7 +114,7 @@ public class CmInventoryOrderController extends JeecgController<CmInventoryOrder
 	@RequiresPermissions("inventory:cm_inventory_order:delete")
 	@DeleteMapping(value = "/delete")
 	public Result<String> delete(@RequestParam(name="id",required=true) String id) {
-		cmInventoryOrderService.removeById(id);
+		cmInventoryOrderService.delete(id);
 		return Result.OK("删除成功!");
 	}
 	

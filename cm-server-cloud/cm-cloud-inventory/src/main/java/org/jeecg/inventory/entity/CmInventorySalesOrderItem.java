@@ -36,6 +36,9 @@ public class CmInventorySalesOrderItem implements Serializable {
 	@TableId(type = IdType.ASSIGN_ID)
     @ApiModelProperty(value = "id")
     private java.lang.String id;
+
+    private String procurementOrderId;
+
 	/**订单id*/
 	@Excel(name = "订单id", width = 15)
     @ApiModelProperty(value = "订单id")

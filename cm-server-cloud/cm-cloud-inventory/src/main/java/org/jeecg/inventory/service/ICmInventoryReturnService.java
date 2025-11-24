@@ -11,4 +11,7 @@ import com.baomidou.mybatisplus.extension.service.IService;
  */
 public interface ICmInventoryReturnService extends IService<CmInventoryReturn> {
 
+    void delete(String id);
+
+    void outbound(CmInventoryReturn cmInventoryReturn);
 }

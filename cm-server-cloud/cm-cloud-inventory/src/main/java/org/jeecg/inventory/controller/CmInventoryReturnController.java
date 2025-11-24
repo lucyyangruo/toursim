@@ -84,6 +84,7 @@ public class CmInventoryReturnController extends JeecgController<CmInventoryRetu
 	@RequiresPermissions("inventory:cm_inventory_return:add")
 	@PostMapping(value = "/add")
 	public Result<String> add(@RequestBody CmInventoryReturn cmInventoryReturn) {
+		cmInventoryReturn.setStatus("1");
 		cmInventoryReturnService.save(cmInventoryReturn);
 		return Result.OK("添加成功！");
 	}
@@ -114,7 +115,7 @@ public class CmInventoryReturnController extends JeecgController<CmInventoryRetu
 	@RequiresPermissions("inventory:cm_inventory_return:delete")
 	@DeleteMapping(value = "/delete")
 	public Result<String> delete(@RequestParam(name="id",required=true) String id) {
-		cmInventoryReturnService.removeById(id);
+		cmInventoryReturnService.delete(id);
 		return Result.OK("删除成功!");
 	}
 	
@@ -174,5 +175,15 @@ public class CmInventoryReturnController extends JeecgController<CmInventoryRetu
     public Result<?> importExcel(HttpServletRequest request, HttpServletResponse response) {
         return super.importExcel(request, response, CmInventoryReturn.class);
     }
+
+	@PostMapping("/approval")
+	public Result<?> approval(@RequestBody CmInventoryReturn cmInventoryReturn){
+		if(cmInventoryReturn.getStatus().equals("6")){
+			cmInventoryReturnService.outbound(cmInventoryReturn);
+			return Result.error("提交成功");
+		}
+		cmInventoryReturnService.updateById(cmInventoryReturn);
+		return Result.OK("提交成功");
+	}
 
 }

@@ -43,7 +43,10 @@ public class CmInventoryReturnItem implements Serializable {
 	/**商品id*/
 	@Excel(name = "商品id", width = 15)
     @ApiModelProperty(value = "商品id")
+    @Dict(dictTable = "cm_inventory_product_archive" ,dicText = "product_name" ,dicCode = "id" ,ds = "slave")
     private java.lang.String productId;
+
+    private String warehouseId;
 	/**采购数量*/
 	@Excel(name = "采购数量", width = 15)
     @ApiModelProperty(value = "采购数量")

@@ -175,4 +175,9 @@ public class CmInventorySalesReturnOrderController extends JeecgController<CmInv
         return super.importExcel(request, response, CmInventorySalesReturnOrder.class);
     }
 
+	public Result<?> returnProduct(@RequestBody CmInventorySalesReturnOrder cmInventorySalesReturnOrder) {
+		cmInventorySalesReturnOrderService.returnProduct(cmInventorySalesReturnOrder);
+		return Result.OK("退货成功");
+	}
+
 }

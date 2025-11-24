@@ -111,7 +111,7 @@ public class CmInventoryReceiptController extends JeecgController<CmInventoryRec
 	@ApiOperation(value="cm_inventory_receipt-通过id删除", notes="cm_inventory_receipt-通过id删除")
 	@DeleteMapping(value = "/delete")
 	public Result<String> delete(@RequestParam(name="id",required=true) String id) {
-		cmInventoryReceiptService.removeById(id);
+		cmInventoryReceiptService.delete(id);
 		return Result.OK("删除成功!");
 	}
 	

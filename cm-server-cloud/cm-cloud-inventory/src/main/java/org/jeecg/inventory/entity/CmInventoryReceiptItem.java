@@ -4,10 +4,8 @@ import java.io.Serializable;
 import java.io.UnsupportedEncodingException;
 import java.util.Date;
 import java.math.BigDecimal;
-import com.baomidou.mybatisplus.annotation.IdType;
-import com.baomidou.mybatisplus.annotation.TableId;
-import com.baomidou.mybatisplus.annotation.TableName;
-import com.baomidou.mybatisplus.annotation.TableLogic;
+
+import com.baomidou.mybatisplus.annotation.*;
 import lombok.Data;
 import com.fasterxml.jackson.annotation.JsonFormat;
 import org.springframework.format.annotation.DateTimeFormat;
@@ -48,7 +46,14 @@ public class CmInventoryReceiptItem implements Serializable {
     @Dict(dictTable = "cm_inventory_product_archive" ,dicText = "product_name" ,dicCode = "id" ,ds = "slave")
     private java.lang.String productId;
 
+    @TableField(exist = false)
+    private String productName;
+
     private String warehouseId;
+
+    @TableField(exist = false)
+    private java.math.BigDecimal unitPrice;
+
 	/**采购数量*/
 	@Excel(name = "采购数量", width = 15)
     @ApiModelProperty(value = "采购数量")

@@ -39,18 +39,22 @@ public class CmInventoryReturn implements Serializable {
 	/**采购订单id*/
 	@Excel(name = "采购订单id", width = 15)
     @ApiModelProperty(value = "采购订单id")
+    @Dict(dictTable = "cm_inventory_order", dicText = "order_name", dicCode = "id", ds = "slave")
     private String orderId;
 	/**收货单id*/
 	@Excel(name = "收货单id", width = 15)
     @ApiModelProperty(value = "收货单id")
+    @Dict(dictTable = "cm_inventory_receipt", dicText = "receipt_code", dicCode = "id", ds = "slave")
     private String receiptId;
 	/**退货类型（退货、换货）*/
 	@Excel(name = "退货类型（退货、换货）", width = 15)
     @ApiModelProperty(value = "退货类型（退货、换货）")
+    @Dict(dicCode = "return_type")
     private String type;
 	/**退货状态（待提交、待处理、已驳回、已取消、已完成）*/
 	@Excel(name = "退货状态（待提交、待处理、已驳回、已取消、已完成）", width = 15)
     @ApiModelProperty(value = "退货状态（待提交、待处理、已驳回、已取消、已完成）")
+    @Dict(dicCode = "return_status")
     private String status;
 	/**退货原因*/
 	@Excel(name = "退货原因", width = 15)

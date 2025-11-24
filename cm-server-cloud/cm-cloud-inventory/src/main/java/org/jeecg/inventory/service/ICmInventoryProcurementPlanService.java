@@ -11,4 +11,5 @@ import com.baomidou.mybatisplus.extension.service.IService;
  */
 public interface ICmInventoryProcurementPlanService extends IService<CmInventoryProcurementPlan> {
 
+    void delete(String id);
 }

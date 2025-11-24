@@ -13,4 +13,5 @@ public interface ICmInventoryOrderService extends IService<CmInventoryOrder> {
 
     void add(CmInventoryOrder cmInventoryOrder);
 
+    void delete(String id);
 }
