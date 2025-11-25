@@ -21,4 +21,6 @@ spring:
     import:
       - optional:nacos:cm.yaml
       - optional:nacos:cm-business-dev.yaml
+  main:
+    allow-bean-definition-overriding: true
 #      - optional:nacos:${spring.application.name}.yaml

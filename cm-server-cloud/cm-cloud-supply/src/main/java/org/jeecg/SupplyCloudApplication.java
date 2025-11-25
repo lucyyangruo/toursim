@@ -42,7 +42,7 @@ public class SupplyCloudApplication extends SpringBootServletInitializer impleme
                 " ░░░░░██░██  ░██░██░░░  ░██░░░   ░██   ██    \n" +
                 " ██████ ░░██████░██     ░██      ███  ██     \n" +
                 "░░░░░░   ░░░░░░ ░░      ░░      ░░░  ░░      \n" +
-                "                                                                    " + "进销存系统-启动成功");
+                "                                                                    " + "供应链平台-启动成功");
     }
 
     /**
