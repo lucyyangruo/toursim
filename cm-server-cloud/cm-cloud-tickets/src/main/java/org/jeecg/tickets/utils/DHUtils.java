@@ -1,19 +1,26 @@
 package org.jeecg.tickets.utils;
 
+import com.baomidou.mybatisplus.core.toolkit.IdWorker;
 import com.netsdk.common.Base64;
 import com.netsdk.common.Res;
+import com.netsdk.demo.module.AttendanceModule;
+import com.netsdk.demo.module.GateModule;
 import com.netsdk.demo.module.LoginModule;
 import com.netsdk.lib.NetSDKLib;
 import com.netsdk.lib.ToolKits;
 import com.sun.jna.Memory;
 import com.sun.jna.Pointer;
 import com.sun.jna.ptr.IntByReference;
+import org.jeecg.tickets.ticket.entity.TicketItem;
 
 import javax.swing.*;
-import javax.swing.table.DefaultTableModel;
+
+import java.io.UnsupportedEncodingException;
+import java.text.SimpleDateFormat;
 
 import static com.netsdk.lib.NetSDKLib.EM_NET_RECORD_TYPE.NET_RECORD_ACCESSCTLCARD;
 import static com.netsdk.lib.NetSDKLib.NET_DEVSTATE_DEV_RECORDSET_EX;
+import static com.netsdk.lib.NetSDKLib.NET_EM_ACCESS_CTL_USER_SERVICE.NET_EM_ACCESS_CTL_USER_SERVICE_INSERT;
 
 public class DHUtils {
     private static NetSDKLib.LLong lFindHandle;
@@ -124,7 +131,70 @@ public class DHUtils {
 
     }
 
+    /**
+     * 添加卡信息
+     */
+    public static Boolean addCard(TicketItem ticketItem) {
+        return GateModule.insertCard(ticketItem.getVerificationCode(),ticketItem.getUserId(),"门票"+ticketItem.getUserId(),"",
+                NetSDKLib.NET_ACCESSCTLCARD_STATE.NET_ACCESSCTLCARD_STATE_NORMAL, NetSDKLib.NET_ACCESSCTLCARD_TYPE.NET_ACCESSCTLCARD_TYPE_GENERAL,
+                1,0,0,new SimpleDateFormat("yyyy-MM-dd").format(ticketItem.getVerificationDate()) + " 00:00:00",
+                new SimpleDateFormat("yyyy-MM-dd").format(ticketItem.getVerificationDate()) + " 23:59:59");
+    }
 
+    public static boolean addIdCard(TicketItem ticketItem) {
+        return GateModule.insertCard(ticketItem.getIdentityCode(), IdWorker.getIdStr(),"门票"+ticketItem.getUserId(),"",
+                NetSDKLib.NET_ACCESSCTLCARD_STATE.NET_ACCESSCTLCARD_STATE_NORMAL, NetSDKLib.NET_ACCESSCTLCARD_TYPE.NET_ACCESSCTLCARD_TYPE_GENERAL,
+                1,0,0,new SimpleDateFormat("yyyy-MM-dd").format(ticketItem.getVerificationDate()) + " 00:00:00",
+                new SimpleDateFormat("yyyy-MM-dd").format(ticketItem.getVerificationDate()) + " 23:59:59");
+    }
+
+    public static void resetSecret() {
+
+    }
+    public static boolean addIdCardUser(TicketItem ticketItem) {
+        NetSDKLib.NET_ACCESS_USER_INFO userInfo = new NetSDKLib.NET_ACCESS_USER_INFO();
+        String id = IdWorker.getIdStr();
+        try {
+        userInfo.szUserID = id.getBytes("GBK");
+
+            userInfo.szName = ("门票"+id).getBytes("GBK");
+
+        userInfo.szCitizenIDNo = ticketItem.getIdentityCode().getBytes("GBK");
+        } catch (UnsupportedEncodingException e) {
+            throw new RuntimeException(e);
+        }
+        NetSDKLib.NET_IN_ACCESS_USER_SERVICE_INSERT insert = new NetSDKLib.NET_IN_ACCESS_USER_SERVICE_INSERT();
+        NetSDKLib.NET_ACCESS_USER_INFO[] infos = new NetSDKLib.NET_ACCESS_USER_INFO[1];
+        infos[0] = userInfo;
+        insert.pUserInfo =userInfo.getPointer();
+        insert.dwSize = userInfo.size();
+        userInfo.write();
+        insert.write();
+        NetSDKLib.NET_OUT_ACCESS_USER_SERVICE_INSERT out = new NetSDKLib.NET_OUT_ACCESS_USER_SERVICE_INSERT();
+        return LoginModule.netsdk.CLIENT_OperateAccessUserService(LoginModule.m_hLoginHandle,NET_EM_ACCESS_CTL_USER_SERVICE_INSERT,insert.getPointer(),out.getPointer(),5000);
+    }
+    /**
+     * 删除卡信息
+     *
+     * @param recNo
+     * @return
+     */
+    public boolean deleteCard(int recNo) {
+
+        NetSDKLib.NET_CTRL_RECORDSET_PARAM remove = new NetSDKLib.NET_CTRL_RECORDSET_PARAM();
+        remove.emType = NET_RECORD_ACCESSCTLCARD;
+        remove.pBuf = new IntByReference(recNo).getPointer();
+
+        remove.write();
+        boolean result = LoginModule.netsdk.CLIENT_ControlDevice(LoginModule.m_hLoginHandle,
+                NetSDKLib.CtrlType.CTRLTYPE_CTRL_RECORDSET_REMOVE, remove.getPointer(), 5000);
+        remove.read();
+
+        if (!result) {
+            System.err.println("操作失败");
+        }
+        return result;
+    }
 
 
 

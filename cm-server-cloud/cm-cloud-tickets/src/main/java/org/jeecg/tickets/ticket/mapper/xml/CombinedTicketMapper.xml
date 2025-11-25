@@ -3,12 +3,12 @@
 <mapper namespace="org.jeecg.tickets.ticket.mapper.CombinedTicketMapper">
     <select id="getTicketByCode" resultType="org.jeecg.tickets.ticket.entity.CombinedTicket">
         SELECT ticket_code as ticketCode, ticket_name ticketName, ticket_summary ticketSummary,
-               ticket_price as ticketPrice
+               ticket_price as ticketPrice,ticket_status as ticketStatus
         FROM cm_combined_ticket where ticket_code = #{ticketCode}
     </select>
     <select id="getCombinedTickets" resultType="org.jeecg.tickets.ticket.entity.CombinedTicket">
         SELECT distinct ticket_code as ticketCode, ticket_name ticketName, ticket_summary ticketSummary,
-               ticket_price as ticketPrice
+               ticket_price as ticketPrice,ticket_status as ticketStatus
         FROM cm_combined_ticket ticket where ticket.ticket_status = 1 and ticket_code in
         (SELECT union_code from union_ticket_rel where target_code in
          (SELECT ticket_code from cm_ticket_scenic_ticket where scenic_id = #{scenicId}))
@@ -52,7 +52,7 @@
         </if>
         WHERE  ticket_code = #{combinedTicket.ticketCode}
     </update>
-    <update id="edit">
+    <update id="switchStatus">
         UPDATE cm_combined_ticket SET  ticket_status = 1^ticket_status
         WHERE  ticket_code = #{ticketCode}
     </update>
@@ -60,4 +60,12 @@
         INSERT INTO cm_combined_ticket (ticket_code,ticket_name,ticket_summary,ticket_price)
         values ( #{combinedTicket.ticketCode},#{combinedTicket.ticketName},#{combinedTicket.ticketSummary},#{combinedTicket.ticketPrice})
     </insert>
+    <select id="allTickets" resultType="org.jeecg.tickets.ticket.view.TicketNode">
+        SELECT ticket_name ticketName,ticket.ticket_code ticketCode,ticket_category as ticketCategory FROM cm_ticket_scenic_ticket ticket,cm_ticket_stub stub
+        where ticket.ticket_code = stub.ticket_code
+        <if test="ticketName != null and ticketName != ''">
+            AND ticket_name LIKE CONCAT("%", #{ticketName},"%")
+        </if>
+
+    </select>
 </mapper>

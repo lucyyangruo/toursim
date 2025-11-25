@@ -9,6 +9,7 @@ import org.jeecg.tickets.ticket.enums.TicketCategory;
 import org.jeecg.tickets.ticket.mapper.CombinedTicketMapper;
 import org.jeecg.tickets.ticket.mapper.UnionTicketInfoMapper;
 import org.jeecg.tickets.ticket.view.CombinedTicketView;
+import org.jeecg.tickets.ticket.view.TicketNode;
 import org.jeecg.tickets.utils.TicketUtil;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -71,7 +72,12 @@ public class CombinedTicketService {
         }
         unionTicketInfoMapper.batchSave(ticketInfos);
     }
-    public void getSubTickets(CombinedTicket combinedTicket) {
-        unionTicketInfoMapper.getCombinedInfo(combinedTicket.getTicketCode());
+    public  List<UnionTicketInfo>  getSubTickets(CombinedTicket combinedTicket) {
+       return unionTicketInfoMapper.getCombinedInfo(combinedTicket.getTicketCode());
+    }
+
+    public List<TicketNode> allTickets(String ticketName) {
+        List<TicketNode> ticketNodes = combinedTicketMapper.allTickets(ticketName);
+        return ticketNodes;
     }
 }

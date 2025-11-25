@@ -7,7 +7,7 @@
     </select>
 
     <insert id="batchSave">
-        INSERT INTO (union_code,target_code,ticket_category) VALUES
+        INSERT INTO union_ticket_rel (union_code,target_code,ticket_category) VALUES
         <foreach collection="ticketInfos" item="ticketInfo" separator=",">
             (#{ticketInfo.unionTicketCode},#{ticketInfo.ticketCode},#{ticketInfo.ticketCategory})
         </foreach>

@@ -2,6 +2,7 @@ package org.jeecg.tickets.ticket.mapper;
 
 import org.apache.ibatis.annotations.Param;
 import org.jeecg.tickets.ticket.entity.CombinedTicket;
+import org.jeecg.tickets.ticket.view.TicketNode;
 
 
 import java.util.List;
@@ -18,7 +19,9 @@ public interface CombinedTicketMapper {
 
     void edit(@Param("combinedTicket") CombinedTicket combinedTicket);
 
-    void save(CombinedTicket combinedTicket);
+    void save(@Param("combinedTicket")  CombinedTicket combinedTicket);
 
     void switchStatus(@Param("ticketCode") String ticketCode);
+
+    List<TicketNode> allTickets(@Param("ticketName") String ticketName);
 }

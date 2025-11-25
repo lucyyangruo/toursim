@@ -6,9 +6,11 @@ import com.netsdk.demo.module.LoginModule;
 import com.netsdk.lib.NetSDKLib;
 import org.jeecg.common.api.vo.Result;
 import org.jeecg.config.shiro.IgnoreAuth;
+import org.jeecg.tickets.lib.DaHuaSDK;
 import org.jeecg.tickets.scenic.entity.ScenicSpot;
 import org.jeecg.tickets.scenic.service.ScenicSpotService;
 import org.jeecg.tickets.scenic.view.CHMParams;
+import org.jeecg.tickets.ticket.entity.TicketItem;
 import org.jeecg.tickets.ticket.entity.TicketOrder;
 import org.jeecg.tickets.ticket.enums.TicketType;
 import org.jeecg.tickets.ticket.service.TicketItemService;
@@ -104,15 +106,13 @@ public class UnAuthApi extends TicketsApi {
     @RequestMapping("/dhTest")
     @IgnoreAuth
     public Map<String,Object> dhTest(@RequestBody DHTest test){
-        HashMap<String,Object> map = new HashMap<>();
-        LoginModule.init(DHUtils.getDefaultDisConnect(),DHUtils.getDefaultHaveReConnect());
-        Boolean b = LoginModule.login(test.getIp(),test.getPort(), test.getUser(), test.getPass());
-        map.put("flag",b);
-        NetSDKLib.LLong lFindHandle = null;
-        if (b){
-            DHUtils.search();
-        }
-        return map;
+       TicketItem item =  new TicketItem();
+       item.setVerificationCode("34567890");
+       item.setUserId("11231");
+       item.setIdentityCode("14022419980411661X");
+       item.setVerificationDate(new Date());
+       DaHuaSDK.sendTicket(item,test);
+        return new HashMap<>();
     }
 
 

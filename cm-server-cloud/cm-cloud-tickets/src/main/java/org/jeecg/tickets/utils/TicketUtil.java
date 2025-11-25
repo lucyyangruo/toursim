@@ -18,6 +18,8 @@ import org.jeecg.tickets.ticket.service.TicketStubService;
 import org.jeecg.tickets.ticket.service.TicketVerificationService;
 import org.springframework.beans.BeanUtils;
 
+import java.time.LocalDate;
+import java.time.ZoneId;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
@@ -54,7 +56,7 @@ public class TicketUtil {
         switch (verificationCategory) {
             case ONCE:
             case TIMES:
-                return Md5Util.md5Encode(ticketStub.getTicketCode() + userId+ System.currentTimeMillis(), "UTF-8");
+                return Md5Util.md5Encode(ticketStub.getTicketCode() + userId + System.currentTimeMillis(), "UTF-8");
             case TERM:
                 return generateSecretKey(ticketStub.getTicketCode() + userId);
         }
@@ -63,8 +65,9 @@ public class TicketUtil {
 
     public static void genTicket(TicketOrder order) {
         switch (TicketCategory.getTicketCategory(order.getTicketCategory())) {
-            case TRAFFIC:case SERVICE:case SCENIC:
-            {
+            case TRAFFIC:
+            case SERVICE:
+            case SCENIC: {
                 TicketItem ticketItem = new TicketItem();
                 TicketStubService ticketStubService = SpringContextUtils.getBean(TicketStubService.class);
                 TicketStub stub = ticketStubService.getStubByCode(order.getTicketCode());
@@ -88,14 +91,14 @@ public class TicketUtil {
                 ticketItemService.save(ticketItem);
                 TicketVerification verification = new TicketVerification();
                 String ticketType = stub.getTicketType();
-                for (String ticketTypeCode :ticketType.split(",")) {
+                for (String ticketTypeCode : ticketType.split(",")) {
                     if (TicketType.ID_CARD.code.equals(ticketTypeCode)) {
                         verification.setIdentityCode(order.getIdentityCode());
                     }
                 }
                 verification.setVerificationDate(order.getVerificationDate());
                 verification.setVerificationCode(verificationCode);
-                verification.setVerificationTimes(stub.getVerificationTimes() * (order.getIdentityCode().split(",").length) );
+                verification.setVerificationTimes(stub.getVerificationTimes() * (order.getIdentityCode().split(",").length));
                 TicketVerificationService verificationService = SpringContextUtils.getBean(TicketVerificationService.class);
 
                 switch (verificationCategory) {
@@ -103,6 +106,16 @@ public class TicketUtil {
                     case TIMES:
                         verificationService.save(verification);
                 }
+                if (LocalDate.now().equals(order.getVerificationDate().toInstant()
+                        .atZone(ZoneId.systemDefault())
+                        .toLocalDate())) { //当日票据
+                    ScenicTicketService scenicTicketService = SpringContextUtils.getBean(ScenicTicketService.class);
+                    ScenicTicketView scenicTicketView = scenicTicketService.detail(ticketItem.getTicketCode());
+                    if ("1988521017515040769".equals(scenicTicketView.getScenicId())) {
+                       sendTicket(ticketItem);
+                    }
+                }
+
                 break;
             }
             case UNION:
@@ -115,8 +128,9 @@ public class TicketUtil {
                 int i = 1;
                 for (UnionTicketInfo unionTicketInfo : unionTicketInfoList) {
                     switch (TicketCategory.getTicketCategory(unionTicketInfo.getTicketCategory())) {
-                        case TRAFFIC:case SERVICE:case SCENIC:
-                        {
+                        case TRAFFIC:
+                        case SERVICE:
+                        case SCENIC: {
                             TicketItem ticketItem = new TicketItem();
                             TicketStubService ticketStubService = SpringContextUtils.getBean(TicketStubService.class);
                             TicketStub stub = ticketStubService.getStubByCode(unionTicketInfo.getTicketCode());
@@ -134,11 +148,11 @@ public class TicketUtil {
                             ticketItem.setVerificationCode(verificationCode);
                             ticketItem.setIdentityCode(order.getIdentityCode());
                             TicketItemService ticketItemService = SpringContextUtils.getBean(TicketItemService.class);
-                            ticketItem.setItemId(order.getOrderCode() + "_"+i);
+                            ticketItem.setItemId(order.getOrderCode() + "_" + i);
                             ticketItemService.save(ticketItem);
                             TicketVerification verification = new TicketVerification();
                             String ticketType = stub.getTicketType();
-                            for (String ticketTypeCode :ticketType.split(",")) {
+                            for (String ticketTypeCode : ticketType.split(",")) {
                                 if (TicketType.ID_CARD.code.equals(ticketTypeCode)) {
                                     verification.setIdentityCode(order.getIdentityCode());
                                 }
@@ -163,6 +177,11 @@ public class TicketUtil {
                 }
 
         }
+    }
+
+    private static void sendTicket(TicketItem ticketItem) {
+
 
     }
 }
+

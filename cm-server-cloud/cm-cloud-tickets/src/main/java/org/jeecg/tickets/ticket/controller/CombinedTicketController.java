@@ -52,13 +52,16 @@ public class CombinedTicketController {
     }
     @RequestMapping("/get/sub/tickets")
     public Result getSubTickets(@RequestBody CombinedTicket combinedTicket) {
-        combinedTicketService.getSubTickets(combinedTicket);
-        return Result.ok();
+        return Result.ok(combinedTicketService.getSubTickets(combinedTicket));
     }
     @RequestMapping("/set/sub/tickets")
     public Result setSubTickets(@RequestBody CombinedTicketView combinedTicketView) {
         combinedTicketService.setSubTickets(combinedTicketView);
         return Result.ok();
+    }
+    @RequestMapping("/all/tickets")
+    public Result allTickets(String ticketName) {
+        return Result.ok(combinedTicketService.allTickets(ticketName));
     }
 
 }

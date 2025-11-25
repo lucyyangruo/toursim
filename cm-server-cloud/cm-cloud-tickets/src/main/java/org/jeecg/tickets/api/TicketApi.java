@@ -1,5 +1,6 @@
 package org.jeecg.tickets.api;
 
+import cn.binarywang.wx.miniapp.api.WxMaService;
 import cn.hutool.core.bean.BeanUtil;
 import cn.hutool.crypto.digest.DigestUtil;
 import com.alibaba.fastjson.JSON;
@@ -8,6 +9,7 @@ import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.baomidou.mybatisplus.core.toolkit.IdWorker;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.google.gson.JsonObject;
+import me.chanjar.weixin.common.error.WxErrorException;
 import org.apache.shiro.SecurityUtils;
 import org.jeecg.common.api.vo.Result;
 import org.jeecg.common.exception.JeecgBootException;
@@ -32,6 +34,7 @@ import org.jeecg.tickets.ticket.service.*;
 import org.jeecg.tickets.utils.safe.TOTP;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Qualifier;
+import org.springframework.context.annotation.Lazy;
 import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -46,7 +49,9 @@ import java.util.*;
 @RestController
 @RequestMapping("tickets/api/ticket")
 public class TicketApi extends TicketsApi {
-
+    @Autowired
+    @Lazy
+    private  WxMaService wxMaService;
     private final PayConfig paymentConfig;
     private final TicketVerificationService ticketVerificationService;
     private final TicketItemService ticketItemService;
@@ -58,6 +63,7 @@ public class TicketApi extends TicketsApi {
     private final CombinedTicketService combinedTicketService;
 
     public TicketApi(PayConfig paymentConfig, TicketVerificationService ticketVerificationService, TicketItemService ticketItemService, ScenicTicketService scenicTicketService, TicketOrderService ticketOrderService, TicketStubService ticketStubService, ICmPaymentApi cmPaymentApi, @Qualifier("org.jeecg.common.system.api.ISysBaseAPI") ISysBaseAPI iSysBaseAPI, ISysBaseAPI sysBaseAPI, CombinedTicketService combinedTicketService) {
+        this.wxMaService = wxMaService;
         this.paymentConfig = paymentConfig;
         this.ticketVerificationService = ticketVerificationService;
         this.ticketItemService = ticketItemService;
@@ -150,7 +156,7 @@ public class TicketApi extends TicketsApi {
     public Result ticketPurchaseTemp(@PathVariable String ticketCategory,
                                  String ticketCode,
                                  @DateTimeFormat(pattern = "yyyy-MM-dd") Date orderDate,
-                                 String identityCode) {
+                                 String identityCode,String loginCode) {
         checkIdentityCode(ticketCategory ,ticketCode,identityCode,orderDate);
         TicketOrder ticketOrder = new TicketOrder();
         ticketOrder.setTicketCode(ticketCode);
@@ -191,9 +197,15 @@ public class TicketApi extends TicketsApi {
         JSONObject payModeJson = new JSONObject();
         //云商通收银台
         Map<String, Object> CASHIER_YST = new HashMap<>();
+        try {
+            CASHIER_YST.put("acct",wxMaService.getUserService().getSessionInfo(loginCode).getOpenid());
+        } catch (WxErrorException e) {
+            throw new JeecgBootException("支付用户获取失败");
+        }
+//        CASHIER_YST.put("vspCusid","");
         CASHIER_YST.put("limitPay","no_credit");
-        CASHIER_YST.put("payType","WX");
-        payModeJson.put("CASHIER_YST", CASHIER_YST);
+//        CASHIER_YST.put("payType","WECHATPAY_MINIPROGRAM");
+        payModeJson.put("WECHATPAY_MINIPROGRAM", CASHIER_YST);
         cmGuaranteeConsumeParam.setPayMode(payModeJson);
         CmGuaranteeConsumeVo cmGuaranteeConsumeVo = guaranteeConsume(cmGuaranteeConsumeParam);
         JSONObject cashierJson = JSONObject.parseObject(cmGuaranteeConsumeVo.getChnlFrontParamInfo());

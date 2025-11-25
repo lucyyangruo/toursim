@@ -5,6 +5,7 @@ import org.jeecg.tickets.ticket.entity.UnionTicketInfo;
 import org.jeecg.tickets.ticket.enums.TicketCategory;
 
 import java.math.BigDecimal;
+import java.util.ArrayList;
 import java.util.List;
 @Data
 public class CombinedTicketView {
@@ -14,5 +15,5 @@ public class CombinedTicketView {
     final String ticketCategory = TicketCategory.UNION.code;
     BigDecimal ticketPrice;
     Integer ticketStatus;
-    List<UnionTicketInfo> subTickets;
+    List<UnionTicketInfo> subTickets = new ArrayList<>();
 }
