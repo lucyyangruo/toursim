@@ -103,15 +103,34 @@ public class UnAuthApi extends TicketsApi {
         }
         return "success";
     }
-    @RequestMapping("/dhTest")
+
+    /**
+     * 添加用户
+     * @param test
+     * @return
+     */
+    @RequestMapping("/addDhUser")
     @IgnoreAuth
-    public Map<String,Object> dhTest(@RequestBody DHTest test){
+    public Map<String,Object> addDhUser(@RequestBody DHTest test){
        TicketItem item =  new TicketItem();
-       item.setVerificationCode("34567890");
-       item.setUserId("11231");
-       item.setIdentityCode("14022419980411661X");
-       item.setVerificationDate(new Date());
+       item.setUserId(test.getUserInfo().getUserId());
+       item.setTicketName(test.getUserInfo().getUserName());
+       item.setIdentityCode(test.getUserInfo().getIdentityCode());
        DaHuaSDK.sendTicket(item,test);
+        return new HashMap<>();
+    }
+
+    /**
+     * 删除用户
+     * @param test
+     * @return
+     */
+    @RequestMapping("/removeDhUser")
+    @IgnoreAuth
+    public Map<String,Object> removeDhUser(@RequestBody DHTest test){
+        TicketItem item =  new TicketItem();
+        item.setUserId(test.getUserInfo().getUserId());
+        DaHuaSDK.removeDhUser(item,test);
         return new HashMap<>();
     }
 

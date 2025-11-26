@@ -126,6 +126,16 @@ public class DateUtils extends PropertyEditorSupport {
         return new Date();
     }
 
+    public static int getMonth() {
+        GregorianCalendar calendar = new GregorianCalendar();
+        calendar.setTime(getDate());
+        return calendar.get(Calendar.MONTH);
+    }
+
+    public static int getDay() {
+        // 直接使用系统当前时间（忽略 getDate()）
+        return LocalDate.now(ZoneId.of("Asia/Shanghai")).getDayOfMonth();
+    }
 
     /**
      * 当前日期

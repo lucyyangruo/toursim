@@ -8,20 +8,44 @@ import com.netsdk.demo.module.GateModule;
 import com.netsdk.demo.module.LoginModule;
 import com.netsdk.lib.NetSDKLib;
 import com.netsdk.lib.ToolKits;
+import com.netsdk.lib.structure.*;
 import com.sun.jna.Memory;
 import com.sun.jna.Pointer;
 import com.sun.jna.ptr.IntByReference;
+import lombok.extern.slf4j.Slf4j;
+import org.jeecg.common.constant.SymbolConstant;
+import org.jeecg.common.util.DateUtils;
+import org.jeecg.tickets.lib.DaHuaSDK;
 import org.jeecg.tickets.ticket.entity.TicketItem;
+import org.jeecg.tickets.ticket.entity.USER_INFO;
 
+import javax.imageio.ImageIO;
 import javax.swing.*;
 
+import java.awt.image.BufferedImage;
+import java.io.ByteArrayInputStream;
+import java.io.File;
+import java.io.IOException;
 import java.io.UnsupportedEncodingException;
+import java.lang.reflect.Field;
 import java.text.SimpleDateFormat;
+import java.util.Arrays;
+import java.util.Calendar;
+import java.util.Date;
+import java.util.List;
 
+import static com.netsdk.demo.module.AttendanceModule.TIME_OUT;
+import static com.netsdk.demo.module.LoginModule.netsdk;
+import static com.netsdk.demo.module.TrafficEventModule.m_hAttachHandle;
 import static com.netsdk.lib.NetSDKLib.EM_NET_RECORD_TYPE.NET_RECORD_ACCESSCTLCARD;
 import static com.netsdk.lib.NetSDKLib.NET_DEVSTATE_DEV_RECORDSET_EX;
 import static com.netsdk.lib.NetSDKLib.NET_EM_ACCESS_CTL_USER_SERVICE.NET_EM_ACCESS_CTL_USER_SERVICE_INSERT;
+import static com.netsdk.lib.NetSDKLib.NET_EM_ACCESS_CTL_USER_SERVICE.NET_EM_ACCESS_CTL_USER_SERVICE_REMOVE;
+import static com.netsdk.lib.Utils.getOsPrefix;
+import static com.netsdk.lib.enumeration.ENUMERROR.getErrorCode;
+import static org.jeecg.tickets.lib.DaHuaSDK.netSdk;
 
+@Slf4j
 public class DHUtils {
     private static NetSDKLib.LLong lFindHandle;
     /**
@@ -38,7 +62,7 @@ public class DHUtils {
         inp.nBufLen = card.size();
         Pointer pointer = new Memory(inp.size());
         ToolKits.SetStructDataToPointer(inp, pointer, 0);
-        boolean re = LoginModule.netsdk.CLIENT_QueryDevState(LoginModule.m_hLoginHandle, NET_DEVSTATE_DEV_RECORDSET_EX, pointer, inp.size(), new IntByReference(0), 5000);
+        boolean re = netsdk.CLIENT_QueryDevState(LoginModule.m_hLoginHandle, NET_DEVSTATE_DEV_RECORDSET_EX, pointer, inp.size(), new IntByReference(0), 5000);
         if (re) {
             //提取信息数据
             ToolKits.GetPointerDataToStruct(pointer, 0, inp);
@@ -62,7 +86,7 @@ public class DHUtils {
      */
     public static void search() {
         if (lFindHandle != null && lFindHandle.longValue() != 0) {
-            LoginModule.netsdk.CLIENT_FindRecordClose(lFindHandle);
+            netsdk.CLIENT_FindRecordClose(lFindHandle);
             lFindHandle = null;
         }
 
@@ -72,7 +96,7 @@ public class DHUtils {
         //门禁卡
         inParam.emType = NET_RECORD_ACCESSCTLCARD;
 
-        boolean bRet = LoginModule.netsdk.CLIENT_FindRecord(LoginModule.m_hLoginHandle, inParam, outParam, 10000);
+        boolean bRet = netsdk.CLIENT_FindRecord(LoginModule.m_hLoginHandle, inParam, outParam, 10000);
         if (!bRet) {
             JOptionPane.showMessageDialog(null, ToolKits.getErrorCodeShow(), Res.string().getErrorMessage(),
                     JOptionPane.ERROR_MESSAGE);
@@ -82,7 +106,7 @@ public class DHUtils {
         //Query查询所有数据
         queryData();
         //结束查询
-        boolean success = LoginModule.netsdk.CLIENT_FindRecordClose(lFindHandle);
+        boolean success = netsdk.CLIENT_FindRecordClose(lFindHandle);
     }
     /**
      * 循环遍历获取卡数据
@@ -105,7 +129,7 @@ public class DHUtils {
             inParam.lFindeHandle = lFindHandle;
             inParam.nFileCount = max;
             ToolKits.SetStructArrToPointerData(cards, outParam.pRecordList);
-            boolean result = LoginModule.netsdk.CLIENT_FindNextRecord(inParam, outParam, 10000);
+            boolean result = netsdk.CLIENT_FindNextRecord(inParam, outParam, 10000);
             //获取数据
             ToolKits.GetPointerDataToStructArr(outParam.pRecordList, cards);
             NetSDKLib.NET_RECORDSET_ACCESS_CTL_CARD card;
@@ -151,28 +175,184 @@ public class DHUtils {
     public static void resetSecret() {
 
     }
-    public static boolean addIdCardUser(TicketItem ticketItem) {
-        NetSDKLib.NET_ACCESS_USER_INFO userInfo = new NetSDKLib.NET_ACCESS_USER_INFO();
-        String id = IdWorker.getIdStr();
-        try {
-        userInfo.szUserID = id.getBytes("GBK");
 
-            userInfo.szName = ("门票"+id).getBytes("GBK");
+    /**
+     * 批量添加/修改用户
+     */
+    public static void addUser(List<USER_INFO> userInfos) {
 
-        userInfo.szCitizenIDNo = ticketItem.getIdentityCode().getBytes("GBK");
-        } catch (UnsupportedEncodingException e) {
-            throw new RuntimeException(e);
+        // 用户操作类型
+        // 添加用户
+        int emtype = NetSDKLib.NET_EM_ACCESS_CTL_USER_SERVICE.NET_EM_ACCESS_CTL_USER_SERVICE_INSERT;
+
+        // 添加的用户个数
+        int nMaxNum = userInfos.size();
+
+        /**
+         * 用户信息数组
+         */
+        // 先初始化用户信息数组
+        NetSDKLib.NET_ACCESS_USER_INFO[] users = new NetSDKLib.NET_ACCESS_USER_INFO[nMaxNum];
+        // 初始化返回的失败信息数组
+        NetSDKLib.FAIL_CODE[] failCodes = new NetSDKLib.FAIL_CODE[nMaxNum];
+
+        for (int i = 0; i < nMaxNum; i++) {
+            users[i] = new NetSDKLib.NET_ACCESS_USER_INFO();
+            failCodes[i] = new NetSDKLib.FAIL_CODE();
         }
-        NetSDKLib.NET_IN_ACCESS_USER_SERVICE_INSERT insert = new NetSDKLib.NET_IN_ACCESS_USER_SERVICE_INSERT();
-        NetSDKLib.NET_ACCESS_USER_INFO[] infos = new NetSDKLib.NET_ACCESS_USER_INFO[1];
-        infos[0] = userInfo;
-        insert.pUserInfo =userInfo.getPointer();
-        insert.dwSize = userInfo.size();
-        userInfo.write();
-        insert.write();
-        NetSDKLib.NET_OUT_ACCESS_USER_SERVICE_INSERT out = new NetSDKLib.NET_OUT_ACCESS_USER_SERVICE_INSERT();
-        return LoginModule.netsdk.CLIENT_OperateAccessUserService(LoginModule.m_hLoginHandle,NET_EM_ACCESS_CTL_USER_SERVICE_INSERT,insert.getPointer(),out.getPointer(),5000);
+
+        /**
+         * 用户信息赋值
+         */
+        for (int i = 0; i < nMaxNum; i++) {
+            // 用户ID, 用于后面的添加卡、人脸、信息
+            System.arraycopy(userInfos.get(i).userId.getBytes(), 0,
+                    users[i].szUserID, 0, userInfos.get(i).userId.getBytes().length);
+
+            // 用户ID, 用于后面的添加卡、人脸、信息
+            System.arraycopy(userInfos.get(i).identityCode.getBytes(), 0,
+                    users[i].szCitizenIDNo, 0, userInfos.get(i).identityCode.getBytes().length);
+
+            // 用户名称
+            try {
+                System.arraycopy(userInfos.get(i).userName.getBytes("GBK"), 0,
+                        users[i].szName, 0,
+                        userInfos.get(i).userName.getBytes("GBK").length);
+            } catch (UnsupportedEncodingException e) {
+                e.printStackTrace();
+            }
+
+            // 用户类型
+            users[i].emUserType = NetSDKLib.NET_ENUM_USER_TYPE.NET_ENUM_USER_TYPE_NORMAL;
+
+            // 来宾卡的通行次数
+            users[i].nUserTime = 100;
+
+            // 有效门数, 门个数 表示双门控制器
+            users[i].nDoorNum = 1;
+
+            // 有权限的门序号, 表示第一个门有权限
+            users[i].nDoors[0] = 0;
+
+            // 与门数对应
+            users[i].nTimeSectionNum = 1;
+
+            // 表示第一个门全天有效
+            users[i].nTimeSectionNo[0] = 255;
+
+            // 开始有效期
+            users[i].stuValidBeginTime.setTime(DateUtils.getYear(),DateUtils.getMonth() + 1,DateUtils.getDay(),1,0,0);
+
+            // 结束有效期
+            users[i].stuValidEndTime.setTime(DateUtils.getYear(),DateUtils.getMonth() + 1,DateUtils.getDay(),23, 59, 59);
+        }
+
+        // /////////////////////////// 以下固定写法
+        // /////////////////////////////////////
+        /**
+         * 入参
+         */
+        NetSDKLib.NET_IN_ACCESS_USER_SERVICE_INSERT stIn = new NetSDKLib.NET_IN_ACCESS_USER_SERVICE_INSERT();
+        stIn.nInfoNum = nMaxNum;
+        stIn.pUserInfo = new Memory(users[0].size() * nMaxNum); // 申请内存
+        stIn.pUserInfo.clear(users[0].size() * nMaxNum);
+
+        // 将用户信息传给指针
+        ToolKits.SetStructArrToPointerData(users, stIn.pUserInfo);
+
+        /**
+         * 出参
+         */
+        NetSDKLib.NET_OUT_ACCESS_USER_SERVICE_INSERT stOut = new NetSDKLib.NET_OUT_ACCESS_USER_SERVICE_INSERT();
+        stOut.nMaxRetNum = nMaxNum;
+        stOut.pFailCode = new Memory(failCodes[0].size() * nMaxNum); // 申请内存
+        stOut.pFailCode.clear(failCodes[0].size() * nMaxNum);
+
+        ToolKits.SetStructArrToPointerData(failCodes, stOut.pFailCode);
+
+        stIn.write();
+        stOut.write();
+        if (netsdk.CLIENT_OperateAccessUserService(LoginModule.m_hLoginHandle, emtype,
+                stIn.getPointer(), stOut.getPointer(), TIME_OUT)) {
+            // 将指针转为具体的信息
+            ToolKits.GetPointerDataToStructArr(stOut.pFailCode, failCodes);
+            realLoadPicture();
+            /**
+             * 具体的打印信息
+             */
+            for (int i = 0; i < nMaxNum; i++) {
+                System.out.println("[" + i + "]添加用户结果："
+                        + failCodes[i].nFailCode);
+            }
+        } else {
+            System.err.println("添加用户失败, " + getErrorCode());
+        }
+
+        stIn.read();
+        stOut.read();
     }
+
+    /**
+     * 删除指定用户ID的用户
+     */
+    public static void deleteUser(String userids) {
+        String[] userIDs = userids.split(SymbolConstant.COMMA);
+
+        // 删除的用户个数
+        int nMaxNum = userIDs.length;
+
+        // 删除用户
+        int emtype = NetSDKLib.NET_EM_ACCESS_CTL_USER_SERVICE.NET_EM_ACCESS_CTL_USER_SERVICE_REMOVE;
+        // 初始化返回的失败信息数组
+        NetSDKLib.FAIL_CODE[] failCodes = new NetSDKLib.FAIL_CODE[nMaxNum];
+        for (int i = 0; i < nMaxNum; i++) {
+            failCodes[i] = new NetSDKLib.FAIL_CODE();
+        }
+
+        /**
+         * 入参
+         */
+        NetSDKLib.NET_IN_ACCESS_USER_SERVICE_REMOVE stIn = new NetSDKLib.NET_IN_ACCESS_USER_SERVICE_REMOVE();
+        // 用户ID个数
+        stIn.nUserNum = userIDs.length;
+
+        // 用户ID
+        for (int i = 0; i < userIDs.length; i++) {
+            System.arraycopy(userIDs[i].getBytes(), 0,
+                    stIn.szUserIDs[i].szUserID, 0, userIDs[i].getBytes().length);
+        }
+
+        /**
+         * 出参
+         */
+        NetSDKLib.NET_OUT_ACCESS_USER_SERVICE_REMOVE stOut = new NetSDKLib.NET_OUT_ACCESS_USER_SERVICE_REMOVE();
+        stOut.nMaxRetNum = nMaxNum;
+
+        stOut.pFailCode = new Memory(failCodes[0].size() * nMaxNum); // 申请内存
+        stOut.pFailCode.clear(failCodes[0].size() * nMaxNum);
+
+        ToolKits.SetStructArrToPointerData(failCodes, stOut.pFailCode);
+
+        stIn.write();
+        stOut.write();
+        if (netsdk.CLIENT_OperateAccessUserService(LoginModule.m_hLoginHandle, emtype,
+                stIn.getPointer(), stOut.getPointer(), TIME_OUT)) {
+            // 将指针转为具体的信息
+            ToolKits.GetPointerDataToStructArr(stOut.pFailCode, failCodes);
+            /**
+             * 打印具体的信息
+             */
+            for (int i = 0; i < nMaxNum; i++) {
+                System.out.println("[" + i + "]删除用户结果："
+                        + failCodes[i].nFailCode);
+            }
+        } else {
+            System.err.println("删除用户失败, " + getErrorCode());
+        }
+        stIn.read();
+        stOut.read();
+    }
+
     /**
      * 删除卡信息
      *
@@ -183,10 +363,10 @@ public class DHUtils {
 
         NetSDKLib.NET_CTRL_RECORDSET_PARAM remove = new NetSDKLib.NET_CTRL_RECORDSET_PARAM();
         remove.emType = NET_RECORD_ACCESSCTLCARD;
-        remove.pBuf = new IntByReference(recNo).getPointer();
+        remove.pBuf = new IntByReference(1232141).getPointer();
 
         remove.write();
-        boolean result = LoginModule.netsdk.CLIENT_ControlDevice(LoginModule.m_hLoginHandle,
+        boolean result = netsdk.CLIENT_ControlDevice(LoginModule.m_hLoginHandle,
                 NetSDKLib.CtrlType.CTRLTYPE_CTRL_RECORDSET_REMOVE, remove.getPointer(), 5000);
         remove.read();
 
@@ -195,19 +375,6 @@ public class DHUtils {
         }
         return result;
     }
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 
     public static NetSDKLib.fDisConnect getDefaultDisConnect() {
@@ -246,7 +413,221 @@ public class DHUtils {
         }
     }
 
+    /**
+     * 订阅
+     */
+    public static void realLoadPicture() {
+        int bNeedPicture = 1; // 是否需要图片
+        int ChannelId = 0; // -1代表全通道
 
+        m_hAttachHandle = netsdk.CLIENT_RealLoadPictureEx(LoginModule.m_hLoginHandle,
+                ChannelId, NetSDKLib.EVENT_IVS_ALL, bNeedPicture,
+                fAnalyzerDataCB.getInstance(), null, null);
+        if (m_hAttachHandle.longValue() != 0) {
+            System.out.println("智能订阅成功.");
+        } else {
+            System.err.println("智能订阅失败." + getErrorCode());
+            return;
+        }
+    }
 
+    /**
+     * 智能报警事件回调
+     */
+    public static class fAnalyzerDataCB implements NetSDKLib.fAnalyzerDataCallBack {
+        static int count=0;
+        // 编码格式
+        public static String encode;
+
+        static {
+            String osPrefix = getOsPrefix();
+            if (osPrefix.toLowerCase().startsWith("win32-amd64")) {
+                encode = "GBK";
+            } else if (osPrefix.toLowerCase().startsWith("linux-amd64")) {
+                encode = "UTF-8";
+            }
+        }
+
+        private fAnalyzerDataCB() {
+        }
+
+        private static class fAnalyzerDataCBHolder {
+            private static final fAnalyzerDataCB instance = new fAnalyzerDataCB();
+        }
+
+        public static fAnalyzerDataCB getInstance() {
+            return fAnalyzerDataCBHolder.instance;
+        }
+
+        @Override
+        public int invoke(NetSDKLib.LLong lAnalyzerHandle, int dwAlarmType,
+                          Pointer pAlarmInfo, Pointer pBuffer, int dwBufSize,
+                          Pointer dwUser, int nSequence, Pointer reserved) {
+            System.out.println("dwAlarmType:" + dwAlarmType);
+
+            File path = new File("./AccessPicture/");
+            if (!path.exists()) {
+                path.mkdir();
+            }
+
+            switch (dwAlarmType) {
+                case NetSDKLib.EVENT_IVS_ACCESS_CTL: // /< 门禁事件
+                {
+                    NetSDKLib.DEV_EVENT_ACCESS_CTL_INFO msg = new NetSDKLib.DEV_EVENT_ACCESS_CTL_INFO();
+                    ToolKits.GetPointerData(pAlarmInfo, msg);
+
+                    System.out.println("事件名称 :" + new String(msg.szName).trim());
+                    if (msg.emEventType == 1) {
+                        System.out.println("门禁事件类型 : 进门！");
+                    } else if (msg.emEventType == 2) {
+                        System.out.println("门禁事件类型 : 出门！");
+                    }
+
+                    if (msg.bStatus == 1) {
+                        System.out.println("刷卡结果 : 成功！");
+                    } else if (msg.bStatus == 0) {
+                        System.out.println("刷卡结果 : 失败！");
+                    }
+
+                    System.out.println("卡类型：" + msg.emCardType);
+                    System.out.println("开门方式：" + msg.emOpenMethod);
+                    System.out.println("卡号 :" + new String(msg.szCardNo).trim());
+                    System.out.println("开门用户 :" + new String(msg.szUserID).trim());
+                    System.out.println("开门失败原因错误码：" + msg.nErrorCode);
+                    System.out.println("考勤状态：" + msg.emAttendanceState);
+                    System.out.println("卡命名 :" + new String(msg.szCardName).trim());
+                    System.out.println("相似度：" + msg.uSimilarity);
+                    System.out.println("证件号："
+                            + new String(msg.szCitizenIDNo).trim());
+
+                    System.out.println("当前事件是否为采集卡片：" + msg.emCardState);
+
+                    System.out.println("szSN："
+                            + new String(msg.szSN).trim());
+
+                    String facePicPath = "";
+                    for (int i = 0; i < msg.nImageInfoCount; i++) {
+                        facePicPath = path + "\\" + System.currentTimeMillis()
+                                + "人脸图.jpg"; // 保存图片地址
+
+                        byte[] faceBuf = pBuffer.getByteArray(
+                                msg.stuImageInfo[i].nOffSet,
+                                msg.stuImageInfo[i].nLength);
+
+                        ByteArrayInputStream byteArrInputFace = new ByteArrayInputStream(
+                                faceBuf);
+
+                        try {
+                            BufferedImage bufferedImage = ImageIO
+                                    .read(byteArrInputFace);
+                            if (bufferedImage != null) {
+                                ImageIO.write(bufferedImage, "jpg", new File(
+                                        facePicPath));
+                                System.out.println("人脸图保存路径：" + facePicPath);
+                            }
+                        } catch (IOException e2) {
+                            e2.printStackTrace();
+                        }
+                    }
+
+                    break;
+                }
+
+                case NetSDKLib.EVENT_IVS_FACEDETECT: {		// 目标检测事件
+                    NetSDKLib.DEV_EVENT_FACEDETECT_INFO msg = new NetSDKLib.DEV_EVENT_FACEDETECT_INFO();
+                    ToolKits.GetPointerData(pAlarmInfo, msg);
+                    Calendar cal = Calendar.getInstance();
+                    count++;
+                    System.out.println("count:"+count);
+                    Date date1 = cal.getTime();
+                    System.out.println("start:"+new SimpleDateFormat("yyyy/MM/dd-HH:mm:ss:SSS").format(date1));
+                    break;
+                    //System.out.println("人的运动速度 :" + msg.stuObject.Speed);
+                }
+                case NetSDKLib.EVENT_IVS_USERMANAGER_FOR_TWSDK:{ // 用户信息上报事件(对应 NET_DEV_EVENT_USERMANAGER_FOR_TWSDK_INFO)
+                    System.out.println("用户信息上报事件" );
+                    NET_DEV_EVENT_USERMANAGER_FOR_TWSDK_INFO msg=new NET_DEV_EVENT_USERMANAGER_FOR_TWSDK_INFO();
+
+                    ToolKits.GetPointerData(pAlarmInfo, msg);
+
+                    NET_TIME_EX stuUTC = msg.stuUTC;
+
+                    System.out.println("事件发生的时间:"+stuUTC.toStringTime());
+
+                    byte[] szUserID = msg.szUserID;
+
+                    byte[] szUserName = msg.szUserName;
+
+                    try {
+                        System.out.println("用户ID:"+new String(szUserID,encode));
+
+                        System.out.println("用户名:"+new String(szUserName,encode));
+
+                    } catch (UnsupportedEncodingException e) {
+                        e.printStackTrace();
+                    }
+
+                    int nType = msg.nType;
+                    /**
+                     * 消息类型 0: 未知 1: 人员新增消息 2: 人员修改消息 3:人员删除消息（删除时仅UserID有效）
+                     */
+                    System.out.println("消息类型:"+nType);
+
+                    int nCardListNum = msg.nCardListNum;
+                    System.out.println("卡片数量:"+nCardListNum);
+                    BYTE_32[] szCardList = msg.szCardList;
+
+                    for(int i=0;i<nCardListNum;i++){
+                        try {
+                            System.out.println("卡片[:"+i+"]"+new String(szCardList[i].SN_32,encode));
+                        } catch (UnsupportedEncodingException e) {
+                            e.printStackTrace();
+                        }
+                    }
+
+                    int nUserCount = msg.nUserCount;
+
+                    System.out.println("用户总数量:"+nUserCount);
+
+                    int nFingerCount = msg.nFingerCount;
+
+                    System.out.println("信息总数量:"+nFingerCount);
+
+                    int nFaceCount = msg.nFaceCount;
+
+                    System.out.println("目标总数量:"+nFaceCount);
+
+                    int nCardCount = msg.nCardCount;
+
+                    System.out.println("卡片总数量:"+nCardCount);
+                    /**
+                     * 用户信息图片信息
+                     */
+                    NET_USERMANAGER_IMAGE_INFO[] stuImageInfo = msg.stuImageInfo;
+
+                    int nImageInfoCount = msg.nImageInfoCount;
+                    System.out.println("用户信息图片信息个数:"+nImageInfoCount);
+
+                    for(int i=0;i<nImageInfoCount;i++){
+
+                        String picture = path + "/" + System.currentTimeMillis() + "ImageInfo.jpg";
+                        System.out.println("["+i+"]nOffset:"+stuImageInfo[i].nOffset+"nLength:"+stuImageInfo[i].nLength);
+                        try {
+                            ToolKits.savePicture(pBuffer,stuImageInfo[i].nOffset,stuImageInfo[i].nLength,picture);
+                        } catch (IOException e) {
+                            throw new RuntimeException(e);
+                        }
+                    }
+
+                    break;
+                }
+
+                default:
+                    System.out.println("other--");
+                    break;
+            }
+            return 0;
+        }
+    }
 
 }

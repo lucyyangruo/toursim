@@ -35,20 +35,17 @@
             <artifactId>cm-module-exterior</artifactId>
             <version>3.7.0</version>
         </dependency>
-        <!--WX-->
-        <dependency>
-            <groupId>com.github.binarywang</groupId>
-            <artifactId>weixin-java-miniapp</artifactId>
-            <version>${wxjava.version}</version>
-        </dependency>
-
         <!--大华SDK-->
         <dependency>
             <groupId>com.netsdk</groupId>
             <artifactId>netsdk</artifactId>
             <version>1.0-demo</version>
-            <scope>system</scope>
-            <systemPath>${project.basedir}/libs/netsdk-1.0-demo.jar</systemPath>
+        </dependency>
+        <!--WX-->
+        <dependency>
+            <groupId>com.github.binarywang</groupId>
+            <artifactId>weixin-java-miniapp</artifactId>
+            <version>${wxjava.version}</version>
         </dependency>
     </dependencies>
     <build>
