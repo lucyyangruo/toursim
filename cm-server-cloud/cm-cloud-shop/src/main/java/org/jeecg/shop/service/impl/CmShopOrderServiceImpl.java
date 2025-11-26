@@ -1958,7 +1958,7 @@ public class CmShopOrderServiceImpl extends ServiceImpl<CmShopOrderMapper, CmSho
                     balanceRecord.setUserId(userId);
                     balanceRecord.setMoney(consumeMoneyInYuan.negate()); // 负值表示扣除
                     balanceRecord.setDescription(String.format(
-                            "用户储值卡消费：%s元，订单交易单号：%s，订单ID：%s",
+                            "用户余额消费：%s元，订单交易单号：%s，订单ID：%s",
                             consumeMoneyInYuan, respTraceNum, order.getId()
                     ));
                     balanceRecord.setDelFlag(CommonConstant.DEL_FLAG_0);

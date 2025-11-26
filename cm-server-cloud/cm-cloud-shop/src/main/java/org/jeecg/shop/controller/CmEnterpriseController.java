@@ -182,19 +182,19 @@ public class CmEnterpriseController {
             //余额是否足够支付当前订单 如果够就支付 不够就提示余额不足
             Boolean enoughFlag =  cmShopUserService.prepaidCardsPay(param);
             if (enoughFlag) {
+                //构建储值卡核销参数
                 CmPrePaidCardParam cmPrePaidCardParam = new CmPrePaidCardParam();
-
                 cmPrePaidCardParam.setReceiverList(receiverList);
                 cmPrePaidCardParam.setRespUrl(shopConfigService.getConfigByType("prepaid_card_url").getContext());
-
+                //调用储值卡核销接口
                 PrepaidCardRespVo prepaidCardRespVo = paymentApi.prepaidCardsPay(cmPrePaidCardParam);
-
+                //根据返回结果修改订单中的关联Id
                 boolean isSuccess = "1".equals(prepaidCardRespVo.getResult()) && "00000".equals(prepaidCardRespVo.getRespCode());
                 if (isSuccess) {
                     cmShopOrderService.initOrderPay(orderId,prepaidCardRespVo.getRespTraceNum());
                     return Result.ok("完成支付");
                 }else {
-                    return Result.error("支付失败！");
+                    return Result.error("支付失败");
                 }
             }else {
                 return Result.error("余额不足！");
