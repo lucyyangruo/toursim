@@ -183,13 +183,21 @@ public class CmEnterpriseController {
             Boolean enoughFlag =  cmShopUserService.prepaidCardsPay(param);
             if (enoughFlag) {
                 CmPrePaidCardParam cmPrePaidCardParam = new CmPrePaidCardParam();
+
                 cmPrePaidCardParam.setReceiverList(receiverList);
                 cmPrePaidCardParam.setRespUrl(shopConfigService.getConfigByType("prepaid_card_url").getContext());
+
                 PrepaidCardRespVo prepaidCardRespVo = paymentApi.prepaidCardsPay(cmPrePaidCardParam);
-                System.out.println("prepaidCardRespVo = " + prepaidCardRespVo);
-                return Result.ok();
+
+                boolean isSuccess = "1".equals(prepaidCardRespVo.getResult()) && "00000".equals(prepaidCardRespVo.getRespCode());
+                if (isSuccess) {
+                    cmShopOrderService.initOrderPay(orderId,prepaidCardRespVo.getRespTraceNum());
+                    return Result.ok("完成支付");
+                }else {
+                    return Result.error("支付失败！");
+                }
             }else {
-                return Result.error("当前用户余额不足！");
+                return Result.error("余额不足！");
             }
         }else{
             CmGuaranteeConsumeVo cmGuaranteeConsumeVo = paymentApi.guaranteeConsume(param);
@@ -265,6 +273,20 @@ public class CmEnterpriseController {
         cmShopOrderService.guaranteeConsumeNotify(messageBody);
     }
 
+
+    /**
+     * 储值卡订单核销结果处理
+     * @param messageBody
+     * @return
+     */
+    @PostMapping(value = "/prepaidCardPayResultHandle")
+    public Result prepaidCardsPay(@RequestBody String messageBody){
+        Boolean recharge = cmShopOrderService.prepaidCardPayResultHandle(messageBody);
+        if (!recharge){
+            return Result.error("余额核销失败");
+        }
+        return Result.OK("余额核销成功");
+    }
     /**
      * 查询银行账户列表
      * @return

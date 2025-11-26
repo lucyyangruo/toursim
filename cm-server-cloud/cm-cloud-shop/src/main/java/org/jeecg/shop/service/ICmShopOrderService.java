@@ -82,5 +82,7 @@ public interface ICmShopOrderService extends IService<CmShopOrder> {
 
     void guaranteeConsumeNotify(String messageBody);
 
+    Boolean prepaidCardPayResultHandle(String messageBody);
+
     void initOrderPay(String orderId, String respTraceNum);
 }

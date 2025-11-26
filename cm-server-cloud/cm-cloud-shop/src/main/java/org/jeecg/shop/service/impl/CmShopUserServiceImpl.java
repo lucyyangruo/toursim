@@ -1,5 +1,6 @@
 package org.jeecg.shop.service.impl;
 
+import cn.hutool.core.util.StrUtil;
 import com.alibaba.druid.util.StringUtils;
 import com.alibaba.fastjson.JSON;
 import com.alibaba.fastjson.JSONObject;
@@ -10,6 +11,7 @@ import org.jeecg.common.constant.CommonConstant;
 import org.jeecg.common.shop.api.IShopBaseAPI;
 import org.jeecg.common.api.vo.Result;
 import org.jeecg.common.system.vo.*;
+import org.jeecg.common.util.DateUtils;
 import org.jeecg.common.util.oConvertUtils;
 import org.jeecg.exterior.params.CmGuaranteeConsumeParam;
 import org.jeecg.exterior.params.CmRechargeRequestParam;
@@ -17,10 +19,8 @@ import org.jeecg.exterior.service.ICmPaymentApi;
 import org.jeecg.exterior.service.IShopConfigService;
 import org.jeecg.exterior.vo.ChnlFrontParamInfo;
 import org.jeecg.exterior.vo.CmRechargeRequestVo;
-import org.jeecg.shop.entity.CmShopUser;
-import org.jeecg.shop.entity.CmShopUserCoupon;
-import org.jeecg.shop.entity.ShopUserBalance;
-import org.jeecg.shop.entity.ShopUserPoints;
+import org.jeecg.shop.constant.ShopConstant;
+import org.jeecg.shop.entity.*;
 import org.jeecg.shop.mapper.CmShopUserMapper;
 import org.jeecg.shop.service.*;
 import org.jeecg.shop.vo.CmShopUserVo;
@@ -201,15 +201,6 @@ public class CmShopUserServiceImpl extends ServiceImpl<CmShopUserMapper, CmShopU
         }
     }
 
-    @Override
-    public Boolean prepaidCardPayResultHandle(String messageBody) {
-        log.info(messageBody);
-        // 解析充值成功的参数
-        JSONObject param = JSON.parseObject(messageBody);
-        JSONObject bizData = param.getJSONObject("bizData");
-        System.out.println("bizData = " + bizData);
-        return null;
-    }
 
     /**
      * 判断用户余额是否足够支付

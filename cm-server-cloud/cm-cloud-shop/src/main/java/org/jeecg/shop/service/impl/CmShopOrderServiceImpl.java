@@ -2,6 +2,7 @@ package org.jeecg.shop.service.impl;
 
 import cn.hutool.core.date.DateUtil;
 import cn.hutool.core.map.MapUtil;
+import cn.hutool.core.util.StrUtil;
 import com.alibaba.csp.sentinel.util.function.Consumer;
 import com.alibaba.fastjson.JSON;
 import com.alibaba.fastjson.JSONArray;
@@ -31,6 +32,7 @@ import org.jeecg.common.system.api.ISysBaseAPI;
 import org.jeecg.common.system.query.QueryGenerator;
 import org.jeecg.common.system.vo.DictModel;
 import org.jeecg.common.system.vo.LoginUser;
+import org.jeecg.common.system.vo.PrepaidCardPayResultVo;
 import org.jeecg.common.util.DateUtils;
 import org.jeecg.common.util.oConvertUtils;
 import org.jeecg.exterior.params.CmGuaranteeConsumeOffline;
@@ -1884,6 +1886,116 @@ public class CmShopOrderServiceImpl extends ServiceImpl<CmShopOrderMapper, CmSho
         }
     }
 
+    /**
+     * 储值卡支付结果处理
+     * @param messageBody 回调消息体
+     * @return 处理结果
+     */
+    @Override
+    @Transactional(rollbackFor = Exception.class)
+    public Boolean prepaidCardPayResultHandle(String messageBody) {
+        log.info("余额支付结果处理，消息体：{}", messageBody);
+        try {
+            // 解析充值成功的参数
+            JSONObject param = JSON.parseObject(messageBody);
+            JSONObject bizData = param.getJSONObject("bizData");
+            PrepaidCardPayResultVo prepaidCardPayResultVo = JSON.parseObject(bizData.toJSONString(), PrepaidCardPayResultVo.class);
+            String result = prepaidCardPayResultVo.getResult();
+            // 核销成功的处理逻辑
+            if ("1".equals(result)) {
+                String respTraceNum = prepaidCardPayResultVo.getRespTraceNum();
+                // 获取订单信息
+                CmShopOrder order = this.getOne(new LambdaQueryWrapper<CmShopOrder>().eq(CmShopOrder::getTransactionId, respTraceNum));
+                if (oConvertUtils.isNotEmpty(order)) {
+                    // 更新订单状态
+                    CmShopOrder updateOrder = new CmShopOrder();
+                    updateOrder.setId(order.getId());
+                    updateOrder.setPayStatus(ShopConstant.PAY_STATUS_YFG);
+                    updateOrder.setPayTime(DateUtils.now());
+                    updateOrder.setPayType(ShopConstant.PAT_TYPE_WX);
+                    // 自提更新状态为待取货
+                    if (ShopConstant.DELIVERY_SMZT.equals(order.getDeliveryType())) {
+                        updateOrder.setDeliveryStatus(ShopConstant.DELIVERY_STATUS_YFH);
+                    }
+                    this.updateById(updateOrder);
+                    // 累积用户总消费金额
+                    this.setIncPayMoney(order.getUserId(), order.getId());
+                    // 获取核销的订单金额 单位 分
+                    String orderAmountStr = prepaidCardPayResultVo.getOrderAmount();
+                    if (StrUtil.isBlank(orderAmountStr)) {
+                        log.error("订单金额为空，交易单号：{}", respTraceNum);
+                        throw new RuntimeException("订单金额为空，交易单号：" + respTraceNum);
+                    }
+                    // ========== 核心逻辑：更新用户表中的余额（扣除消费金额） ==========
+                    String userId = order.getUserId();
+                    CmShopUser user = userService.getById(userId);
+                    if (user == null) {
+                        log.error("用户不存在，userId：{}，交易单号：{}", userId, respTraceNum);
+                        throw new RuntimeException("用户不存在，userId：" + userId);
+                    }
+                    // 1. 转换订单金额（分 -> 元，与充值逻辑保持一致）
+                    long orderAmount = Long.parseLong(orderAmountStr);
+                    BigDecimal consumeMoneyInYuan = BigDecimal.valueOf(orderAmount)
+                            .divide(BigDecimal.valueOf(100), 2, RoundingMode.UNNECESSARY);
+
+                    // 2. 获取用户当前余额，处理空值（默认0）
+                    BigDecimal currentBalance = user.getBalance() != null ? user.getBalance() : BigDecimal.ZERO;
+
+                    // 3. 校验余额是否充足
+                    if (currentBalance.compareTo(consumeMoneyInYuan) < 0) {
+                        String errorMsg = String.format("用户余额不足，userId：%s，当前余额：%s元，消费金额：%s元，交易单号：%s",
+                                userId, currentBalance, consumeMoneyInYuan, respTraceNum);
+                        log.error(errorMsg);
+                        throw new RuntimeException(errorMsg);
+                    }
+
+                    // 4. 计算扣除后的新余额
+                    BigDecimal newBalance = currentBalance.subtract(consumeMoneyInYuan);
+
+                    // 5. 保存余额变动记录（与充值逻辑保持一致，记录消费场景）
+                    ShopUserBalance balanceRecord = new ShopUserBalance();
+                    balanceRecord.setScene(21); // 场景：用户余额消费
+                    balanceRecord.setUserId(userId);
+                    balanceRecord.setMoney(consumeMoneyInYuan.negate()); // 负值表示扣除
+                    balanceRecord.setDescription(String.format(
+                            "用户储值卡消费：%s元，订单交易单号：%s，订单ID：%s",
+                            consumeMoneyInYuan, respTraceNum, order.getId()
+                    ));
+                    balanceRecord.setDelFlag(CommonConstant.DEL_FLAG_0);
+                    if (!userBalanceService.save(balanceRecord)) {
+                        log.error("保存消费余额变动记录失败，userId：{}，订单ID：{}", userId, order.getId());
+                        throw new RuntimeException("保存消费余额变动记录失败");
+                    }
+
+                    // 6. 更新用户表的余额
+                    user.setBalance(newBalance);
+                    if (!userService.updateById(user)) {
+                        log.error("更新用户消费后余额失败，userId：{}，订单ID：{}", userId, order.getId());
+                        throw new RuntimeException("更新用户消费后余额失败");
+                    }
+
+                    log.info("余额支付处理成功，userId：{}，消费金额：{}元，剩余余额：{}元，订单ID：{}",
+                            userId, consumeMoneyInYuan, newBalance, order.getId());
+                } else {
+                    log.warn("未查询到订单信息，交易单号：{}", respTraceNum);
+                }
+            } else {
+                String errorMsg = String.format(
+                        "余额支付核销失败，result：%s，交易单号：%s",
+                        prepaidCardPayResultVo.getResult(),
+                        prepaidCardPayResultVo.getRespTraceNum()
+                );
+                log.error(errorMsg);
+                throw new RuntimeException(errorMsg);
+            }
+            return true;
+        } catch (Exception e) {
+            log.error("余额支付结果处理异常，消息体：{}", messageBody, e);
+            throw new RuntimeException("余额支付结果处理异常：" + e.getMessage(), e);
+        }
+    }
+
+
     @Override
     public void initOrderPay(String orderId, String respTraceNum) {
         CmShopOrder order = this.getById(orderId);
@@ -2246,7 +2358,7 @@ public class CmShopOrderServiceImpl extends ServiceImpl<CmShopOrderMapper, CmSho
         updatePayInfo(order);
     }
 
-    private void setIncPayMoney(String userId, String orderId) {
+    public void setIncPayMoney(String userId, String orderId) {
         List<CmShopOrderProduct> shopOrderProductList = orderProductService.list(new LambdaQueryWrapper<CmShopOrderProduct>().eq(CmShopOrderProduct::getOrderId, orderId).eq(CmShopOrderProduct::getDelFlag, CommonConstant.DEL_FLAG_0));
         if (!CollectionUtils.isEmpty(shopOrderProductList)){
             for (CmShopOrderProduct shopOrderProduct : shopOrderProductList) {

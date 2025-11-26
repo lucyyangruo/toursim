@@ -20,7 +20,5 @@ public interface ICmShopUserService extends IService<CmShopUser> {
 
     Boolean rechargeResultHandle(String messageBody);
 
-    Boolean prepaidCardPayResultHandle(String messageBody);
-
     Boolean prepaidCardsPay(CmGuaranteeConsumeParam param);
 }

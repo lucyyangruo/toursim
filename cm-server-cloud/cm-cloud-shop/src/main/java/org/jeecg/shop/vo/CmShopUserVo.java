@@ -25,6 +25,8 @@ public class CmShopUserVo {
     private BigDecimal balance;
     @ApiModelProperty(value = "积分")
     private Integer points;
+    @ApiModelProperty(value = "充值积分")
+    private Integer rechargePoints;
     @ApiModelProperty(value = "优惠卷")
     private Long couponNum;
 }
