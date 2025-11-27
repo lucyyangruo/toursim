@@ -1,11 +1,11 @@
 package org.jeecg.tickets.api;
 
+import cn.hutool.core.bean.BeanUtil;
 import com.alibaba.fastjson.JSONObject;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
-import com.netsdk.demo.module.LoginModule;
-import com.netsdk.lib.NetSDKLib;
 import org.jeecg.common.api.vo.Result;
 import org.jeecg.config.shiro.IgnoreAuth;
+import org.jeecg.tickets.config.DaHuaConfig;
 import org.jeecg.tickets.lib.DaHuaSDK;
 import org.jeecg.tickets.scenic.entity.ScenicSpot;
 import org.jeecg.tickets.scenic.service.ScenicSpotService;
@@ -25,6 +25,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
+import javax.annotation.Resource;
 import java.util.*;
 
 @RequestMapping("/tickets/un_auth/api")
@@ -34,12 +35,14 @@ public class UnAuthApi extends TicketsApi {
     private final TicketVerificationService ticketVerificationService;
     private final TicketOrderService ticketOrderService;
     private final TicketItemService ticketItemService;
+    private final DaHuaConfig daHuaConfig;
 
-    public UnAuthApi(ScenicSpotService scenicSpotService, TicketOrderService ticketOrderService, TicketVerificationService ticketVerificationService, TicketItemService ticketItemService) {
+    public UnAuthApi(ScenicSpotService scenicSpotService, TicketOrderService ticketOrderService, TicketVerificationService ticketVerificationService, TicketItemService ticketItemService, DaHuaConfig daHuaConfig) {
         this.scenicSpotService = scenicSpotService;
         this.ticketOrderService = ticketOrderService;
         this.ticketVerificationService = ticketVerificationService;
         this.ticketItemService = ticketItemService;
+        this.daHuaConfig = daHuaConfig;
     }
 
     @RequestMapping("/CheckCode")
@@ -60,7 +63,7 @@ public class UnAuthApi extends TicketsApi {
     }
     @RequestMapping("/QueryCmd")
     @IgnoreAuth
-    public Map<String,Object> QueryCmd(@RequestBody CHMParams chmParams  ){
+    public Map<String,Object> QueryCmd(@RequestBody CHMParams chmParams){
         Map<String, Object> map = new HashMap<>();
         map.put("CmdID", 124567890);
         map.put("CmdCode", 0);
@@ -83,7 +86,7 @@ public class UnAuthApi extends TicketsApi {
             order.setTraceCode(payResult.getRespTraceNum());
 
             ticketOrderService.updateStatus(order);
-            TicketUtil.genTicket(order);
+            TicketUtil.genTicket(order,null);
         }
         return new HashMap<>();
     }
@@ -99,7 +102,7 @@ public class UnAuthApi extends TicketsApi {
             TicketOrder order = ticketOrderService.getOrderByCode(orderCode);
             order.setOrderStatus(1);
             ticketOrderService.updateStatus(order);
-            TicketUtil.genTicket(order);
+            TicketUtil.genTicket(order,BeanUtil.copyProperties(daHuaConfig, DHTest.class));
         }
         return "success";
     }
@@ -145,4 +148,5 @@ public class UnAuthApi extends TicketsApi {
         Page<ScenicSpot> page = scenicSpotService.apiPage(scenicName, currentCoordinate,current, pageSize);
         return Result.ok(page);
     }
+
 }

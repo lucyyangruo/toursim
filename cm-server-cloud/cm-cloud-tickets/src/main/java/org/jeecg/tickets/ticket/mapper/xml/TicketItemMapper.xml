@@ -77,6 +77,10 @@
         </where>
     </select>
 
+    <select id="pushTodayTicketsToGates" resultType="org.jeecg.tickets.ticket.entity.TicketItem">
+        select USER_ID,identity_code,TICKET_NAME,VERIFICATIN_DATE from cm_ticket_item where TICKET_STATUS = 'effective' and DATE(VERIFICATIN_DATE) = CURDATE()
+    </select>
+
     <update id="update">
         UPDATE cm_ticket_item set item_id = item_id
         <if test="item.ticketStatus">

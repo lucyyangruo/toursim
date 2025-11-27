@@ -42,6 +42,12 @@ public interface ServiceNameConstants {
 	 * 商城管理系统模块
 	 */
 	String SERVICE_SHOP = "cm-shop";
+
+	/**
+	 * 票务管理系统模块
+	 */
+	String SERVICE_TICKETS = "cm-tickets";
+
 	/**
 	 * 供需关系系统模块
 	 */

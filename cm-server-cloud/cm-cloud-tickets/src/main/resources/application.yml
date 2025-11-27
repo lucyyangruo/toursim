@@ -49,3 +49,8 @@ ticket:
     version: 1.0
     notify-url:
     private-key-str: MIGTAgEAMBMGByqGSM49AgEGCCqBHM9VAYItBHkwdwIBAQQgdTSUstgDxaL6sMMicukakvMW0teZZ130XWhxU+VFjlGgCgYIKoEcz1UBgi2hRANCAAQPtY9HGH2Qun7eTjYINHitjV2lkcwuDoWE1t72HUvNj/9fX8sxqojLtxbAAttI18gfv9nmTyYi5xJ90N2ZT3ZP
+  dahua:
+    ip: cm.dnsall.cn
+    port: 52121
+    user: admin
+    pass: admin123

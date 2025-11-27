@@ -1,17 +1,28 @@
 package org.jeecg.tickets.ticket.service;
 
+import cn.hutool.core.bean.BeanUtil;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
+import org.apache.commons.lang.math.RandomUtils;
+import org.jeecg.common.util.UUIDGenerator;
+import org.jeecg.exterior.config.CmPaymentConfig;
+import org.jeecg.tickets.config.DaHuaConfig;
+import org.jeecg.tickets.lib.DaHuaSDK;
 import org.jeecg.tickets.ticket.entity.TicketItem;
 import org.jeecg.tickets.ticket.mapper.TicketItemMapper;
+import org.jeecg.tickets.view.DHTest;
 import org.springframework.stereotype.Service;
+import org.springframework.util.CollectionUtils;
 
 import javax.annotation.Resource;
+import java.security.SecureRandom;
 import java.util.List;
 
 @Service
 public class TicketItemService {
     @Resource
     private TicketItemMapper ticketItemMapper;
+    @Resource
+    private DaHuaConfig daHuaConfig;
 
     public TicketItem getTicketById(String ticketItemId) {
         return ticketItemMapper.getTicketById(ticketItemId);
@@ -44,5 +55,19 @@ public class TicketItemService {
 
     public List<TicketItem> getTicketByOrderCode(String orderCode) {
         return ticketItemMapper.getTicketByOrderCode(orderCode);
+    }
+
+    public void pushTodayTicketsToGates() {
+        List<TicketItem> ticketItemList = ticketItemMapper.pushTodayTicketsToGates();
+        if (!CollectionUtils.isEmpty(ticketItemList)){
+            for (TicketItem ticketItem:ticketItemList) {
+                TicketItem item =  new TicketItem();
+                item.setUserId(ticketItem.getUserId());
+                item.setTicketName(ticketItem.getTicketName() + "(" + RandomUtils.nextInt() + ")");
+                item.setIdentityCode(ticketItem.getIdentityCode());
+                DHTest test = BeanUtil.copyProperties(daHuaConfig, DHTest.class);;
+                DaHuaSDK.sendTicket(item,test);
+            }
+        }
     }
 }

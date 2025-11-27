@@ -25,7 +25,6 @@ import org.jeecg.common.system.query.QueryGenerator;
 import org.jeecg.common.system.util.JwtUtil;
 import org.jeecg.common.system.vo.LoginUser;
 import org.jeecg.common.util.*;
-import org.jeecg.common.volunteer.api.IVolunteerBaseAPI;
 import org.jeecg.config.mybatis.MybatisPlusSaasConfig;
 import org.jeecg.modules.base.service.BaseCommonService;
 import org.jeecg.modules.system.entity.*;
@@ -103,8 +102,6 @@ public class SysUserController {
     private SysBaseApiImpl sysBaseApi;
     @Autowired
     private IBasicBaseAPI basicBaseAPI;
-    @Autowired
-    private IVolunteerBaseAPI volunteerBaseAPI;
     @Autowired
     private IShopBaseAPI shopBaseAPI;
     @Autowired

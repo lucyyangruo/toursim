@@ -36,10 +36,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.context.annotation.Lazy;
 import org.springframework.format.annotation.DateTimeFormat;
-import org.springframework.web.bind.annotation.PathVariable;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RequestParam;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
@@ -384,6 +381,14 @@ public class TicketApi extends TicketsApi {
     @RequestMapping("/verify")
     public Result verifyTicket(String verificationCode,String scenicId) {
         return Result.ok(ticketVerificationService.checkTicket(verificationCode,scenicId));
+    }
+
+    /**
+     * 凌晨同步当天的票到闸机
+     */
+    @GetMapping(value = "/pushTodayTicketsToGates")
+    public void pushTodayTicketsToGates(){
+        ticketItemService.pushTodayTicketsToGates();
     }
 
 }

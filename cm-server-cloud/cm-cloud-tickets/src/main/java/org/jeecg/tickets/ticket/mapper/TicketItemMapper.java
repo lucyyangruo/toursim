@@ -21,4 +21,6 @@ public interface TicketItemMapper {
     List<TicketItem> getTicketByIdentityCode(@Param("identityCode")  String identityCode,@Param("date")  String date);
 
     List<TicketItem> getTicketByOrderCode(@Param("orderCode") String orderCode);
+
+    List<TicketItem> pushTodayTicketsToGates();
 }

@@ -1,9 +1,13 @@
 package org.jeecg.tickets.utils;
 
+import cn.hutool.core.bean.BeanUtil;
+import org.apache.commons.lang.math.RandomUtils;
 import org.jeecg.common.exception.JeecgBootException;
 import org.jeecg.common.system.vo.LoginUser;
 import org.jeecg.common.util.Md5Util;
 import org.jeecg.common.util.SpringContextUtils;
+import org.jeecg.common.util.UUIDGenerator;
+import org.jeecg.tickets.lib.DaHuaSDK;
 import org.jeecg.tickets.scenic.entity.ScenicTicket;
 import org.jeecg.tickets.scenic.service.ScenicTicketService;
 import org.jeecg.tickets.scenic.view.ScenicTicketView;
@@ -16,11 +20,14 @@ import org.jeecg.tickets.ticket.service.CombinedTicketService;
 import org.jeecg.tickets.ticket.service.TicketItemService;
 import org.jeecg.tickets.ticket.service.TicketStubService;
 import org.jeecg.tickets.ticket.service.TicketVerificationService;
+import org.jeecg.tickets.view.DHTest;
 import org.springframework.beans.BeanUtils;
 
+import java.security.SecureRandom;
 import java.time.LocalDate;
 import java.time.ZoneId;
 import java.util.ArrayList;
+import java.util.Date;
 import java.util.List;
 import java.util.UUID;
 
@@ -63,7 +70,7 @@ public class TicketUtil {
         return null;
     }
 
-    public static void genTicket(TicketOrder order) {
+    public static void genTicket(TicketOrder order,DHTest daHuaSDK) {
         switch (TicketCategory.getTicketCategory(order.getTicketCategory())) {
             case TRAFFIC:
             case SERVICE:
@@ -169,6 +176,14 @@ public class TicketUtil {
                                 case ONCE:
                                 case TIMES:
                                     verificationService.save(verification);
+                            }
+                            // 当日票据
+                            if (LocalDate.now().equals(order.getVerificationDate().toInstant().atZone(ZoneId.systemDefault()).toLocalDate())) {
+                                TicketItem item =  new TicketItem();
+                                item.setUserId(order.getUserId());
+                                item.setTicketName(order.getTicketName() + "(" + RandomUtils.nextInt() + ")");
+                                item.setIdentityCode(order.getIdentityCode());
+                                DaHuaSDK.sendTicket(item,daHuaSDK);
                             }
                             break;
                         }

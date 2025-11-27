@@ -1,5 +1,6 @@
 package org.jeecg.tickets.utils;
 
+import cn.hutool.core.bean.BeanUtil;
 import com.baomidou.mybatisplus.core.toolkit.IdWorker;
 import com.netsdk.common.Base64;
 import com.netsdk.common.Res;
@@ -18,6 +19,7 @@ import org.jeecg.common.util.DateUtils;
 import org.jeecg.tickets.lib.DaHuaSDK;
 import org.jeecg.tickets.ticket.entity.TicketItem;
 import org.jeecg.tickets.ticket.entity.USER_INFO;
+import org.jeecg.tickets.view.DHTest;
 
 import javax.imageio.ImageIO;
 import javax.swing.*;
@@ -417,18 +419,18 @@ public class DHUtils {
      * 订阅
      */
     public static void realLoadPicture() {
-        int bNeedPicture = 1; // 是否需要图片
-        int ChannelId = 0; // -1代表全通道
+            int bNeedPicture = 1; // 是否需要图片
+            int ChannelId = -1; // -1代表全通道
 
-        m_hAttachHandle = netsdk.CLIENT_RealLoadPictureEx(LoginModule.m_hLoginHandle,
-                ChannelId, NetSDKLib.EVENT_IVS_ALL, bNeedPicture,
-                fAnalyzerDataCB.getInstance(), null, null);
-        if (m_hAttachHandle.longValue() != 0) {
-            System.out.println("智能订阅成功.");
-        } else {
-            System.err.println("智能订阅失败." + getErrorCode());
-            return;
-        }
+            m_hAttachHandle = netsdk.CLIENT_RealLoadPictureEx(LoginModule.m_hLoginHandle,
+                    ChannelId, NetSDKLib.EVENT_IVS_CITIZEN_PICTURE_COMPARE, bNeedPicture,
+                    fAnalyzerDataCB.getInstance(), null, null);
+            if (m_hAttachHandle.longValue() != 0) {
+                System.out.println("智能订阅成功.");
+            } else {
+                System.err.println("智能订阅失败." + getErrorCode());
+                return;
+            }
     }
 
     /**
@@ -532,7 +534,11 @@ public class DHUtils {
 
                     break;
                 }
-
+                case NetSDKLib.EVENT_IVS_CITIZEN_PICTURE_COMPARE:
+                {
+                    NetSDKLib.DEV_EVENT_ACCESS_CTL_INFO msg = new NetSDKLib.DEV_EVENT_ACCESS_CTL_INFO();
+                    ToolKits.GetPointerData(pAlarmInfo, msg);
+                }
                 case NetSDKLib.EVENT_IVS_FACEDETECT: {		// 目标检测事件
                     NetSDKLib.DEV_EVENT_FACEDETECT_INFO msg = new NetSDKLib.DEV_EVENT_FACEDETECT_INFO();
                     ToolKits.GetPointerData(pAlarmInfo, msg);
