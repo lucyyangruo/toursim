@@ -31,6 +31,7 @@ import org.jeecg.tickets.ticket.entity.*;
 import org.jeecg.tickets.ticket.enums.TicketCategory;
 import org.jeecg.tickets.ticket.enums.VerificationCategory;
 import org.jeecg.tickets.ticket.service.*;
+import org.jeecg.tickets.ticket.view.CombinedTicketView;
 import org.jeecg.tickets.utils.safe.TOTP;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Qualifier;
@@ -85,8 +86,11 @@ public class TicketApi extends TicketsApi {
                 ScenicTicketView scenicTicketView = scenicTicketService.detail(ticketCode);
                 return Result.ok(scenicTicketView);
             case UNION:
+
                 CombinedTicket combinedTicket = combinedTicketService.getTicketByCode(ticketCode);
-                return Result.ok(combinedTicket);
+                CombinedTicketView view = BeanUtil.copyProperties(combinedTicket, CombinedTicketView.class);
+                view.setSubTickets(combinedTicketService.getSubTickets(combinedTicket));
+                return Result.ok(view);
         }
         throw new JeecgBootException("暂无票据信息");
     }
