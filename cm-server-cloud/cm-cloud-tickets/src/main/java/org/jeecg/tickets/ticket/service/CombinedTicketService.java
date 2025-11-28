@@ -59,7 +59,7 @@ public class CombinedTicketService {
         combinedTicketMapper.save(combinedTicket);
         List<UnionTicketInfo> ticketInfos = combinedTicketView.getSubTickets();
         for (UnionTicketInfo unionTicketInfo : ticketInfos) {
-            unionTicketInfo.setTicketCode(combinedTicket.getTicketCode());
+            unionTicketInfo.setUnionTicketCode(combinedTicket.getTicketCode());
         }
         unionTicketInfoMapper.batchSave(ticketInfos);
     }
@@ -68,7 +68,7 @@ public class CombinedTicketService {
         unionTicketInfoMapper.clearCombinedInfo(combinedTicketView.getTicketCode());
         List<UnionTicketInfo> ticketInfos = combinedTicketView.getSubTickets();
         for (UnionTicketInfo unionTicketInfo : ticketInfos) {
-            unionTicketInfo.setTicketCode(combinedTicketView.getTicketCode());
+            unionTicketInfo.setUnionTicketCode(combinedTicketView.getTicketCode());
         }
         unionTicketInfoMapper.batchSave(ticketInfos);
     }
