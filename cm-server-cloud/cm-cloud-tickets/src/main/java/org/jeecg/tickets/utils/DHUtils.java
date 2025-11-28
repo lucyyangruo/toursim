@@ -37,9 +37,11 @@ import java.util.Date;
 import java.util.List;
 
 import static com.netsdk.demo.module.AttendanceModule.TIME_OUT;
+import static com.netsdk.demo.module.LoginModule.m_hLoginHandle;
 import static com.netsdk.demo.module.LoginModule.netsdk;
 import static com.netsdk.demo.module.TrafficEventModule.m_hAttachHandle;
 import static com.netsdk.lib.NetSDKLib.EM_NET_RECORD_TYPE.NET_RECORD_ACCESSCTLCARD;
+import static com.netsdk.lib.NetSDKLib.EM_NET_RECORD_TYPE.NET_RECORD_TRAFFICBLACKLIST;
 import static com.netsdk.lib.NetSDKLib.NET_DEVSTATE_DEV_RECORDSET_EX;
 import static com.netsdk.lib.NetSDKLib.NET_EM_ACCESS_CTL_USER_SERVICE.NET_EM_ACCESS_CTL_USER_SERVICE_INSERT;
 import static com.netsdk.lib.NetSDKLib.NET_EM_ACCESS_CTL_USER_SERVICE.NET_EM_ACCESS_CTL_USER_SERVICE_REMOVE;
@@ -64,7 +66,7 @@ public class DHUtils {
         inp.nBufLen = card.size();
         Pointer pointer = new Memory(inp.size());
         ToolKits.SetStructDataToPointer(inp, pointer, 0);
-        boolean re = netsdk.CLIENT_QueryDevState(LoginModule.m_hLoginHandle, NET_DEVSTATE_DEV_RECORDSET_EX, pointer, inp.size(), new IntByReference(0), 5000);
+        boolean re = netsdk.CLIENT_QueryDevState(m_hLoginHandle, NET_DEVSTATE_DEV_RECORDSET_EX, pointer, inp.size(), new IntByReference(0), 5000);
         if (re) {
             //提取信息数据
             ToolKits.GetPointerDataToStruct(pointer, 0, inp);
@@ -98,7 +100,7 @@ public class DHUtils {
         //门禁卡
         inParam.emType = NET_RECORD_ACCESSCTLCARD;
 
-        boolean bRet = netsdk.CLIENT_FindRecord(LoginModule.m_hLoginHandle, inParam, outParam, 10000);
+        boolean bRet = netsdk.CLIENT_FindRecord(m_hLoginHandle, inParam, outParam, 10000);
         if (!bRet) {
             JOptionPane.showMessageDialog(null, ToolKits.getErrorCodeShow(), Res.string().getErrorMessage(),
                     JOptionPane.ERROR_MESSAGE);
@@ -228,7 +230,7 @@ public class DHUtils {
             users[i].emUserType = NetSDKLib.NET_ENUM_USER_TYPE.NET_ENUM_USER_TYPE_NORMAL;
 
             // 来宾卡的通行次数
-            users[i].nUserTime = 100;
+            users[i].nUserTime = 1;
 
             // 有效门数, 门个数 表示双门控制器
             users[i].nDoorNum = 1;
@@ -239,8 +241,8 @@ public class DHUtils {
             // 与门数对应
             users[i].nTimeSectionNum = 1;
 
-            // 表示第一个门全天有效
-            users[i].nTimeSectionNo[0] = 255;
+//            // 表示第一个门全天有效
+//            users[i].nTimeSectionNo[0] = 255;
 
             // 开始有效期
             users[i].stuValidBeginTime.setTime(DateUtils.getYear(),DateUtils.getMonth() + 1,DateUtils.getDay(),1,0,0);
@@ -274,7 +276,7 @@ public class DHUtils {
 
         stIn.write();
         stOut.write();
-        if (netsdk.CLIENT_OperateAccessUserService(LoginModule.m_hLoginHandle, emtype,
+        if (netsdk.CLIENT_OperateAccessUserService(m_hLoginHandle, emtype,
                 stIn.getPointer(), stOut.getPointer(), TIME_OUT)) {
             // 将指针转为具体的信息
             ToolKits.GetPointerDataToStructArr(stOut.pFailCode, failCodes);
@@ -337,7 +339,7 @@ public class DHUtils {
 
         stIn.write();
         stOut.write();
-        if (netsdk.CLIENT_OperateAccessUserService(LoginModule.m_hLoginHandle, emtype,
+        if (netsdk.CLIENT_OperateAccessUserService(m_hLoginHandle, emtype,
                 stIn.getPointer(), stOut.getPointer(), TIME_OUT)) {
             // 将指针转为具体的信息
             ToolKits.GetPointerDataToStructArr(stOut.pFailCode, failCodes);
@@ -368,7 +370,7 @@ public class DHUtils {
         remove.pBuf = new IntByReference(1232141).getPointer();
 
         remove.write();
-        boolean result = netsdk.CLIENT_ControlDevice(LoginModule.m_hLoginHandle,
+        boolean result = netsdk.CLIENT_ControlDevice(m_hLoginHandle,
                 NetSDKLib.CtrlType.CTRLTYPE_CTRL_RECORDSET_REMOVE, remove.getPointer(), 5000);
         remove.read();
 
@@ -421,9 +423,8 @@ public class DHUtils {
     public static void realLoadPicture() {
             int bNeedPicture = 1; // 是否需要图片
             int ChannelId = -1; // -1代表全通道
-
-            m_hAttachHandle = netsdk.CLIENT_RealLoadPictureEx(LoginModule.m_hLoginHandle,
-                    ChannelId, NetSDKLib.EVENT_IVS_CITIZEN_PICTURE_COMPARE, bNeedPicture,
+            m_hAttachHandle = netsdk.CLIENT_RealLoadPictureEx(m_hLoginHandle,
+                    ChannelId, NetSDKLib.EVENT_IVS_ALL, bNeedPicture,
                     fAnalyzerDataCB.getInstance(), null, null);
             if (m_hAttachHandle.longValue() != 0) {
                 System.out.println("智能订阅成功.");
