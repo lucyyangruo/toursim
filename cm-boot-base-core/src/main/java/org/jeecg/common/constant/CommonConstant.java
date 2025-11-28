@@ -706,4 +706,7 @@ public interface CommonConstant {
 
     String BANK_ACCT_LIST = "bankAcctList";
     String REGION_CODE_LIST = "regionCodeList";
+
+    String SHOW_FLAG_YES = "1";
+    String SHOW_FLAG_NO = "0";
 }

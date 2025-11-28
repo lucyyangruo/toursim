@@ -134,10 +134,13 @@ public class ShiroConfig {
         filterChainDefinitionMap.put("/cmEnterprise/prepaidCardPayResultHandle", "anon");
         filterChainDefinitionMap.put("/shop/cmShopUser/rechargeResultHandle", "anon");
         filterChainDefinitionMap.put("/shop/cmShopUser/editShopUser", "anon");
+        filterChainDefinitionMap.put("/shop/cmShopUser/addShopUser", "anon");
         filterChainDefinitionMap.put("/shop/shopSetting/list", "anon");
         filterChainDefinitionMap.put("/cmEnterprise/memberInfoSupplementCallback", "anon");
         filterChainDefinitionMap.put("/sys/system/cmCertificationInfo/memberInfoSupplementCallback", "anon");
         filterChainDefinitionMap.put("/tickets/api/ticket/pushTodayTicketsToGates", "anon");
+        filterChainDefinitionMap.put("/tickets/api/ticket/verifyTicketsOne", "anon");
+        filterChainDefinitionMap.put("/tickets/api/ticket/verifyTicketsTwo", "anon");
 
         //filterChainDefinitionMap.put("/sys/common/view/**", "anon");//图片预览不限制token
         //filterChainDefinitionMap.put("/sys/common/download/**", "anon");//文件下载不限制token

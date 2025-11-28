@@ -112,9 +112,7 @@ public class TicketUtil {
                     case TIMES:
                         verificationService.save(verification);
                 }
-                if (LocalDate.now().equals(order.getVerificationDate().toInstant()
-                        .atZone(ZoneId.systemDefault())
-                        .toLocalDate())) { //当日票据
+                if (LocalDate.now().equals(order.getVerificationDate().toInstant().atZone(ZoneId.systemDefault()).toLocalDate())) { //当日票据
                     ScenicTicketService scenicTicketService = SpringContextUtils.getBean(ScenicTicketService.class);
                     ScenicTicketView scenicTicketView = scenicTicketService.detail(ticketItem.getTicketCode());
                     if ("1988521017515040769".equals(scenicTicketView.getScenicId())) {

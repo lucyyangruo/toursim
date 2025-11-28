@@ -4,8 +4,11 @@ import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
+import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
+import java.util.Map;
+import java.util.stream.Collectors;
 import javax.servlet.http.HttpServletRequest;
 import javax.servlet.http.HttpServletResponse;
 
@@ -18,6 +21,7 @@ import org.jeecg.common.constant.CommonConstant;
 import org.jeecg.common.shop.api.IShopBaseAPI;
 import org.jeecg.common.system.query.QueryGenerator;
 import org.jeecg.common.system.vo.ChannelParamInfoVO;
+import org.jeecg.common.system.vo.DictModel;
 import org.jeecg.common.system.vo.LoginUser;
 import org.jeecg.common.system.vo.RechargeNotifyBizVO;
 import org.jeecg.common.util.oConvertUtils;
@@ -29,9 +33,11 @@ import lombok.extern.slf4j.Slf4j;
 import org.jeecg.config.shiro.IgnoreAuth;
 import org.jeecg.modules.system.entity.CmCertificationInfo;
 import org.jeecg.modules.system.service.ICmCertificationInfoService;
+import org.jeecg.modules.system.service.ISysDictService;
 import org.jeecg.modules.system.vo.OpenAccountNotifyVo;
 import org.jeecg.common.system.base.controller.JeecgController;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.util.CollectionUtils;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.servlet.ModelAndView;
 import com.alibaba.fastjson.JSON;
@@ -53,13 +59,12 @@ import org.apache.shiro.authz.annotation.RequiresPermissions;
 public class CmCertificationInfoController extends JeecgController<CmCertificationInfo, ICmCertificationInfoService> {
 	@Autowired
 	private ICmCertificationInfoService cmCertificationInfoService;
-
 	@Autowired
-	private IShopBaseAPI shopBaseAPI;
+	private ISysDictService sysDictService;
 
 	String[] roleCodes = {"tourist","merchant", "company"};
-     @Autowired
-     private List list;
+	@Autowired
+	private List list;
 
 	 /**
 	 * 分页列表查询
@@ -313,6 +318,30 @@ public class CmCertificationInfoController extends JeecgController<CmCertificati
 			 c.setOpenAccountState(CommonConstant.OPEN_ACCOUNT_AUDIT_DBD);
 			 cmCertificationInfoService.updateById(c);
 		 }
+	 }
+
+	 /**
+	  * 入驻审核进度
+	  * @return
+	  */
+	 @GetMapping(value = "/entryProgress")
+	 public Result<List<JSONObject>> entryProgress() {
+		 List<JSONObject> result = new ArrayList<>();
+		 LoginUser sysUser = (LoginUser) SecurityUtils.getSubject().getPrincipal();
+		 List<CmCertificationInfo> certificationInfoList = cmCertificationInfoService.list(new LambdaQueryWrapper<CmCertificationInfo>().eq(CmCertificationInfo::getCreateBy,sysUser.getUsername()).orderByDesc(CmCertificationInfo::getCreateTime));
+		 if (CollectionUtils.isEmpty(certificationInfoList)) {
+			 return Result.error("未申请入驻");
+		 }
+		 for (CmCertificationInfo certificationInfo : certificationInfoList) {
+			 JSONObject jsonObject = new JSONObject();
+			 Map<String, String> statusTypeMap = sysDictService.queryDictItemsByCode("state").stream().collect(Collectors.toMap(DictModel::getValue, DictModel::getText));
+			 Map<String, String> storeTypeMap = sysDictService.queryDictItemsByCode("store_type").stream().collect(Collectors.toMap(DictModel::getValue, DictModel::getText));
+			 jsonObject = (JSONObject) JSON.toJSON(certificationInfo);
+			 jsonObject.put("status_dictText", statusTypeMap.get(certificationInfo.getState()));
+			 jsonObject.put("storeType_dictText", storeTypeMap.get(certificationInfo.getStoreType()));
+			 result.add(jsonObject);
+		 }
+		 return Result.OK(result);
 	 }
 
  }

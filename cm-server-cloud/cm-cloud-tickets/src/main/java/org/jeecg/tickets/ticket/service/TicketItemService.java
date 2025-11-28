@@ -1,24 +1,19 @@
 package org.jeecg.tickets.ticket.service;
 
-import cn.hutool.core.bean.BeanUtil;
+import com.alibaba.fastjson.JSON;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
-import org.apache.commons.lang.math.RandomUtils;
-import org.jeecg.common.util.UUIDGenerator;
-import org.jeecg.exterior.config.CmPaymentConfig;
+import com.netsdk.demo.module.LoginModule;
+import org.jeecg.common.constant.SymbolConstant;
 import org.jeecg.tickets.config.DaHuaConfig;
 import org.jeecg.tickets.lib.DaHuaSDK;
 import org.jeecg.tickets.ticket.entity.TicketItem;
 import org.jeecg.tickets.ticket.mapper.TicketItemMapper;
+import org.jeecg.tickets.utils.DHUtils;
 import org.jeecg.tickets.view.DHProperties;
 import org.springframework.stereotype.Service;
 import org.springframework.util.CollectionUtils;
-
 import javax.annotation.Resource;
-import java.io.UnsupportedEncodingException;
-import java.security.SecureRandom;
 import java.util.List;
-
-import static com.netsdk.lib.Utils.getOsPrefix;
 
 @Service
 public class TicketItemService {
@@ -73,6 +68,23 @@ public class TicketItemService {
             }
         }
     }
+
+    public void verifyTickets(String parameter) {
+        LoginModule.init(DHUtils.getDefaultDisConnect(),DHUtils.getDefaultHaveReConnect());
+        DaHuaConfig parsed = JSON.parseObject(parameter, DaHuaConfig.class);
+        Boolean b = LoginModule.login(parsed.getIp(), parsed.getPort(), parsed.getUser(), parsed.getPass());
+        if (b){
+            DaHuaSDK.queryRecordByTime();
+            List<String> validUserIds = DaHuaSDK.queryVerifyUserIds();
+            if (!validUserIds.isEmpty()) {
+                DHUtils.resetSecret();
+                DHUtils.deleteUser(String.join(SymbolConstant.COMMA, validUserIds));
+                LoginModule.logout();
+                DaHuaSDK.clearLastUserIds();
+            }
+        }
+    }
+
 }
 
 

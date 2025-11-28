@@ -395,4 +395,20 @@ public class TicketApi extends TicketsApi {
         ticketItemService.pushTodayTicketsToGates();
     }
 
+    /**
+     * 每30分钟轮询闸机，检查并核销已使用的票务(52121)
+     */
+    @PostMapping(value = "/verifyTicketsOne")
+    public void verifyTicketsOne(@RequestBody String parameter){
+        ticketItemService.verifyTickets(parameter);
+    }
+
+    /**
+     * 每30分钟轮询闸机，检查并核销已使用的票务(52122)
+     */
+    @PostMapping(value = "/verifyTicketsTwo")
+    public void verifyTicketsTwo(@RequestBody String parameter){
+        ticketItemService.verifyTickets(parameter);
+    }
+
 }

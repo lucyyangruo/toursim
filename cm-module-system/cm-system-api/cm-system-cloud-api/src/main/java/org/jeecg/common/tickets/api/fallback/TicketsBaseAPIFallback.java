@@ -23,4 +23,14 @@ public class TicketsBaseAPIFallback implements ITicketsBaseAPI {
     public void pushTodayTicketsToGates() {
 
     }
+
+    @Override
+    public void verifyTicketsOne(String parameter) {
+
+    }
+
+    @Override
+    public void verifyTicketsTwo(String parameter) {
+
+    }
 }

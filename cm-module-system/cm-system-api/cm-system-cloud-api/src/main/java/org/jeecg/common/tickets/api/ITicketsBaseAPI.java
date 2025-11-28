@@ -6,6 +6,7 @@ import org.jeecg.common.tickets.api.factory.TicketsBaseAPIFallbackFactory;
 import org.springframework.cloud.openfeign.FeignClient;
 import org.springframework.stereotype.Component;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 
 /**
@@ -20,4 +21,9 @@ public interface ITicketsBaseAPI {
     @GetMapping(value = "/tickets/api/ticket/pushTodayTicketsToGates")
     void pushTodayTicketsToGates();
 
+    @PostMapping(value = "/tickets/api/ticket/verifyTicketsOne")
+    void verifyTicketsOne(@RequestBody String parameter);
+
+    @PostMapping(value = "/tickets/api/ticket/verifyTicketsTwo")
+    void verifyTicketsTwo(@RequestBody String parameter);
 }

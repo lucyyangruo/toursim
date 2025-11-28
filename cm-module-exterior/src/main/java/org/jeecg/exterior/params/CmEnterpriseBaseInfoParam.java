@@ -2,6 +2,7 @@ package org.jeecg.exterior.params;
 
 import lombok.Data;
 import javax.validation.constraints.NotNull;
+import javax.validation.constraints.Pattern;
 
 /**
  * 企业基本信息
@@ -34,6 +35,7 @@ public class CmEnterpriseBaseInfoParam {
     private String idValidateEnd;
     //法人手机号码
     @NotNull(message = "法人手机号码不能为空")
+    @Pattern(regexp = "^1[3-9]\\d{9}$", message = "请输入正确的手机号码")
     private String legalPersonPhone;
     //省市地区码
     private String addressCode;

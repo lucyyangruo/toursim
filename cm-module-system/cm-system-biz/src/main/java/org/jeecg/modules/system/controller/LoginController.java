@@ -1089,6 +1089,7 @@ public class LoginController {
 		Result<JSONObject> result = new Result<JSONObject>();
 		String username = appWxModel.getUsername();
 		String password = appWxModel.getPassword();
+		String openId = appWxModel.getOpenId();
 		if(isLoginFailOvertimes(username)){
 			return result.error500("该用户登录失败次数过多，请于10分钟后再次登录！");
 		}
@@ -1170,7 +1171,6 @@ public class LoginController {
 			// update-end--Author:wangshuai Date:20200805 for：如果用戶为选择部门，数据库为存在上一次登录部门，则取一条存进去
 			obj.put("multi_depart", 2);
 		}
-
 
 		result.setResult(obj);
 		result.success("登录成功");

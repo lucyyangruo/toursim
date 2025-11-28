@@ -13,6 +13,7 @@ import org.jeecg.tickets.view.DHProperties;
 import java.io.File;
 import java.io.UnsupportedEncodingException;
 import java.util.ArrayList;
+import java.util.Calendar;
 import java.util.HashMap;
 import java.util.List;
 
@@ -28,6 +29,8 @@ public class DaHuaSDK {
     public static final NetSDKLib netSdk = NetSDKLib.NETSDK_INSTANCE;
 
     private static NetSDKLib.LLong lFindeHandle = new NetSDKLib.LLong(0);
+
+    private static List<String> lastUserIds = new ArrayList<>();
 
     /**
      * 添加用户
@@ -239,7 +242,7 @@ public class DaHuaSDK {
         }
     }
 
-    private static String printRecord(NetSDKLib.NET_RECORDSET_ACCESS_CTL_CARDREC record) {
+    private static void printRecord(NetSDKLib.NET_RECORDSET_ACCESS_CTL_CARDREC record) {
         try {
             System.out.println("刷卡时间:" + record.stuTime.toStringTime()
                     + "\n" + "卡号:" + new String(record.szCitizenIDNo).trim()
@@ -256,12 +259,17 @@ public class DaHuaSDK {
                     + "\n" + "工种名称:" + new String(record.szWorkerTypeName, "GBK").trim()
             );
             if (record.bStatus == 1) {
-                return new String(record.szUserID).trim();
+                String userId = new String(record.szUserID).trim();
+                if (userId != null && !userId.isEmpty()) {
+                    if (!lastUserIds.contains(userId)) {
+                        lastUserIds.add(userId);
+                    }
+                }
             }
+
         }catch(UnsupportedEncodingException e) {
             System.err.println("...UnsupportedEncodingException...");
         }
-        return "";
     }
 
     private static void findRecordClose() {
@@ -276,9 +284,13 @@ public class DaHuaSDK {
      */
     public static void queryRecordByTime() {
         final NetSDKLib.FIND_RECORD_ACCESSCTLCARDREC_CONDITION_EX  queryCondition = new NetSDKLib.FIND_RECORD_ACCESSCTLCARDREC_CONDITION_EX();
+        Calendar calendar = Calendar.getInstance();
+        int year = calendar.get(Calendar.YEAR);
+        int month = calendar.get(Calendar.MONTH) + 1;
+        int day = calendar.get(Calendar.DAY_OF_MONTH);
         queryCondition.bTimeEnable = 1;
-        queryCondition.stStartTime.setTime(2025, 11, 27, 15, 40, 20);
-        queryCondition.stEndTime.setTime(2025, 11, 27, 16, 59, 59);
+        queryCondition.stStartTime.setTime(year, month, 27, 00, 00, 00);
+        queryCondition.stEndTime.setTime(year, month, 27, 23, 59, 59);
 
         queryAccessRecord(queryCondition);
     }
@@ -324,4 +336,10 @@ public class DaHuaSDK {
         }
     }
 
+    public static List<String> queryVerifyUserIds() {
+        return lastUserIds;
+    }
+    public static void clearLastUserIds() {
+        lastUserIds.clear();
+    }
 }

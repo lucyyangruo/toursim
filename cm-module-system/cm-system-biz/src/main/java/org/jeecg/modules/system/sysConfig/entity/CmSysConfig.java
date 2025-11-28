@@ -91,4 +91,6 @@ public class CmSysConfig implements Serializable {
     private String pageType;
     @ApiModelProperty(value = "跳转来源(wx,h5)")
     private String pageSource;
+    @ApiModelProperty(value = "显示/隐藏")
+    private String showFlag;
 }

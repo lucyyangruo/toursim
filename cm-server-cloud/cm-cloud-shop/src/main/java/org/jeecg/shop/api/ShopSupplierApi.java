@@ -101,21 +101,6 @@ public class ShopSupplierApi {
         return Result.OK(cmMainCategoryService.list());
     }
 
-    @ApiOperation(value="2. 入驻审核进度")
-    @GetMapping(value = "/entryProgress")
-    public Result<JSONObject> entryProgress() {
-        JSONObject jsonObject = new JSONObject();
-        LoginUser sysUser = (LoginUser) SecurityUtils.getSubject().getPrincipal();
-        CmShopSupplier supplier = cmShopSupplierService.getById(sysUser.getId());
-        if (oConvertUtils.isEmpty(supplier)) {
-            return Result.error("未申请商户入驻");
-        }
-        Map<String, String> statusTypeMap = sysBaseAPI.queryDictItemsByCode("cm_shop_status").stream().collect(Collectors.toMap(DictModel::getValue, DictModel::getText));
-        jsonObject = (JSONObject) JSON.toJSON(supplier);
-        jsonObject.put("status_dictText", statusTypeMap.get(supplier.getStatus()));
-        return Result.OK(jsonObject);
-    }
-
     @PostMapping(value = "/addShopProduct")
     @ApiOperation(value = "20. 发布商品")
     public Result<String> addShopProduct(@Valid @RequestBody CmShopProductParam productParam) {

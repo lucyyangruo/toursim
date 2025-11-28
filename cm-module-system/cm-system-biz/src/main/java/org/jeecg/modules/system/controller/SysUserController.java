@@ -23,6 +23,7 @@ import org.jeecg.common.modules.redis.client.JeecgRedisClient;
 import org.jeecg.common.shop.api.IShopBaseAPI;
 import org.jeecg.common.system.query.QueryGenerator;
 import org.jeecg.common.system.util.JwtUtil;
+import org.jeecg.common.system.vo.CmShopUserModel;
 import org.jeecg.common.system.vo.LoginUser;
 import org.jeecg.common.util.*;
 import org.jeecg.config.mybatis.MybatisPlusSaasConfig;
@@ -34,6 +35,7 @@ import org.jeecg.modules.system.service.*;
 import org.jeecg.modules.system.service.impl.SysBaseApiImpl;
 import org.jeecg.modules.system.sysConfig.entity.CmSysConfig;
 import org.jeecg.modules.system.sysConfig.service.ICmSysConfigService;
+import org.jeecg.modules.system.util.AppWxUtils;
 import org.jeecg.modules.system.vo.SysDepartUsersVO;
 import org.jeecg.modules.system.vo.SysUserRoleVO;
 import org.jeecg.modules.system.vo.lowapp.DepartAndUserInfo;
@@ -999,6 +1001,7 @@ public class SysUserController {
     public Result<JSONObject> userRegister(@RequestBody JSONObject jsonObject, SysUser user) {
         Result<JSONObject> result = new Result<JSONObject>();
         String phone = jsonObject.getString("phone");
+        String openId = jsonObject.getString("openId");
         String smscode = jsonObject.getString("smscode");
 
         //获取redis验证吗
@@ -1037,6 +1040,10 @@ public class SysUserController {
                 return result;
             }
         }
+        CmShopUserModel userModel = AppWxUtils.getUserByOpenId(openId);
+        if (oConvertUtils.isNotEmpty(userModel)){
+            return Result.error("用户openID已被绑定");
+        }
 
 //        if (captchaLogin == null) {
 //            result.setMessage("手机验证码失效，请重新获取");
@@ -1068,6 +1075,12 @@ public class SysUserController {
             user.setDelFlag(CommonConstant.DEL_FLAG_0);
             user.setActivitiSync(CommonConstant.ACT_SYNC_1);
             sysUserService.addUserWithRole(user, "ee8626f80f7c2619917b6236f3a7f02b");//默认临时角色 test
+            CmShopUserModel um = new CmShopUserModel();
+            um.setId(user.getId());
+            um.setNickname(realname);
+            um.setMobile(phone);
+            um.setOpenId(openId);
+            shopBaseAPI.addShopUser(um);
             //清空redis验证码
             redisTemplate.delete(String.format(CommonConstant.WX_CAPTCHA_DATA,phone));
             result.success("注册成功");
@@ -1950,6 +1963,7 @@ public class SysUserController {
         JSONObject jo = new JSONObject();
         LambdaQueryWrapper<CmSysConfig> queryWrapper = new LambdaQueryWrapper<CmSysConfig>()
                 .eq(CmSysConfig::getRoleFlag, oConvertUtils.isEmpty(roleFlag) ? CommonConstant.ROLE_FLAG_NOT_LOGIN_USER : roleFlag)
+                .eq(CmSysConfig::getShowFlag, CommonConstant.SHOW_FLAG_NO)
                 .orderByAsc(CmSysConfig::getOrderNum);
         List<CmSysConfig> configList = sysConfigService.list(queryWrapper);
         Map<String, Object> tabMap = createTabMap(configList);

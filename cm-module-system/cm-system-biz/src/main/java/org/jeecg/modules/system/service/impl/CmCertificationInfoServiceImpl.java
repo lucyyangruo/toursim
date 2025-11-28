@@ -95,15 +95,24 @@ public class CmCertificationInfoServiceImpl extends ServiceImpl<CmCertificationI
 
     @Override
     public void saveInfo(CmCertificationInfo cmCertificationInfo) {
+        LoginUser user = (LoginUser) SecurityUtils.getSubject().getPrincipal();
         CmCertificationInfo ci = cmCertificationInfoMapper.selectOne(new LambdaQueryWrapper<CmCertificationInfo>().eq(CmCertificationInfo::getStoreType, 3));
         if (null != ci){
             if (ci.getStoreType().equals(cmCertificationInfo.getStoreType()))
             throw new RuntimeException("系统中已存在该平台数据");
         }
+        CmCertificationInfo certificationInfo = cmCertificationInfoMapper.selectOne(new LambdaQueryWrapper<CmCertificationInfo>()
+                .eq(CmCertificationInfo::getStoreType, cmCertificationInfo.getStoreType())
+                .eq(CmCertificationInfo::getCreateBy, user.getUsername())
+                .ne(CmCertificationInfo::getState, 20));
+        if (null != certificationInfo){
+            if ("01".equals(certificationInfo.getState()) || "10".equals(certificationInfo.getState())){
+                throw new RuntimeException("已存在认证信息，不可重复提交");
+            }
+        }
         cmCertificationInfo.setId(IdWorker.getIdStr());
         cmCertificationInfo.setDelFlag(CommonConstant.DEL_FLAG_0);
         cmCertificationInfo.setState(CommonConstant.STATE_DEFAULT);
-        LoginUser user = (LoginUser) SecurityUtils.getSubject().getPrincipal();
         cmCertificationInfo.setCreateBy(user.getUsername());
         cmCertificationInfoMapper.saveInfo(cmCertificationInfo);
     }
