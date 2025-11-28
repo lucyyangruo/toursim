@@ -234,7 +234,7 @@ public class DaHuaSDK {
         }
     }
 
-    private static void printRecord(NetSDKLib.NET_RECORDSET_ACCESS_CTL_CARDREC record) {
+    private static String printRecord(NetSDKLib.NET_RECORDSET_ACCESS_CTL_CARDREC record) {
         try {
             System.out.println("刷卡时间:" + record.stuTime.toStringTime()
                     + "\n" + "卡号:" + new String(record.szCitizenIDNo).trim()
@@ -250,9 +250,13 @@ public class DaHuaSDK {
                     + "\n" + "施工单位全称:" + new String(record.szBuilderName, "GBK").trim()
                     + "\n" + "工种名称:" + new String(record.szWorkerTypeName, "GBK").trim()
             );
+            if (record.bStatus == 1) {
+                return new String(record.szUserID).trim();
+            }
         }catch(UnsupportedEncodingException e) {
             System.err.println("...UnsupportedEncodingException...");
         }
+        return "";
     }
 
     private static void findRecordClose() {

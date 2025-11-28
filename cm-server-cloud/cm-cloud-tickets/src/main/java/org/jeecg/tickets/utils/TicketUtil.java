@@ -181,7 +181,7 @@ public class TicketUtil {
                             if (LocalDate.now().equals(order.getVerificationDate().toInstant().atZone(ZoneId.systemDefault()).toLocalDate())) {
                                 TicketItem item =  new TicketItem();
                                 item.setUserId(order.getUserId());
-                                item.setTicketName(order.getTicketName() + "(" + RandomUtils.nextInt() + ")");
+                                item.setTicketName(order.getUserId());
                                 item.setIdentityCode(order.getIdentityCode());
                                 DaHuaSDK.sendTicket(item,daHuaSDK);
                             }

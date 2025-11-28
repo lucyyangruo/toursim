@@ -133,6 +133,7 @@ public class ShiroConfig {
         filterChainDefinitionMap.put("/cmEnterprise/guaranteeConsumeNotify", "anon");
         filterChainDefinitionMap.put("/cmEnterprise/prepaidCardPayResultHandle", "anon");
         filterChainDefinitionMap.put("/shop/cmShopUser/rechargeResultHandle", "anon");
+        filterChainDefinitionMap.put("/shop/cmShopUser/editShopUser", "anon");
         filterChainDefinitionMap.put("/shop/shopSetting/list", "anon");
         filterChainDefinitionMap.put("/cmEnterprise/memberInfoSupplementCallback", "anon");
         filterChainDefinitionMap.put("/sys/system/cmCertificationInfo/memberInfoSupplementCallback", "anon");

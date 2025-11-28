@@ -14,8 +14,11 @@ import org.springframework.stereotype.Service;
 import org.springframework.util.CollectionUtils;
 
 import javax.annotation.Resource;
+import java.io.UnsupportedEncodingException;
 import java.security.SecureRandom;
 import java.util.List;
+
+import static com.netsdk.lib.Utils.getOsPrefix;
 
 @Service
 public class TicketItemService {
@@ -62,8 +65,8 @@ public class TicketItemService {
         if (!CollectionUtils.isEmpty(ticketItemList)){
             for (TicketItem ticketItem:ticketItemList) {
                 TicketItem item =  new TicketItem();
+                item.setTicketName(ticketItem.getUserId());
                 item.setUserId(ticketItem.getUserId());
-                item.setTicketName(ticketItem.getTicketName() + "(" + RandomUtils.nextInt() + ")");
                 item.setIdentityCode(ticketItem.getIdentityCode());
                 DHTest test = BeanUtil.copyProperties(daHuaConfig, DHTest.class);;
                 DaHuaSDK.sendTicket(item,test);
@@ -71,3 +74,6 @@ public class TicketItemService {
         }
     }
 }
+
+
+
