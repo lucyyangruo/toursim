@@ -21,8 +21,11 @@
         select * from cm_demand_supply_market
         <where>
             del_flag = '0'
-            <if test="market.title = null and market.title != ''">
+            <if test="market.title != null and market.title != ''">
                 and title like concat('%',#{market.title},'%')
+            </if>
+            <if test="market.createBy != null and market.createBy != ''">
+                and create_by like concat('%',#{market.createBy},'%')
             </if>
         </where>
         order by create_time desc
