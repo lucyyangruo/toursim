@@ -11,8 +11,10 @@ import javax.servlet.http.HttpServletRequest;
 import javax.servlet.http.HttpServletResponse;
 
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
+import org.apache.shiro.SecurityUtils;
 import org.jeecg.common.api.vo.Result;
 import org.jeecg.common.system.query.QueryGenerator;
+import org.jeecg.common.system.vo.LoginUser;
 import org.jeecg.common.util.oConvertUtils;
 import org.jeecg.shop.entity.CmShopUser;
 import org.jeecg.shop.entity.ShopUserBalance;
@@ -85,7 +87,26 @@ public class ShopUserBalanceController extends JeecgController<ShopUserBalance, 
 		});
 		return Result.OK(pageList);
 	}
-
+	 @ApiOperation(value="当前登录用户余额明细-分页列表查询", notes="用户余额明细-分页列表查询")
+	 @GetMapping(value = "/getCurrentUserBalanceRecord")
+	 public Result<IPage<ShopUserBalance>> getCurrentUserBalanceRecord(ShopUserBalance shopUserBalance,
+														 @RequestParam(name="pageNo", defaultValue="1") Integer pageNo,
+														 @RequestParam(name="pageSize", defaultValue="10") Integer pageSize,
+														 HttpServletRequest req) {
+		 //获取当前登录用户
+		 LoginUser sysUser = (LoginUser) SecurityUtils.getSubject().getPrincipal();
+		 shopUserBalance.setUserId(sysUser.getId());
+		 //条件查询
+		 QueryWrapper<ShopUserBalance> queryWrapper = QueryGenerator.initQueryWrapper(shopUserBalance, req.getParameterMap());
+		 Page<ShopUserBalance> page = new Page<ShopUserBalance>(pageNo, pageSize);
+		 IPage<ShopUserBalance> pageList = shopUserBalanceService.page(page, queryWrapper);
+		 pageList.getRecords().forEach(item -> {
+			 CmShopUser user = cmShopUserService.getById(sysUser.getId());
+			 item.setName(user.getNickname());
+			 item.setWxtx(user.getAvatarurl());
+		 });
+		 return Result.OK(pageList);
+	 }
 	/**
 	 *   添加
 	 *

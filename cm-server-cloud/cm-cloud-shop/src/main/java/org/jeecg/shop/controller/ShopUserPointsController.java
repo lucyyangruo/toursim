@@ -12,9 +12,11 @@ import javax.servlet.http.HttpServletResponse;
 
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import org.apache.commons.lang.StringUtils;
+import org.apache.shiro.SecurityUtils;
 import org.jeecg.common.api.vo.Result;
 import org.jeecg.common.constant.SymbolConstant;
 import org.jeecg.common.system.query.QueryGenerator;
+import org.jeecg.common.system.vo.LoginUser;
 import org.jeecg.common.util.CommonUtils;
 import org.jeecg.common.util.oConvertUtils;
 import org.jeecg.shop.entity.CmShopUser;
@@ -82,6 +84,25 @@ public class ShopUserPointsController extends JeecgController<ShopUserPoints, IS
 			LambdaQueryWrapper<CmShopUser> userQueryWrapper = new LambdaQueryWrapper<>();
 			userQueryWrapper.eq(CmShopUser::getId,item.getUserId());
 			CmShopUser user = cmShopUserService.getOne(userQueryWrapper);
+			item.setName(user.getNickname());
+			item.setWxtx(user.getAvatarurl());
+		});
+		return Result.OK(pageList);
+	}
+	@ApiOperation(value="当前登录用户积分变动记录-分页列表查询", notes="用户积分变动记录-分页列表查询")
+	@GetMapping(value = "/getCurrentUserPointsRecord")
+	public Result<IPage<ShopUserPoints>> getCurrentUserPointsRecord(ShopUserPoints shopUserPoints,
+								   @RequestParam(name="pageNo", defaultValue="1") Integer pageNo,
+								   @RequestParam(name="pageSize", defaultValue="10") Integer pageSize,
+								   HttpServletRequest req) {
+		//获取当前登录用户
+		LoginUser sysUser = (LoginUser) SecurityUtils.getSubject().getPrincipal();
+		shopUserPoints.setUserId(sysUser.getId());
+		QueryWrapper<ShopUserPoints> queryWrapper = QueryGenerator.initQueryWrapper(shopUserPoints, req.getParameterMap());
+		Page<ShopUserPoints> page = new Page<ShopUserPoints>(pageNo, pageSize);
+		IPage<ShopUserPoints> pageList = shopUserPointsService.page(page, queryWrapper);
+		pageList.getRecords().forEach(item -> {
+			CmShopUser user = cmShopUserService.getById(sysUser.getId());
 			item.setName(user.getNickname());
 			item.setWxtx(user.getAvatarurl());
 		});
