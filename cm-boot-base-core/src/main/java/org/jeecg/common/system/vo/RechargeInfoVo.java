@@ -25,10 +25,4 @@ public class RechargeInfoVo {
     @ApiModelProperty(value = "充值金额",required = true)
     @NotBlank(message = "充值金额不能为空！")
     private String rechargeAmount;
-
-    /*
-    用户Id
-     */
-    private String openId;
-
 }

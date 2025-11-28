@@ -1,6 +1,7 @@
 package org.jeecg.shop.controller;
 
 import com.alibaba.druid.util.StringUtils;
+import com.alibaba.fastjson.JSON;
 import com.alibaba.fastjson.JSONObject;
 import org.apache.shiro.SecurityUtils;
 import org.jeecg.common.api.vo.Result;
@@ -254,14 +255,28 @@ public class CmEnterpriseController {
     }
 
     /**
-     * 获取通联支付充值链接
+     * 获取通联支付充值信息
      * @param rechargeInfoVo
      * @return
      */
-    @PostMapping(value = "/getRechargeUrl")
-    public Result getRechargeUrl(@RequestBody RechargeInfoVo rechargeInfoVo){
-        String rechargeUrl = paymentApi.getRechargeUrl(rechargeInfoVo);
-        return Result.OK("获取二维码成功!", rechargeUrl);
+    @PostMapping(value = "/getRechargeInfo")
+    public Result getRechargeInfo(@RequestBody RechargeInfoVo rechargeInfoVo){
+        //构建通联支付KA客户版充值相关参数 参考文档 https://prodoc.allinpay.com/doc/1516/
+        CmRechargeRequestParam rechargeRequestParam = cmShopUserService.buildRechargeRequestParams(rechargeInfoVo);
+        //调用充值申请接口
+        CmRechargeRequestVo cmRechargeRequestVo = paymentApi.rechargeRequest(rechargeRequestParam);
+        // 解析响应中的信息
+        if (cmRechargeRequestVo == null || cmRechargeRequestVo.getChnlFrontParamInfo() == null) {
+            throw new RuntimeException("支付接口未返回信息");
+        }
+        // 将渠道参数信息JSON字符串解析为实体类
+        ChnlFrontParamInfo chnlFrontParamInfo = JSON.parseObject(cmRechargeRequestVo.getChnlFrontParamInfo(),ChnlFrontParamInfo.class);
+        if (chnlFrontParamInfo == null || chnlFrontParamInfo.getChnlPayInfo() == null) {
+            throw new RuntimeException("解析支付信息失败");
+        }
+        //将支付信息转换为对象形式返回
+        JSONObject cashierJson = JSONObject.parseObject(chnlFrontParamInfo.getChnlPayInfo());
+        return Result.OK("获取支付信息成功!", cashierJson);
     }
 
     /**

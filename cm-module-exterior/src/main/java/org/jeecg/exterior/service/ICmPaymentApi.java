@@ -22,6 +22,4 @@ public interface ICmPaymentApi {
     CmRechargeRequestVo rechargeRequest(CmRechargeRequestParam param);
     //退款申请
     CmRefundRequestVo refundRequest(CmRefundRequestParam param);
-    //获取充值二维码链接
-    String getRechargeUrl(RechargeInfoVo rechargeInfoVo);
 }

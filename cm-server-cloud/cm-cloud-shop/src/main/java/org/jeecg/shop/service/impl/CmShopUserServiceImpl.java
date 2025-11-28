@@ -240,6 +240,73 @@ public class CmShopUserServiceImpl extends ServiceImpl<CmShopUserMapper, CmShopU
 
     }
 
+    /*
+    构建通联支付KA客户版充值相关参数 参考文档 https://prodoc.allinpay.com/doc/1516/
+     */
+    @Override
+    public CmRechargeRequestParam buildRechargeRequestParams(RechargeInfoVo rechargeInfoVo) {
+        // 1. 校验输入参数合法性
+        if (rechargeInfoVo == null || rechargeInfoVo.getRechargeAmount() == null || rechargeInfoVo.getRechargeAmount().trim().isEmpty()) {
+            throw new RuntimeException("充值金额不能为空");
+        }
+        // 2. 将前端传入的元单位金额转换为分单位（解决浮点数精度问题）
+        Long amountInFen;
+        try {
+            // 使用BigDecimal处理高精度计算，避免0.1元转分出现0.999...的问题
+            BigDecimal yuanAmount = new BigDecimal(rechargeInfoVo.getRechargeAmount());
+            // 元 * 100 转为分，四舍五入取整
+            amountInFen = yuanAmount.multiply(new BigDecimal("100")).longValue();
+        } catch (NumberFormatException e) {
+            throw new RuntimeException("充值金额格式错误，必须为数字", e);
+        }
+
+        // 校验转换后的金额有效性（最小0.01元=1分）
+        if (amountInFen < 1) {
+            throw new RuntimeException("充值金额不能小于0.01元");
+        }
+
+        // 3. 构建充值请求参数对象
+        CmRechargeRequestParam requestParam = new CmRechargeRequestParam();
+        // 收款方标识：固定为平台B2C账户（根据接口文档要求）
+        requestParam.setReceiverSignNum("#yunBizUserId_B2C#");
+        // 账户类型：01表示簿记账户（接口文档规定，当receiverSignNum为固定值时必填）
+        requestParam.setPlatAcctType("01");
+        // 后台通知地址：支付结果异步回调接口
+        requestParam.setRespUrl(shopConfigService.getConfigByType("recharge_resp_url").getContext());
+        // 付款人会员编号：商户系统中的付款用户唯一标识
+        //获取当前用户
+        LoginUser sysUser = (LoginUser) SecurityUtils.getSubject().getPrincipal();
+        requestParam.setSignNum(sysUser.getId());
+        // 订单金额：单位分（订单金额=支付金额+营销金额，此处无营销金额，与支付金额一致）
+        requestParam.setOrderAmount(amountInFen);
+        //支付金额
+        requestParam.setPayAmount(amountInFen);
+        //营销金额
+        requestParam.setPromotionAmount(0L);
+        // 是否处理渠道手续费：0=不处理（仅对账户类型09有效，此处为01可不处理）
+        requestParam.setIsHandleChannelFee("0");
+        // 商品名称：快捷支付/H5收银台等场景必填
+        requestParam.setGoodsName("会员账户充值");
+        // 商品描述：补充说明充值用途
+        requestParam.setGoodsDesc("平台会员账户充值，可用于购买平台商品");
+        // 支付模式配置 微信小程序支付（字符串形式的JSON）
+        JSONObject payMode = new JSONObject();
+        //微信正扫
+        //        payMode.put("SCAN_WEIXIN","");
+        // 构建参数Map
+        Map<String, Object> wechatParams = new HashMap<>();
+        //获取当前登录用户
+        CmShopUser user = this.getById(sysUser.getId());
+        wechatParams.put("acct", user.getOpenId());
+        wechatParams.put("limitPay","no_credit");
+        // 转换为JSON字符串
+        String wechatJson = new JSONObject(wechatParams).toString();
+        // 放入支付模式
+        payMode.put("WECHATPAY_MINIPROGRAM", wechatJson);
+        requestParam.setPayMode(payMode);
+        return requestParam;
+    }
+
     /**
      * 为小程序个人中心用户信息赋值
      * @param userId
