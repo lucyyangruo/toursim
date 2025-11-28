@@ -26,7 +26,19 @@
         </where>
         ORDER BY create_time desc
     </select>
-
+    <select id="getMineDemand" resultType="org.jeecg.demand.entity.CmDemandDemand">
+        SELECT * FROM cm_demand_demand
+        <where>
+             del_flag = '0' and PUBLISHER = #{userId}
+            <if test="demand.activityId != null and demand.activityId != null">
+                and activity_id = #{demand.activityId}
+            </if>
+            <if test="demand.demandTitle != null and demand.demandTitle != null">
+                and demand_title like concat('%',#{demand.demandTitle},'%')
+            </if>
+        </where>
+        ORDER BY create_time desc
+    </select>
     <select id="getList" resultType="org.jeecg.demand.params.CmDemandDemandParam">
         SELECT
             d.*,

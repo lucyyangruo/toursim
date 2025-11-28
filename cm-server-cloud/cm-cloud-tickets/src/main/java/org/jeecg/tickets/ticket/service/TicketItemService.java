@@ -9,7 +9,7 @@ import org.jeecg.tickets.config.DaHuaConfig;
 import org.jeecg.tickets.lib.DaHuaSDK;
 import org.jeecg.tickets.ticket.entity.TicketItem;
 import org.jeecg.tickets.ticket.mapper.TicketItemMapper;
-import org.jeecg.tickets.view.DHTest;
+import org.jeecg.tickets.view.DHProperties;
 import org.springframework.stereotype.Service;
 import org.springframework.util.CollectionUtils;
 
@@ -68,8 +68,8 @@ public class TicketItemService {
                 item.setTicketName(ticketItem.getUserId());
                 item.setUserId(ticketItem.getUserId());
                 item.setIdentityCode(ticketItem.getIdentityCode());
-                DHTest test = BeanUtil.copyProperties(daHuaConfig, DHTest.class);;
-                DaHuaSDK.sendTicket(item,test);
+                DaHuaSDK.sendTicket(item,new DHProperties("cm.dnsall.cn",52121,"admin","admin123"));
+                DaHuaSDK.sendTicket(item,new DHProperties("cm.dnsall.cn",52122,"admin","admin123"));
             }
         }
     }

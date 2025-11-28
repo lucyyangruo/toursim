@@ -162,7 +162,16 @@ public class SupplyMarketApi {
     ) {
         return cmDemandDemandMarketService.getAppDemandList(cmDemandSupplyMarket, pageNo, pageSize, supplyType);
     }
-
+//    /**
+//     * 个人中心我的供应
+//     */
+//    @ApiOperation(value="个人中心我的供应", notes="个人中心我的供应")
+//    @GetMapping(value = "/getMineSupply")
+//    public Result<IPage<CmDemandSupplyMarket>> getMineSupply(             CmDemandSupplyMarket cmDemandSupplyMarket,
+//                                                                          @RequestParam(name = "pageNo", defaultValue = "1") Integer pageNo,
+//                                                                          @RequestParam(name = "pageSize", defaultValue = "10") Integer pageSize, String supplyType) {
+//        return Result.OK(supplyMarketService.getMineSupply(cmDemandSupplyMarket, pageNo,pageSize,supplyType));
+//    }
 
 
 }

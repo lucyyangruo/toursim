@@ -18,7 +18,7 @@ import org.jeecg.tickets.ticket.service.TicketOrderService;
 import org.jeecg.tickets.ticket.service.TicketVerificationService;
 import org.jeecg.tickets.utils.DHUtils;
 import org.jeecg.tickets.utils.TicketUtil;
-import org.jeecg.tickets.view.DHTest;
+import org.jeecg.tickets.view.DHProperties;
 import org.jeecg.tickets.view.PayResult;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -86,7 +86,7 @@ public class UnAuthApi extends TicketsApi {
             order.setTraceCode(payResult.getRespTraceNum());
 
             ticketOrderService.updateStatus(order);
-            TicketUtil.genTicket(order,null);
+            TicketUtil.genTicket(order);
         }
         return new HashMap<>();
     }
@@ -102,7 +102,7 @@ public class UnAuthApi extends TicketsApi {
             TicketOrder order = ticketOrderService.getOrderByCode(orderCode);
             order.setOrderStatus(1);
             ticketOrderService.updateStatus(order);
-            TicketUtil.genTicket(order,BeanUtil.copyProperties(daHuaConfig, DHTest.class));
+            TicketUtil.genTicket(order);
         }
         return "success";
     }
@@ -114,7 +114,7 @@ public class UnAuthApi extends TicketsApi {
      */
     @RequestMapping("/addDhUser")
     @IgnoreAuth
-    public Map<String,Object> addDhUser(@RequestBody DHTest test){
+    public Map<String,Object> addDhUser(@RequestBody DHProperties test){
        TicketItem item =  new TicketItem();
        item.setUserId(test.getUserInfo().getUserId());
        item.setTicketName(test.getUserInfo().getUserName());
@@ -130,7 +130,7 @@ public class UnAuthApi extends TicketsApi {
      */
     @RequestMapping("/removeDhUser")
     @IgnoreAuth
-    public Map<String,Object> removeDhUser(@RequestBody DHTest test){
+    public Map<String,Object> removeDhUser(@RequestBody DHProperties test){
         TicketItem item =  new TicketItem();
         item.setUserId(test.getUserInfo().getUserId());
         DaHuaSDK.removeDhUser(item,test);

@@ -428,4 +428,12 @@ public class CmDemandDemandServiceImpl extends ServiceImpl<CmDemandDemandMapper,
         return Result.ok(demandList);
     }
 
+    @Override
+    public IPage<CmDemandDemand> getMineDemand(CmDemandDemand cmDemandDemand, Integer pageNo, Integer pageSize) {
+        UserTokenContext.setToken(TokenUtils.getTemporaryToken());
+        LoginUser user = (LoginUser) SecurityUtils.getSubject().getPrincipal();
+        Page<CmDemandSupplyMarket> page = new Page<>(pageNo, pageSize);
+        return this.baseMapper.getMineDemand(page, cmDemandDemand,user.getId());
+    }
+
 }

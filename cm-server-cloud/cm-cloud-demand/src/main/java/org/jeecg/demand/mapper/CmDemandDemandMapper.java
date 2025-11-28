@@ -60,4 +60,8 @@ public interface CmDemandDemandMapper extends BaseMapper<CmDemandDemand> {
      * 后台消息推送
      */
     List<CmDemandDemand> getUnfinishedDemandList();
+
+    IPage<CmDemandDemand> getMineDemand(@Param("page")Page<CmDemandSupplyMarket> page,
+                                        @Param("demand") CmDemandDemand cmDemandDemand,
+                                        @Param("userId") String userId);
 }

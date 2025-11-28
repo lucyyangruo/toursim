@@ -20,8 +20,7 @@ import org.jeecg.tickets.ticket.service.CombinedTicketService;
 import org.jeecg.tickets.ticket.service.TicketItemService;
 import org.jeecg.tickets.ticket.service.TicketStubService;
 import org.jeecg.tickets.ticket.service.TicketVerificationService;
-import org.jeecg.tickets.view.DHTest;
-import org.springframework.beans.BeanUtils;
+import org.jeecg.tickets.view.DHProperties;
 
 import java.security.SecureRandom;
 import java.time.LocalDate;
@@ -70,7 +69,7 @@ public class TicketUtil {
         return null;
     }
 
-    public static void genTicket(TicketOrder order,DHTest daHuaSDK) {
+    public static void genTicket(TicketOrder order) {
         switch (TicketCategory.getTicketCategory(order.getTicketCategory())) {
             case TRAFFIC:
             case SERVICE:
@@ -119,7 +118,10 @@ public class TicketUtil {
                     ScenicTicketService scenicTicketService = SpringContextUtils.getBean(ScenicTicketService.class);
                     ScenicTicketView scenicTicketView = scenicTicketService.detail(ticketItem.getTicketCode());
                     if ("1988521017515040769".equals(scenicTicketView.getScenicId())) {
-                       sendTicket(ticketItem);
+                        System.err.println("开始推送票据");
+                        DaHuaSDK.sendTicket(ticketItem,new DHProperties("cm.dnsall.cn",52121,"admin","admin123"));
+                        DaHuaSDK.sendTicket(ticketItem,new DHProperties("cm.dnsall.cn",52122,"admin","admin123"));
+                        System.err.println("结束推送票据");
                     }
                 }
 
@@ -183,7 +185,8 @@ public class TicketUtil {
                                 item.setUserId(order.getUserId());
                                 item.setTicketName(order.getUserId());
                                 item.setIdentityCode(order.getIdentityCode());
-                                DaHuaSDK.sendTicket(item,daHuaSDK);
+                                DaHuaSDK.sendTicket(item,new DHProperties("cm.dnsall.cn",52121,"admin","admin123"));
+                                DaHuaSDK.sendTicket(item,new DHProperties("cm.dnsall.cn",52122,"admin","admin123"));
                             }
                             break;
                         }

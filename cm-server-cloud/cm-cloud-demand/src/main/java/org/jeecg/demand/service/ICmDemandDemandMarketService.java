@@ -5,6 +5,7 @@ import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import org.jeecg.common.api.vo.Result;
 import org.jeecg.demand.entity.CmDemandDemandMarket;
 import com.baomidou.mybatisplus.extension.service.IService;
+import org.jeecg.demand.entity.CmDemandSupplyMarket;
 
 /**
  * @Description: cm_demand_demand_market
@@ -29,4 +30,7 @@ public interface ICmDemandDemandMarketService extends IService<CmDemandDemandMar
      * 详情
      */
     CmDemandDemandMarket getDemandDetail(String id);
+
+
+    IPage<CmDemandDemandMarket> getMineDemandMarket(CmDemandDemandMarket cmDemandDemandMarket, Integer pageNo, Integer pageSize);
 }

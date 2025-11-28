@@ -11,13 +11,13 @@ import org.jeecg.common.system.api.ISysBaseAPI;
 import org.jeecg.common.system.vo.LoginUser;
 import org.jeecg.common.util.DateUtils;
 import org.jeecg.config.shiro.IgnoreAuth;
-import org.jeecg.demand.entity.CmDemandActivity;
-import org.jeecg.demand.entity.CmDemandDemand;
-import org.jeecg.demand.entity.CmDemandSupplier;
+import org.jeecg.demand.entity.*;
 import org.jeecg.demand.service.ICmDemandActivityService;
+import org.jeecg.demand.service.ICmDemandDemandMarketService;
 import org.jeecg.demand.service.ICmDemandDemandService;
 import org.jeecg.demand.service.ICmDemandSupplierService;
 import org.jeecg.demand.service.impl.CmDemandDemandServiceImpl;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.web.bind.annotation.*;
 import javax.annotation.Resource;
@@ -46,6 +46,8 @@ public class DemandApi {
     private ICmDemandSupplierService supplierService;
     @Resource
     private ISysBaseAPI sysBaseAPI;
+    @Autowired
+    private ICmDemandDemandMarketService demandMarketService;
 
     /**
      * 新增需求
@@ -134,6 +136,26 @@ public class DemandApi {
     @GetMapping(value = "/getDemandSupplyCount")
     public Result<Map<String, Object>> getDemandSupplyCount() {
         return Result.OK(demandService.getDemandSupplyCount());
+    }
+    /**
+     * 个人中心我的需求
+     */
+    @ApiOperation(value="个人中心我的活动需求", notes="个人中心我的活动需求")
+    @GetMapping(value = "/getMineDemand")
+    public Result<IPage<CmDemandDemand>> getMineDemand(  CmDemandDemand cmDemandDemand,
+                                                       @RequestParam(name = "pageNo", defaultValue = "1") Integer pageNo,
+                                                       @RequestParam(name = "pageSize", defaultValue = "10") Integer pageSize) {
+        return Result.OK(demandService.getMineDemand(cmDemandDemand,pageNo,pageSize));
+    }
+    /**
+     * 个人中心我的需求
+     */
+    @ApiOperation(value="个人中心我的需求", notes="个人中心我发布的需求")
+    @GetMapping(value = "/getMineDemandMarket")
+    public Result<IPage<CmDemandDemandMarket>> getMineDemandMarket(CmDemandDemandMarket cmDemandDemandMarket,
+                                                             @RequestParam(name = "pageNo", defaultValue = "1") Integer pageNo,
+                                                             @RequestParam(name = "pageSize", defaultValue = "10") Integer pageSize) {
+        return Result.OK(demandMarketService.getMineDemandMarket(cmDemandDemandMarket,pageNo,pageSize));
     }
 
 }

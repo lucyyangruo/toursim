@@ -104,4 +104,6 @@ public interface ICmDemandDemandService extends IService<CmDemandDemand> {
      * 小程序消息推送
      */
     Result<?> miniDemandPushMsg();
+
+    IPage<CmDemandDemand> getMineDemand(CmDemandDemand cmDemandDemand, Integer pageNo, Integer pageSize);
 }

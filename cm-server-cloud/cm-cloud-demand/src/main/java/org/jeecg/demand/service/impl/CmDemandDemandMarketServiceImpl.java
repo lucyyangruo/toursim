@@ -2,11 +2,13 @@ package org.jeecg.demand.service.impl;
 
 import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
+import org.apache.shiro.SecurityUtils;
 import org.jeecg.common.api.vo.Result;
 import org.jeecg.common.config.mqtoken.UserTokenContext;
 import org.jeecg.common.constant.CommonConstant;
 import org.jeecg.common.system.api.ISysBaseAPI;
 import org.jeecg.common.system.vo.DictModel;
+import org.jeecg.common.system.vo.LoginUser;
 import org.jeecg.common.util.TokenUtils;
 import org.jeecg.demand.entity.CmDemandDemandMarket;
 import org.jeecg.demand.entity.CmDemandSupplyMarket;
@@ -84,4 +86,15 @@ public class CmDemandDemandMarketServiceImpl extends ServiceImpl<CmDemandDemandM
         market.setServiceType(sysBaseAPI.translateDict("service_type", market.getServiceType()));
         return market;
     }
+
+    @Override
+    public IPage<CmDemandDemandMarket> getMineDemandMarket(CmDemandDemandMarket cmDemandDemandMarket, Integer pageNo, Integer pageSize) {
+        UserTokenContext.setToken(TokenUtils.getTemporaryToken());
+        Page<CmDemandDemandMarket> page = new Page<>(pageNo, pageSize);
+        LoginUser user = (LoginUser) SecurityUtils.getSubject().getPrincipal();
+        page = this.baseMapper.getMineDemandMarket(page, cmDemandDemandMarket,user.getUsername());
+        return page;
+    }
+
+
 }

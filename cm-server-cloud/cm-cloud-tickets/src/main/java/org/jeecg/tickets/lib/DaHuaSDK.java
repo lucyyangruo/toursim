@@ -7,7 +7,8 @@ import com.sun.jna.Memory;
 import org.jeecg.tickets.ticket.entity.TicketItem;
 import org.jeecg.tickets.ticket.entity.USER_INFO;
 import org.jeecg.tickets.utils.DHUtils;
-import org.jeecg.tickets.view.DHTest;
+import org.jeecg.tickets.view.DHProperties;
+
 
 import java.io.File;
 import java.io.UnsupportedEncodingException;
@@ -31,22 +32,26 @@ public class DaHuaSDK {
     /**
      * 添加用户
      * @param ticketItem
-     * @param test
+     * @param properties
      * @return
      */
-    public static String sendTicket(TicketItem ticketItem, DHTest test) {
+    public static String sendTicket(TicketItem ticketItem, DHProperties properties) {
         HashMap<String,Object> map = new HashMap<>();
         LoginModule.init(DHUtils.getDefaultDisConnect(),DHUtils.getDefaultHaveReConnect());
-        Boolean b = LoginModule.login(test.getIp(), test.getPort(), test.getUser(), test.getPass());
+        Boolean b = LoginModule.login(properties.getIp(), properties.getPort(), properties.getUser(), properties.getPass());
         map.put("flag",b);
         NetSDKLib.LLong lFindHandle = null;
+        System.err.println(b);
         if (b){
+
             DHUtils.resetSecret();
             List<USER_INFO> userInfos = new ArrayList<>();
             USER_INFO userInfo = new USER_INFO();
-            userInfo.setUser(ticketItem.getUserId(),ticketItem.getTicketName(),ticketItem.getIdentityCode());
+            userInfo.setUser(ticketItem.getUserId(),"T_"+ticketItem.getUserId(),ticketItem.getIdentityCode());
             userInfos.add(userInfo);
+            System.err.println("开始推送用户");
             DHUtils.addUser(userInfos);
+            System.err.println("结束推送用户");
             LoginModule.logout();
         }
         return "";
@@ -307,7 +312,7 @@ public class DaHuaSDK {
      * @param test
      * @return
      */
-    public static void removeDhUser(TicketItem ticketItem, DHTest test) {
+    public static void removeDhUser(TicketItem ticketItem, DHProperties test) {
         HashMap<String,Object> map = new HashMap<>();
         LoginModule.init(DHUtils.getDefaultDisConnect(),DHUtils.getDefaultHaveReConnect());
         Boolean b = LoginModule.login(test.getIp(), test.getPort(), test.getUser(), test.getPass());

@@ -19,7 +19,6 @@ import org.jeecg.common.util.DateUtils;
 import org.jeecg.tickets.lib.DaHuaSDK;
 import org.jeecg.tickets.ticket.entity.TicketItem;
 import org.jeecg.tickets.ticket.entity.USER_INFO;
-import org.jeecg.tickets.view.DHTest;
 
 import javax.imageio.ImageIO;
 import javax.swing.*;
