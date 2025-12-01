@@ -52,9 +52,7 @@ public class DaHuaSDK {
             USER_INFO userInfo = new USER_INFO();
             userInfo.setUser(ticketItem.getUserId(),"T_"+ticketItem.getUserId(),ticketItem.getIdentityCode());
             userInfos.add(userInfo);
-            System.err.println("开始推送用户");
             DHUtils.addUser(userInfos);
-            System.err.println("结束推送用户");
             LoginModule.logout();
         }
         return "";
@@ -289,8 +287,8 @@ public class DaHuaSDK {
         int month = calendar.get(Calendar.MONTH) + 1;
         int day = calendar.get(Calendar.DAY_OF_MONTH);
         queryCondition.bTimeEnable = 1;
-        queryCondition.stStartTime.setTime(year, month, 27, 00, 00, 00);
-        queryCondition.stEndTime.setTime(year, month, 27, 23, 59, 59);
+        queryCondition.stStartTime.setTime(year, month, day, 00, 00, 00);
+        queryCondition.stEndTime.setTime(year, month, day, 23, 59, 59);
 
         queryAccessRecord(queryCondition);
     }

@@ -121,7 +121,6 @@ public class ShiroConfig {
         filterChainDefinitionMap.put("/basic/person/checkPersonOrRelative", "anon");
         filterChainDefinitionMap.put("/sys/api/getUserById", "anon");
 
-        filterChainDefinitionMap.put("/shopSupplierApi/queryLifeCircleSupplierList", "anon");
         filterChainDefinitionMap.put("/restaurantApi/queryPeripheryRestaurantList", "anon");
         filterChainDefinitionMap.put("/shopApi/queryHotShopList", "anon");
 

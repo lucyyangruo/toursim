@@ -17,4 +17,7 @@ public class DHProperties {
         this.user = user;
         this.pass = pass;
     }
+
+    public DHProperties() {
+    }
 }

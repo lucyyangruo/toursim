@@ -20,6 +20,7 @@ import org.jeecg.common.system.query.QueryGenerator;
 import org.jeecg.common.system.vo.DictModel;
 import org.jeecg.common.system.vo.LoginUser;
 import org.jeecg.common.util.oConvertUtils;
+import org.jeecg.config.shiro.IgnoreAuth;
 import org.jeecg.shop.constant.ShopConstant;
 import org.jeecg.shop.entity.*;
 import org.jeecg.shop.params.*;
@@ -656,7 +657,8 @@ public class ShopSupplierApi {
 
     @GetMapping("/queryLifeCircleSupplierList")
     @ApiOperation(value = "查询生活圈列表")
-    public Result<IPage<CmSupplierVo>> queryLifeCircleSupplierList(CmSupplierParam supplierParam) {
+    @IgnoreAuth
+    Result<IPage<CmSupplierVo>> queryLifeCircleSupplierList(CmSupplierParam supplierParam) {
         IPage<CmSupplierVo> supplierList = cmShopSupplierService.queryLifeCircleSupplierList(supplierParam);
         return Result.ok(supplierList);
     }
