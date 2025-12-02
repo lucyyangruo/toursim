@@ -1,0 +1,67 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="org.jeecg.tickets.scenic.mapper.ScenicDeviceMapper">
+    <select id="page" resultType="org.jeecg.tickets.scenic.entity.ScenicDevice">
+        select scenic_id scenicId, sn, device_name deviceName,
+               device_summary deviceSummary, device_brand deviceBrand, device_category deviceCategory,
+               device_position devicePosition, device_status deviceStatus
+        from cm_ticket_scenic_device
+        <where>
+            <if test="sn != null and sn!= ''">
+                AND sn LIKE CONCAT("%",#{sn},"%")
+            </if>
+            <if test="deviceName != null and deviceName!= ''">
+                AND device_name LIKE CONCAT("%",#{deviceName},"%")
+            </if>
+        <if test="scenicId != null and scenicId!= ''">
+                AND scenic_id  = #{scenicId}
+            </if>
+        </where>
+        LIMIT #{offset},#{pageSize}
+    </select>
+    <select id="count" resultType="Integer">
+        select COUNT(*)
+        from cm_ticket_scenic_device
+        <where>
+            <if test="sn != null and sn!= ''">
+                AND sn LIKE CONCAT("%",#{sn},"%")
+            </if>
+            <if test="deviceName != null and deviceName!= ''">
+                AND device_name LIKE CONCAT("%",#{deviceName},"%")
+            </if>
+            <if test="scenicId != null and scenicId!= ''">
+                AND scenic_id  = #{scenicId}
+            </if>
+        </where>
+    </select>
+    <insert id="save">
+        insert into cm_ticket_scenic_device (scenic_id, sn, device_name, device_summary, device_brand, device_category,
+                                             device_position, device_status)
+        VALUES (#{scenicDevice.scenicId},#{scenicDevice.sn},#{scenicDevice.deviceName},
+                #{scenicDevice.deviceSummary},#{scenicDevice.deviceBrand},#{scenicDevice.deviceCategory},
+                #{scenicDevice.devicePosition},#{scenicDevice.deviceStatus})
+    </insert>
+    <update id="edit">
+        UPDATE cm_ticket_scenic_device SET sn = #{scenicDevice.sn}
+        <if test="scenicDevice.deviceName != null and scenicDevice.deviceName != ''">
+            , device_name = #{scenicDevice.deviceName}
+        </if>
+        <if test="scenicDevice.deviceSummary != null and scenicDevice.deviceSummary != ''">
+            , device_summary = #{scenicDevice.deviceSummary}
+        </if>
+        <if test="scenicDevice.deviceBrand != null and scenicDevice.deviceBrand != ''">
+            , device_brand = #{scenicDevice.deviceBrand}
+        </if>
+        <if test="scenicDevice.deviceCategory != null and scenicDevice.deviceCategory != ''">
+            , device_category = #{scenicDevice.deviceCategory}
+        </if>
+        <if test="scenicDevice.devicePosition != null and scenicDevice.devicePosition != ''">
+            , device_position = #{scenicDevice.devicePosition}
+        </if>
+        <if test="scenicDevice.deviceStatus != null and scenicDevice.deviceStatus != ''">
+            , device_status = #{scenicDevice.deviceStatus}
+        </if>
+        where sn = #{scenicDevice.sn} and scenic_id = #{scenicDevice.scenicId}
+    </update>
+
+</mapper>
