@@ -1,11 +1,8 @@
 package org.jeecg.shop.service.impl;
 
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
-import org.jeecg.shop.entity.CmLiveStore;
 import org.jeecg.shop.entity.ServeProviderSync;
-import org.jeecg.shop.mapper.CmLiveStoreMapper;
 import org.jeecg.shop.mapper.CmServeProviderSyncMapper;
-import org.jeecg.shop.service.ICmLiveStoreService;
 import org.jeecg.shop.service.ICmServeProviderSyncService;
 import org.springframework.stereotype.Service;
 

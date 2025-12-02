@@ -126,10 +126,6 @@ public class CmShopOrderServiceImpl extends ServiceImpl<CmShopOrderMapper, CmSho
     @Autowired
     private ICmShopCouponService couponService;
     @Autowired
-    private ICmLiveOrdersService cmLiveOrdersService;
-    @Autowired
-    private ICmLiveServeService liveServeService;
-    @Autowired
     private IShopConfigService shopConfigService;
 
     @Override
@@ -847,65 +843,7 @@ public class CmShopOrderServiceImpl extends ServiceImpl<CmShopOrderMapper, CmSho
     @Override
     public CmShopOrder queryMyOrderInfoById(String orderId, String orderFlag) {
         CmShopOrder order = new CmShopOrder();
-        //生活服务订单信息
-        if(ShopConstant.ORDER_FLAG_LIVE.equals(orderFlag)){
-            List<CmShopOrderProduct> liveOrderProductList = new ArrayList<>();
-            CmLiveOrders liveOrders = cmLiveOrdersService.getById(orderId);
-            order.setId(liveOrders.getId());
-            order.setOrderNo(liveOrders.getOrderNo());
-            order.setTotalPrice(liveOrders.getTotalAmount());
-            order.setOrderPrice(liveOrders.getRealPayAmount());
-            order.setPayPrice(liveOrders.getRealPayAmount());
-            order.setCreateTime(liveOrders.getCreateTime());
-            String payStatus = "";
-            if (ShopConstant.LIVE_PAY_STATUS_WFG.equals(liveOrders.getPayStatus())){
-                payStatus = ShopConstant.PAY_STATUS_WFG;
-            }else if (ShopConstant.LIVE_PAY_STATUS_YFG.equals(liveOrders.getPayStatus())){
-                payStatus = ShopConstant.PAY_STATUS_YFG;
-            }
-            order.setPayStatus(payStatus);
-            if (ShopConstant.LIVE_ORDER_STATUS_DZF.equals(liveOrders.getOrdersStatus()) || ShopConstant.LIVE_ORDER_STATUS_PDZ.equals(liveOrders.getOrdersStatus()) || ShopConstant.LIVE_ORDER_STATUS_DFW.equals(liveOrders.getOrdersStatus()) || ShopConstant.LIVE_ORDER_STATUS_FWZ.equals(liveOrders.getOrdersStatus())){
-                order.setOrderStatus(ShopConstant.ORDER_STATUS_JXZ);
-            }else if (ShopConstant.LIVE_ORDER_STATUS_DPJ.equals(liveOrders.getOrdersStatus()) || ShopConstant.LIVE_ORDER_STATUS_DDWC.equals(liveOrders.getOrdersStatus())){
-                order.setOrderStatus(ShopConstant.ORDER_STATUS_YWC);
-            }else {
-                order.setOrderStatus(ShopConstant.ORDER_STATUS_QX);
-            }
-            order.setOrderFlag(ShopConstant.ORDER_FLAG_LIVE);
-            order.setOrderLabel(ShopConstant.ORDER_LABEL_LIVE);
-            if (oConvertUtils.isNotEmpty(liveOrders)){
-                CmLiveServe liveServe = liveServeService.getServiceInfoById(liveOrders.getServeId());
-                if (oConvertUtils.isNotEmpty(liveServe)) {
-                    CmShopOrderProduct liveOrderProduct = new CmShopOrderProduct();
-                    liveOrderProduct.setOrderId(liveServe.getId());
-                    liveOrderProduct.setImageId(liveServe.getServeItemImg());
-                    liveOrderProduct.setProductName(liveServe.getServeItemName());
-                    liveOrderProduct.setProductPrice(liveOrders.getPrice());
-                    liveOrderProduct.setTotalNum(liveOrders.getPurNum());
-                    liveOrderProduct.setTotalPrice(liveServe.getPrice());
-                    liveOrderProduct.setTotalPayPrice(liveOrders.getRealPayAmount());
-                    liveOrderProduct.setCreateTime(liveOrders.getCreateTime());
-                    liveOrderProductList.add(liveOrderProduct);
-                }
-            }
-            order.setOrderProductList(liveOrderProductList);
-            if (ShopConstant.LIVE_PAY_STATUS_WFG.equals(liveOrders.getPayStatus()) && ShopConstant.ORDER_STATUS_JXZ.equals(order.getOrderStatus())) {
-                // 开启的支付类型
-                List<String> payTypeList = appService.getPayType("wx");
-                //计算订单支付剩余时间
-                Date payEndTime = stringToDate(liveOrders.getPayEndTime());
-                Date createTime = new Date();
-                long minutes = 0L;
-                // 判断当前时间是否在付款截止之前
-                if (createTime.before(payEndTime)) {
-                    minutes = calculateRemainingMinutes(createTime, payEndTime);
-                }
-                order.setPayEndTimeStr(minutes);
-                order.setPayTypes(payTypeList);
-            }else {
-                order.setPayEndTimeStr(0L);
-            }
-        }else if (ShopConstant.ORDER_FLAG_SHOP.equals(orderFlag) || ShopConstant.ORDER_FLAG_RESTAURANT.equals(orderFlag)){
+        if (ShopConstant.ORDER_FLAG_SHOP.equals(orderFlag) || ShopConstant.ORDER_FLAG_RESTAURANT.equals(orderFlag)){
             //商诚/餐饮订单信息
             order = this.getById(orderId);
             if (oConvertUtils.isNotEmpty(order)) {

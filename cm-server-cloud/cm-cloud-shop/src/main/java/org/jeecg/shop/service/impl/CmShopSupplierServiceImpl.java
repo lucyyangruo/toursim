@@ -53,17 +53,8 @@ public class CmShopSupplierServiceImpl extends ServiceImpl<CmShopSupplierMapper,
 
     @Autowired
     private ISysBaseAPI sysBaseAPI;
-
     @Autowired
     private CmShopSupplierMapper cmShopSupplierMapper;
-    @Autowired
-    private ICmLiveServeItemService liveServeItemService;
-    @Autowired
-    private ICmLiveStoreClerkService cmLiveStoreClerkService;
-    @Autowired
-    private ICmLiveServeProviderService cmLiveServeProviderService;
-    @Autowired
-    private ICmLiveStoreService cmLiveStoreService;
     @Autowired
     private ICmShopProductCategoryService cmShopProductCategoryService;
     @Autowired

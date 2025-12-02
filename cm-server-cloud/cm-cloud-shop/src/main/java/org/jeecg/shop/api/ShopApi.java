@@ -68,15 +68,7 @@ public class ShopApi {
     @Autowired
     private ICmShopCouponService cmShopCouponService;
     @Autowired
-    private ICmLiveOrdersService cmLiveOrdersService;
-    @Autowired
-    private ICmLiveServeService liveServeService;
-    @Autowired
     private ICmShopOrderProductService orderProductService;
-    @Autowired
-    private ICmLiveServeProviderService cmLiveServeProviderService;
-    @Autowired
-    private ICmLiveOrdersServeService cmLiveOrdersServeService;
     @Autowired
     private ICmShopOrderRefundService cmShopOrderRefundService;
     @Autowired
@@ -259,26 +251,7 @@ public class ShopApi {
         Integer count = cmShopOrderService.queryMyOrderCount(param);
         if (oConvertUtils.isNotEmpty(shopOrderList)) {
             for (CmMyOrderAppVo orderVo : shopOrderList) {
-                //生活服务订单信息
-                if(ShopConstant.ORDER_FLAG_LIVE.equals(orderVo.getOrderFlag())){
-                    List<CmShopOrderProduct> liveOrderProductList = new ArrayList<>();
-                    CmLiveOrders liveOrders = cmLiveOrdersService.getById(orderVo.getId());
-                    if (oConvertUtils.isNotEmpty(liveOrders)){
-                        CmLiveServe liveServe = liveServeService.getServiceInfoById(liveOrders.getServeId());
-                        if (oConvertUtils.isNotEmpty(liveServe)) {
-                            CmShopOrderProduct liveOrderProduct = new CmShopOrderProduct();
-                            liveOrderProduct.setOrderId(liveServe.getId());
-                            liveOrderProduct.setImageId(liveServe.getServeItemImg());
-                            liveOrderProduct.setProductName(liveServe.getServeItemName());
-                            liveOrderProduct.setProductPrice(liveOrders.getPrice());
-                            liveOrderProduct.setTotalNum(liveOrders.getPurNum());
-                            liveOrderProduct.setTotalPrice(liveServe.getPrice());
-                            liveOrderProductList.add(liveOrderProduct);
-                        }
-                    }
-                    orderVo.setOrderProductList(liveOrderProductList);
-                }else {
-                    //商诚/餐饮订单信息
+                //商诚/餐饮订单信息
 //                    String orderFlag = cmShopOrderService.queryShopOrderFlag(orderVo.getId());
 //                    if (oConvertUtils.isNotEmpty(orderFlag)) {
 //                        if (ShopConstant.ORDER_FLAG_SHOP.equals(orderFlag)){
@@ -289,8 +262,7 @@ public class ShopApi {
 //                            orderVo.setOrderFlag(ShopConstant.ORDER_FLAG_RESTAURANT);
 //                        }
 //                    }
-                    orderVo.setOrderProductList(orderProductService.list(new LambdaQueryWrapper<CmShopOrderProduct>().eq(CmShopOrderProduct::getOrderId, orderVo.getId())));
-                }
+                orderVo.setOrderProductList(orderProductService.list(new LambdaQueryWrapper<CmShopOrderProduct>().eq(CmShopOrderProduct::getOrderId, orderVo.getId())));
             }
         }
         IPage<CmMyOrderAppVo> resultList = new Page<>();
@@ -562,45 +534,12 @@ public class ShopApi {
     @GetMapping(value = "/cancelOrder")
     @ApiOperation(value = "取消订单（商品、餐饮、生活服务）")
     public Result<String> cancelOrder(@RequestParam("orderId") String orderId, @RequestParam("orderFlag") String orderFlag) {
-        LoginUser sysUser = (LoginUser) SecurityUtils.getSubject().getPrincipal();
-        if (ShopConstant.ORDER_FLAG_LIVE.equals(orderFlag)) {
-            // 取消生活服务订单
-            return cancelLiveOrder(orderId, sysUser);
-        } else if (ShopConstant.ORDER_FLAG_SHOP.equals(orderFlag) || ShopConstant.ORDER_FLAG_RESTAURANT.equals(orderFlag)) {
+        if (ShopConstant.ORDER_FLAG_SHOP.equals(orderFlag) || ShopConstant.ORDER_FLAG_RESTAURANT.equals(orderFlag)) {
             // 取消商诚或餐饮订单
             return cancelShopOrRestaurantOrder(orderId);
         } else {
             return Result.error("订单类型错误");
         }
-    }
-
-
-    private Result<String> cancelLiveOrder(String orderId, LoginUser sysUser) {
-        CmLiveOrders liveOrders = cmLiveOrdersService.getById(orderId);
-        if (oConvertUtils.isEmpty(liveOrders)) {
-            return Result.error("订单不存在");
-        }
-        if (ShopConstant.LIVE_PAY_STATUS_WFG.equals(liveOrders.getPayStatus())) {
-            //未支付订单
-            cmLiveOrdersService.cancelFzfOrder(liveOrders.getId());
-            return Result.ok("取消成功");
-        } else if (ShopConstant.LIVE_PAY_STATUS_YFG.equals(liveOrders.getPayStatus())) {
-            // 已支付订单
-            return cancelPaidLiveOrder(liveOrders, sysUser);
-        } else {
-            return Result.error("未知错误");
-        }
-    }
-
-    private Result<String> cancelPaidLiveOrder(CmLiveOrders liveOrders, LoginUser sysUser) {
-        LambdaQueryWrapper<CmLiveServeProvider> queryWrapper = new LambdaQueryWrapper<>();
-        queryWrapper.eq(CmLiveServeProvider::getUserId, sysUser.getId());
-        CmLiveServeProvider liveServeProvider = cmLiveServeProviderService.getOne(queryWrapper);
-
-        CancelServeOrderVo cancelServeOrderVo = new CancelServeOrderVo();
-        cancelServeOrderVo.setServeId(liveOrders.getId());
-        cmLiveOrdersServeService.cancelByProvider(cancelServeOrderVo, liveServeProvider != null ? liveServeProvider.getId() : "");
-        return Result.ok("取消成功");
     }
 
     private Result<String> cancelShopOrRestaurantOrder(String orderId) {
@@ -616,12 +555,7 @@ public class ShopApi {
     public Result<Map<String, Object>> integrationPay(@RequestBody OrderPayVo orderPayVo){
         LoginUser sysUser = (LoginUser) SecurityUtils.getSubject().getPrincipal();
         Map<String, Object> map = new HashMap<>();
-        if (ShopConstant.ORDER_FLAG_LIVE.equals(orderPayVo.getOrderFlag())) {
-            // 生活服务支付
-            map = cmLiveOrdersService.orderPay(orderPayVo, sysUser);
-            // 订单类型
-            map.put("orderType", OrderTypeEnum.MASTER.getValue());
-        } else if (ShopConstant.ORDER_FLAG_SHOP.equals(orderPayVo.getOrderFlag()) || ShopConstant.ORDER_FLAG_RESTAURANT.equals(orderPayVo.getOrderFlag())) {
+        if (ShopConstant.ORDER_FLAG_SHOP.equals(orderPayVo.getOrderFlag()) || ShopConstant.ORDER_FLAG_RESTAURANT.equals(orderPayVo.getOrderFlag())) {
             // 商诚或餐饮支付
             map = cmShopOrderService.shopOrderPay(orderPayVo, sysUser);
             // 订单类型

@@ -5,7 +5,6 @@ import java.util.List;
 import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import org.apache.ibatis.annotations.Param;
-import org.jeecg.shop.entity.CmLiveOrders;
 import org.jeecg.shop.entity.CmShopSupplier;
 import com.baomidou.mybatisplus.core.mapper.BaseMapper;
 import org.jeecg.shop.params.CmSupplierParam;
