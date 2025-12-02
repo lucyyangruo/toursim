@@ -46,6 +46,11 @@ public class ShopUserPoints implements Serializable {
 	@Excel(name = "变动数量", width = 15)
     @ApiModelProperty(value = "变动数量")
     private java.lang.Integer value;
+    /**积分变动场景*/
+    @Excel(name = "变动场景", width = 15, dicCode = "user_balance")
+    @Dict(dicCode = "user_balance")
+    @ApiModelProperty(value = "变动场景")
+    private java.lang.Integer scene;
 	/**描述/说明*/
 	@Excel(name = "描述/说明", width = 15)
     @ApiModelProperty(value = "描述/说明")

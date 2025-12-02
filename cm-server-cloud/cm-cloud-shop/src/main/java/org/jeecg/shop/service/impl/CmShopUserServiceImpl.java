@@ -138,6 +138,7 @@ public class CmShopUserServiceImpl extends ServiceImpl<CmShopUserMapper, CmShopU
                 if (points > 0) {
                     ShopUserPoints pointsRecord = new ShopUserPoints();
                     pointsRecord.setUserId(userId);
+                    pointsRecord.setScene(10); // 场景：用户充值
                     pointsRecord.setValue(points); // 正值表示增加
                     pointsRecord.setDescription(String.format("充值赠送积分：%s分", points));
                     pointsRecord.setDelFlag(CommonConstant.DEL_FLAG_0);
