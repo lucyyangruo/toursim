@@ -111,17 +111,24 @@ public class TicketApi extends TicketsApi {
         LoginUser loginUser = (LoginUser) SecurityUtils.getSubject().getPrincipal();
         ticketOrder.setUserId(loginUser.getId());
         ticketOrder.setTicketCategory(ticketCategory);
+        int number = 0;
+        for(String code : identityCode.split(",")){
+            if (isOldPerson60(code) || isChildrenPerson18(code)){
+                continue;
+            }
+            number++;
+        }
         switch (Objects.requireNonNull(TicketCategory.getTicketCategory(ticketCategory))) {
             case SCENIC:
             case SERVICE:
             case TRAFFIC:
                 ScenicTicketView scenicTicketView = scenicTicketService.detail(ticketCode);
-                ticketOrder.setPrice(scenicTicketView.getTicketPrice().multiply(new BigDecimal(100)).multiply(new BigDecimal(identityCode.split(",").length)).intValue());
+                ticketOrder.setPrice(scenicTicketView.getTicketPrice().multiply(new BigDecimal(100)).multiply(new BigDecimal(number)).intValue());
                 ticketOrder.setTicketName(scenicTicketView.getTicketName());
                 break;
             case UNION:
                 CombinedTicket combinedTicket = combinedTicketService.getTicketByCode(ticketCode);
-                ticketOrder.setPrice(combinedTicket.getTicketPrice().multiply(new BigDecimal(100)).multiply(new BigDecimal(identityCode.split(",").length)).intValue());
+                ticketOrder.setPrice(combinedTicket.getTicketPrice().multiply(new BigDecimal(100)).multiply(new BigDecimal(number)).intValue());
                 ticketOrder.setTicketName(combinedTicket.getTicketName());
         }
         ticketOrder.setOrderCode(IdWorker.get32UUID());
@@ -166,17 +173,24 @@ public class TicketApi extends TicketsApi {
         LoginUser loginUser = (LoginUser) SecurityUtils.getSubject().getPrincipal();
         ticketOrder.setUserId(loginUser.getId());
         ticketOrder.setTicketCategory(ticketCategory);
+        int number = 0;
+        for(String code : identityCode.split(",")){
+            if (isOldPerson60(code) || isChildrenPerson18(code)){
+                continue;
+            }
+            number++;
+        }
         switch (Objects.requireNonNull(TicketCategory.getTicketCategory(ticketCategory))) {
             case SCENIC:
             case SERVICE:
             case TRAFFIC:
                 ScenicTicketView scenicTicketView = scenicTicketService.detail(ticketCode);
-                ticketOrder.setPrice(scenicTicketView.getTicketPrice().multiply(new BigDecimal(100)).multiply(new BigDecimal(identityCode.split(",").length)).intValue());
+                ticketOrder.setPrice(scenicTicketView.getTicketPrice().multiply(new BigDecimal(100)).multiply(new BigDecimal(number)).intValue());
                 ticketOrder.setTicketName(scenicTicketView.getTicketName());
                 break;
             case UNION:
                 CombinedTicket combinedTicket = combinedTicketService.getTicketByCode(ticketCode);
-                ticketOrder.setPrice(combinedTicket.getTicketPrice().multiply(new BigDecimal(100)).multiply(new BigDecimal(identityCode.split(",").length)).intValue());
+                ticketOrder.setPrice(combinedTicket.getTicketPrice().multiply(new BigDecimal(100)).multiply(new BigDecimal(number)).intValue());
                 ticketOrder.setTicketName(combinedTicket.getTicketName());
         }
         ticketOrder.setOrderCode(IdWorker.get32UUID());
@@ -213,6 +227,20 @@ public class TicketApi extends TicketsApi {
 //        return Result.ok(cashierJson.get("chnlPayInfo"));
         return Result.ok(cmGuaranteeConsumeVo);
     }
+
+    private boolean isOldPerson60(String code) {
+        String ymd = code.substring(6,14);
+        LocalDate now = LocalDate.now();
+        LocalDate ymd1 = LocalDate.parse(ymd, DateTimeFormatter.ofPattern("yyyyMMdd"));
+        return  ymd1.plusYears(60).isBefore(now);
+    }
+    private boolean isChildrenPerson18(String code) {
+        String ymd = code.substring(6,14);
+        LocalDate now = LocalDate.now();
+        LocalDate ymd1 = LocalDate.parse(ymd, DateTimeFormatter.ofPattern("yyyyMMdd"));
+        return  ymd1.plusYears(18).isAfter(now);
+    }
+
     private CmGuaranteeConsumeVo guaranteeConsume(CmGuaranteeConsumeParam param) {
         try{
             CmPaymentConfig config = BeanUtil.copyProperties(paymentConfig,CmPaymentConfig.class);
@@ -247,17 +275,24 @@ public class TicketApi extends TicketsApi {
         LoginUser loginUser = (LoginUser) SecurityUtils.getSubject().getPrincipal();
         ticketOrder.setUserId(loginUser.getId());
         ticketOrder.setTicketCategory(ticketCategory);
+        int number = 0;
+        for(String code : identityCode.split(",")){
+            if (isOldPerson60(code) || isChildrenPerson18(code)){
+                continue;
+            }
+            number++;
+        }
         switch (Objects.requireNonNull(TicketCategory.getTicketCategory(ticketCategory))) {
             case SCENIC:
             case SERVICE:
             case TRAFFIC:
                 ScenicTicketView scenicTicketView = scenicTicketService.detail(ticketCode);
-                ticketOrder.setPrice(scenicTicketView.getTicketPrice().multiply(new BigDecimal(100)).multiply(new BigDecimal(identityCode.split(",").length)).intValue());
+                ticketOrder.setPrice(scenicTicketView.getTicketPrice().multiply(new BigDecimal(100)).multiply(new BigDecimal(number)).intValue());
                 ticketOrder.setTicketName(scenicTicketView.getTicketName());
                 break;
             case UNION:
                 CombinedTicket combinedTicket = combinedTicketService.getTicketByCode(ticketCode);
-                ticketOrder.setPrice(combinedTicket.getTicketPrice().multiply(new BigDecimal(100)).multiply(new BigDecimal(identityCode.split(",").length)).intValue());
+                ticketOrder.setPrice(combinedTicket.getTicketPrice().multiply(new BigDecimal(100)).multiply(new BigDecimal(number)).intValue());
                 ticketOrder.setTicketName(combinedTicket.getTicketName());
         }
         ticketOrder.setOrderCode(IdWorker.get32UUID());
@@ -386,7 +421,14 @@ public class TicketApi extends TicketsApi {
     public Result verifyTicket(String verificationCode,String scenicId) {
         return Result.ok(ticketVerificationService.checkTicket(verificationCode,scenicId));
     }
-
+    /**
+     * 退款申请
+     */
+    @RequestMapping("/refund")
+    public Result refund(String orderCode) {
+        ticketOrderService.refundApply(orderCode);
+        return Result.ok();
+    }
     /**
      * 凌晨同步当天的票到闸机
      */

@@ -1,6 +1,8 @@
 package org.jeecg.tickets.api;
 
 import org.jeecg.common.api.vo.Result;
+import org.jeecg.tickets.scenic.enums.DeviceBrand;
+import org.jeecg.tickets.scenic.enums.DeviceCategory;
 import org.jeecg.tickets.scenic.enums.ScenicLevel;
 import org.jeecg.tickets.scenic.enums.ScenicStatus;
 import org.jeecg.tickets.ticket.enums.*;
@@ -77,6 +79,24 @@ public class TicketsEnumsApi{
     public Result getVerificationChannel() {
         List<SelectNode> selectNodes = new ArrayList<>();
         for (VerificationChannel enumItem : VerificationChannel.values()) {
+            SelectNode selectNode = new SelectNode(enumItem.value, enumItem.code);
+            selectNodes.add(selectNode);
+        }
+        return Result.ok(selectNodes);
+    }
+    @RequestMapping("/device/brand")
+    public Result getDeviceBrand() {
+        List<SelectNode> selectNodes = new ArrayList<>();
+        for (DeviceBrand enumItem : DeviceBrand.values()) {
+            SelectNode selectNode = new SelectNode(enumItem.value, enumItem.code);
+            selectNodes.add(selectNode);
+        }
+        return Result.ok(selectNodes);
+    }
+    @RequestMapping("/device/category")
+    public Result getDeviceCategory() {
+        List<SelectNode> selectNodes = new ArrayList<>();
+        for (DeviceCategory enumItem : DeviceCategory.values()) {
             SelectNode selectNode = new SelectNode(enumItem.value, enumItem.code);
             selectNodes.add(selectNode);
         }

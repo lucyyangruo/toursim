@@ -105,6 +105,9 @@ public class TicketVerificationService {
                 ticketItem = ticketItemService.getTicketByVerificationCode(code);
                 break;
             case ID_CARD:
+                if (isOldPerson60(code) ||isChildrenPerson18(code)){
+                    return true;
+                }
                 List<TicketItem> ticketItems = ticketItemService.getTicketByIdentityCode(code, LocalDate.now().format(DateTimeFormatter.ofPattern("yyyy-MM-dd")));
                 List<ScenicTicketView> views = scenicTicketService.list(scenicId);
                 for (TicketItem ticketItem1 : ticketItems) {
@@ -148,6 +151,19 @@ public class TicketVerificationService {
             return false;
         }
         return false;
+    }
+
+    private boolean isOldPerson60(String code) {
+        String ymd = code.substring(6,14);
+        LocalDate now = LocalDate.now();
+        LocalDate ymd1 = LocalDate.parse(ymd, DateTimeFormatter.ofPattern("yyyyMMdd"));
+        return  ymd1.plusYears(60).isBefore(now);
+    }
+    private boolean isChildrenPerson18(String code) {
+        String ymd = code.substring(6,14);
+        LocalDate now = LocalDate.now();
+        LocalDate ymd1 = LocalDate.parse(ymd, DateTimeFormatter.ofPattern("yyyyMMdd"));
+        return  ymd1.plusYears(18).isAfter(now);
     }
 
     public void save(TicketVerification verification) {
