@@ -154,16 +154,27 @@ public class TicketVerificationService {
     }
 
     private boolean isOldPerson60(String code) {
-        String ymd = code.substring(6,14);
-        LocalDate now = LocalDate.now();
-        LocalDate ymd1 = LocalDate.parse(ymd, DateTimeFormatter.ofPattern("yyyyMMdd"));
-        return  ymd1.plusYears(60).isBefore(now);
+        try {
+            String ymd = code.substring(6, 14);
+            LocalDate now = LocalDate.now();
+            LocalDate ymd1 = LocalDate.parse(ymd, DateTimeFormatter.ofPattern("yyyyMMdd"));
+            return ymd1.plusYears(60).isBefore(now);
+        } catch (Exception e) {
+            return false;
+        }
     }
+
     private boolean isChildrenPerson18(String code) {
-        String ymd = code.substring(6,14);
-        LocalDate now = LocalDate.now();
-        LocalDate ymd1 = LocalDate.parse(ymd, DateTimeFormatter.ofPattern("yyyyMMdd"));
-        return  ymd1.plusYears(18).isAfter(now);
+        try {
+            String ymd = code.substring(6, 14);
+            LocalDate now = LocalDate.now();
+
+            LocalDate ymd1 = LocalDate.parse(ymd, DateTimeFormatter.ofPattern("yyyyMMdd"));
+            return ymd1.plusYears(18).isAfter(now);
+        } catch (Exception e) {
+            return false;
+        }
+
     }
 
     public void save(TicketVerification verification) {

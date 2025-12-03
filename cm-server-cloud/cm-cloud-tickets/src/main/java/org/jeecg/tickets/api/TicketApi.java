@@ -49,7 +49,7 @@ import java.util.*;
 public class TicketApi extends TicketsApi {
     @Autowired
     @Lazy
-    private  WxMaService wxMaService;
+    private WxMaService wxMaService;
     private final PayConfig paymentConfig;
     private final TicketVerificationService ticketVerificationService;
     private final TicketItemService ticketItemService;
@@ -78,7 +78,7 @@ public class TicketApi extends TicketsApi {
      * 票务详情
      */
     @RequestMapping("/detail/{ticketCategory}")
-    public Result ticketDetail(@PathVariable String ticketCategory ,String ticketCode) {
+    public Result ticketDetail(@PathVariable String ticketCategory, String ticketCode) {
         switch (Objects.requireNonNull(TicketCategory.getTicketCategory(ticketCategory))) {
             case SCENIC:
             case SERVICE:
@@ -103,7 +103,7 @@ public class TicketApi extends TicketsApi {
                                  String ticketCode,
                                  @DateTimeFormat(pattern = "yyyy-MM-dd") Date orderDate,
                                  String identityCode) {
-        checkIdentityCode(ticketCategory ,ticketCode,identityCode,orderDate);
+        checkIdentityCode(ticketCategory, ticketCode, identityCode, orderDate);
         TicketOrder ticketOrder = new TicketOrder();
         ticketOrder.setTicketCode(ticketCode);
         ticketOrder.setIdentityCode(identityCode);
@@ -112,8 +112,8 @@ public class TicketApi extends TicketsApi {
         ticketOrder.setUserId(loginUser.getId());
         ticketOrder.setTicketCategory(ticketCategory);
         int number = 0;
-        for(String code : identityCode.split(",")){
-            if (isOldPerson60(code) || isChildrenPerson18(code)){
+        for (String code : identityCode.split(",")) {
+            if (isOldPerson60(code) || isChildrenPerson18(code)) {
                 continue;
             }
             number++;
@@ -137,7 +137,7 @@ public class TicketApi extends TicketsApi {
         CmGuaranteeConsumeParam cmGuaranteeConsumeParam = new CmGuaranteeConsumeParam();
         cmGuaranteeConsumeParam.setSignNum(loginUser.getId().toString());
         List<JSONObject> receiverList = new ArrayList<>();
-        JSONObject system =  new JSONObject();
+        JSONObject system = new JSONObject();
         system.put("signNum", sysSignNum);
         system.put("amount", Long.valueOf(ticketOrder.getPrice()));
         receiverList.add(system);
@@ -146,7 +146,7 @@ public class TicketApi extends TicketsApi {
         cmGuaranteeConsumeParam.setOrderAmount(Long.valueOf(ticketOrder.getPrice()));
         cmGuaranteeConsumeParam.setPayAmount(Long.valueOf(ticketOrder.getPrice().toString()));
         cmGuaranteeConsumeParam.setRespUrl("https://ly.shuzhishehui.cn/ticket_server/api/payStatus");
-        cmGuaranteeConsumeParam.setReqsUrl("/pages/ticketIssue/index?orderCode="+ticketOrder.getOrderCode());
+        cmGuaranteeConsumeParam.setReqsUrl("/pages/ticketIssue/index?orderCode=" + ticketOrder.getOrderCode());
         JSONObject payModeJson = new JSONObject();
         JSONObject scanWeixinObj = new JSONObject();
         scanWeixinObj.put("vspCusid", "");
@@ -157,15 +157,16 @@ public class TicketApi extends TicketsApi {
 //        return Result.ok(cashierJson.get("chnlPayInfo"));
         return Result.ok(cmGuaranteeConsumeVo);
     }
+
     /***
      * 票务购买
      */
     @RequestMapping("/purchase/temp/{ticketCategory}")
     public Result ticketPurchaseTemp(@PathVariable String ticketCategory,
-                                 String ticketCode,
-                                 @DateTimeFormat(pattern = "yyyy-MM-dd") Date orderDate,
-                                 String identityCode,String loginCode) {
-        checkIdentityCode(ticketCategory ,ticketCode,identityCode,orderDate);
+                                     String ticketCode,
+                                     @DateTimeFormat(pattern = "yyyy-MM-dd") Date orderDate,
+                                     String identityCode, String loginCode) {
+        checkIdentityCode(ticketCategory, ticketCode, identityCode, orderDate);
         TicketOrder ticketOrder = new TicketOrder();
         ticketOrder.setTicketCode(ticketCode);
         ticketOrder.setIdentityCode(identityCode);
@@ -174,8 +175,8 @@ public class TicketApi extends TicketsApi {
         ticketOrder.setUserId(loginUser.getId());
         ticketOrder.setTicketCategory(ticketCategory);
         int number = 0;
-        for(String code : identityCode.split(",")){
-            if (isOldPerson60(code) || isChildrenPerson18(code)){
+        for (String code : identityCode.split(",")) {
+            if (isOldPerson60(code) || isChildrenPerson18(code)) {
                 continue;
             }
             number++;
@@ -199,7 +200,7 @@ public class TicketApi extends TicketsApi {
         CmGuaranteeConsumeParam cmGuaranteeConsumeParam = new CmGuaranteeConsumeParam();
         cmGuaranteeConsumeParam.setSignNum(loginUser.getId().toString());
         List<JSONObject> receiverList = new ArrayList<>();
-        JSONObject system =  new JSONObject();
+        JSONObject system = new JSONObject();
         system.put("signNum", sysSignNum);
         system.put("amount", Long.valueOf(ticketOrder.getPrice()));
         receiverList.add(system);
@@ -208,17 +209,17 @@ public class TicketApi extends TicketsApi {
         cmGuaranteeConsumeParam.setOrderAmount(Long.valueOf(ticketOrder.getPrice()));
         cmGuaranteeConsumeParam.setPayAmount(Long.valueOf(ticketOrder.getPrice().toString()));
         cmGuaranteeConsumeParam.setRespUrl("https://ly.shuzhishehui.cn/ticket_server/api/payStatus");
-        cmGuaranteeConsumeParam.setReqsUrl("/pages/ticketIssue/index?orderCode="+ticketOrder.getOrderCode());
+        cmGuaranteeConsumeParam.setReqsUrl("/pages/ticketIssue/index?orderCode=" + ticketOrder.getOrderCode());
         JSONObject payModeJson = new JSONObject();
         //云商通收银台
         Map<String, Object> CASHIER_YST = new HashMap<>();
         try {
-            CASHIER_YST.put("acct",wxMaService.getUserService().getSessionInfo(loginCode).getOpenid());
+            CASHIER_YST.put("acct", wxMaService.getUserService().getSessionInfo(loginCode).getOpenid());
         } catch (WxErrorException e) {
             throw new JeecgBootException("支付用户获取失败");
         }
 //        CASHIER_YST.put("vspCusid","");
-        CASHIER_YST.put("limitPay","no_credit");
+        CASHIER_YST.put("limitPay", "no_credit");
 //        CASHIER_YST.put("payType","WECHATPAY_MINIPROGRAM");
         payModeJson.put("WECHATPAY_MINIPROGRAM", CASHIER_YST);
         cmGuaranteeConsumeParam.setPayMode(payModeJson);
@@ -229,33 +230,42 @@ public class TicketApi extends TicketsApi {
     }
 
     private boolean isOldPerson60(String code) {
-        String ymd = code.substring(6,14);
-        LocalDate now = LocalDate.now();
-        LocalDate ymd1 = LocalDate.parse(ymd, DateTimeFormatter.ofPattern("yyyyMMdd"));
-        return  ymd1.plusYears(60).isBefore(now);
-    }
-    private boolean isChildrenPerson18(String code) {
-        String ymd = code.substring(6,14);
-        LocalDate now = LocalDate.now();
-        LocalDate ymd1 = LocalDate.parse(ymd, DateTimeFormatter.ofPattern("yyyyMMdd"));
-        return  ymd1.plusYears(18).isAfter(now);
-    }
-
-    private CmGuaranteeConsumeVo guaranteeConsume(CmGuaranteeConsumeParam param) {
-        try{
-            CmPaymentConfig config = BeanUtil.copyProperties(paymentConfig,CmPaymentConfig.class);
-            CmTxClient txClient = new CmTxClient(config);
-            CmTxResponse txResponse = txClient.sendRequest("2085", (JSONObject) JSON.toJSON(param),"https://ibsapi.allinpay.com/yst-service-api/tx/handle");
-            if (!CmResponseConstant.SUCCESS.equals(txResponse.getCode())){
-                throw new RuntimeException(txResponse.getMsg());
-            }
-            return JSON.parseObject(txResponse.getBizData(), CmGuaranteeConsumeVo.class);
-        }catch (Exception e){
-            throw new RuntimeException("消费失败: " + e.getMessage());
+        try {
+            String ymd = code.substring(6, 14);
+            LocalDate now = LocalDate.now();
+            LocalDate ymd1 = LocalDate.parse(ymd, DateTimeFormatter.ofPattern("yyyyMMdd"));
+            return ymd1.plusYears(60).isBefore(now);
+        } catch (Exception e) {
+            return false;
         }
     }
 
+    private boolean isChildrenPerson18(String code) {
+        try {
+            String ymd = code.substring(6, 14);
+            LocalDate now = LocalDate.now();
 
+            LocalDate ymd1 = LocalDate.parse(ymd, DateTimeFormatter.ofPattern("yyyyMMdd"));
+            return ymd1.plusYears(18).isAfter(now);
+        } catch (Exception e) {
+            return false;
+        }
+
+    }
+
+    private CmGuaranteeConsumeVo guaranteeConsume(CmGuaranteeConsumeParam param) {
+        try {
+            CmPaymentConfig config = BeanUtil.copyProperties(paymentConfig, CmPaymentConfig.class);
+            CmTxClient txClient = new CmTxClient(config);
+            CmTxResponse txResponse = txClient.sendRequest("2085", (JSONObject) JSON.toJSON(param), "https://ibsapi.allinpay.com/yst-service-api/tx/handle");
+            if (!CmResponseConstant.SUCCESS.equals(txResponse.getCode())) {
+                throw new RuntimeException(txResponse.getMsg());
+            }
+            return JSON.parseObject(txResponse.getBizData(), CmGuaranteeConsumeVo.class);
+        } catch (Exception e) {
+            throw new RuntimeException("消费失败: " + e.getMessage());
+        }
+    }
 
 
     /***
@@ -264,10 +274,10 @@ public class TicketApi extends TicketsApi {
 
     @RequestMapping("/deprecated/purchase/{ticketCategory}")
     public Result deprecatedTicketPurchase(@PathVariable String ticketCategory,
-                                 String ticketCode,
-                                 @DateTimeFormat(pattern = "yyyy-MM-dd") Date orderDate,
-                                 String identityCode) {
-        checkIdentityCode(ticketCategory ,ticketCode,identityCode,orderDate);
+                                           String ticketCode,
+                                           @DateTimeFormat(pattern = "yyyy-MM-dd") Date orderDate,
+                                           String identityCode) {
+        checkIdentityCode(ticketCategory, ticketCode, identityCode, orderDate);
         TicketOrder ticketOrder = new TicketOrder();
         ticketOrder.setTicketCode(ticketCode);
         ticketOrder.setIdentityCode(identityCode);
@@ -276,8 +286,8 @@ public class TicketApi extends TicketsApi {
         ticketOrder.setUserId(loginUser.getId());
         ticketOrder.setTicketCategory(ticketCategory);
         int number = 0;
-        for(String code : identityCode.split(",")){
-            if (isOldPerson60(code) || isChildrenPerson18(code)){
+        for (String code : identityCode.split(",")) {
+            if (isOldPerson60(code) || isChildrenPerson18(code)) {
                 continue;
             }
             number++;
@@ -298,47 +308,50 @@ public class TicketApi extends TicketsApi {
         ticketOrder.setOrderCode(IdWorker.get32UUID());
         ticketOrderService.save(ticketOrder);
         TreeMap extraData = new TreeMap();
-        extraData.put("appId","66384647e4b0148f4bb07829");
-        extraData.put("mchNo","E249974037860");
-        extraData.put("reqTime",new Date().getTime());
-        extraData.put("version","1.0");
-        extraData.put("amount",ticketOrder.getPrice());
-        extraData.put("mchOrderNo",ticketOrder.getOrderCode());
-        extraData.put("body","商品订单购买");
-        extraData.put("payTypeInfo","YSF_PAY");
-        extraData.put("signType","MD5");
-        extraData.put("notifyUrl","https://ly.shuzhishehui.cn/ticket_server/api/deprecated/payStatus");
+        extraData.put("appId", "66384647e4b0148f4bb07829");
+        extraData.put("mchNo", "E249974037860");
+        extraData.put("reqTime", new Date().getTime());
+        extraData.put("version", "1.0");
+        extraData.put("amount", ticketOrder.getPrice());
+        extraData.put("mchOrderNo", ticketOrder.getOrderCode());
+        extraData.put("body", "商品订单购买");
+        extraData.put("payTypeInfo", "YSF_PAY");
+        extraData.put("signType", "MD5");
+        extraData.put("notifyUrl", "https://ly.shuzhishehui.cn/ticket_server/api/deprecated/payStatus");
         StringBuilder stringBuilder = new StringBuilder();
-        extraData.forEach((key,value)->{
-            stringBuilder.append(key+"="+value+"&");
+        extraData.forEach((key, value) -> {
+            stringBuilder.append(key + "=" + value + "&");
         });
-        stringBuilder.append("key=r7yu2j8f1bjtv9d57c47y8bpobwsfj6g8ywktyvkilj40uxjgxarrocvbue2lg4d6wciropth06c8k35pywtn085v7umo0f0qnk63m92c0z0xheqlncy73z1ofrxchwi");       ;
+        stringBuilder.append("key=r7yu2j8f1bjtv9d57c47y8bpobwsfj6g8ywktyvkilj40uxjgxarrocvbue2lg4d6wciropth06c8k35pywtn085v7umo0f0qnk63m92c0z0xheqlncy73z1ofrxchwi");
+        ;
         System.out.println(stringBuilder.toString());
         extraData.put("sign", DigestUtil.md5Hex(stringBuilder.toString()).toUpperCase());
-         return Result.ok(extraData);
+        return Result.ok(extraData);
     }
 
     private void checkIdentityCode(String ticketCategory,
-                                   String ticketCode,String identityCode,Date orderDate) {
+                                   String ticketCode, String identityCode, Date orderDate) {
         switch (TicketCategory.getTicketCategory(ticketCategory)) {
-            case SERVICE:case SCENIC:case TRAFFIC:
-                for (String code:identityCode.split(",")) {
-                    List<TicketItem>  ticketItems = ticketItemService.getTicketByIdentityCode(code, DateUtils.formatDate(orderDate,"yyyy-MM-dd"));
-                    for (TicketItem ticketItem:ticketItems) {
+            case SERVICE:
+            case SCENIC:
+            case TRAFFIC:
+                for (String code : identityCode.split(",")) {
+                    List<TicketItem> ticketItems = ticketItemService.getTicketByIdentityCode(code, DateUtils.formatDate(orderDate, "yyyy-MM-dd"));
+                    for (TicketItem ticketItem : ticketItems) {
                         if (ticketItem.getTicketCode().equals(ticketCode)) {
-                            throw new JeecgBootException("身份重复：无法为该身份证人员购票:"+code);
+                            throw new JeecgBootException("身份重复：无法为该身份证人员购票:" + code);
                         }
                     }
                 }
                 break;
             case UNION:
                 List<UnionTicketInfo> unionTicketInfos = combinedTicketService.getCombinedInfo(ticketCode);
-                for (UnionTicketInfo unionTicketInfo:unionTicketInfos) {
-                    for (String code:identityCode.split(",")) {
-                        List<TicketItem>  ticketItems = ticketItemService.getTicketByIdentityCode(code, DateUtils.formatDate(orderDate,"yyyy-MM-dd"));
-                        for (TicketItem ticketItem:ticketItems) {
+                for (UnionTicketInfo unionTicketInfo : unionTicketInfos) {
+                    for (String code : identityCode.split(",")) {
+                        List<TicketItem> ticketItems = ticketItemService.getTicketByIdentityCode(code, DateUtils.formatDate(orderDate, "yyyy-MM-dd"));
+                        for (TicketItem ticketItem : ticketItems) {
                             if (ticketItem.getTicketCode().equals(unionTicketInfo.getTicketCode())) {
-                                throw new JeecgBootException("身份重复：无法为该身份证人员购票:"+code);
+                                throw new JeecgBootException("身份重复：无法为该身份证人员购票:" + code);
                             }
                         }
                     }
@@ -354,30 +367,33 @@ public class TicketApi extends TicketsApi {
     @RequestMapping("/mine/ticket")
     public Result mineTicket(String ticketName, @RequestParam(defaultValue = "1") Integer current, @RequestParam(defaultValue = "10") Integer pageSize) {
         LoginUser loginUser = (LoginUser) SecurityUtils.getSubject().getPrincipal();
-        Page<TicketItem> ticketItems = ticketItemService.page(ticketName,loginUser.getId(),current,pageSize);
+        Page<TicketItem> ticketItems = ticketItemService.page(ticketName, loginUser.getId(), current, pageSize);
         return Result.ok(ticketItems);
     }
+
     /**
      * 我的票据
      */
     @RequestMapping("/mine/order")
     public Result mineOrder(@RequestParam(defaultValue = "1") Integer current, @RequestParam(defaultValue = "10") Integer pageSize) {
         LoginUser loginUser = (LoginUser) SecurityUtils.getSubject().getPrincipal();
-        Page<TicketOrder> ticketOrders = ticketOrderService.page(loginUser.getId(),current,pageSize);
+        Page<TicketOrder> ticketOrders = ticketOrderService.page(loginUser.getId(), current, pageSize);
         return Result.ok(ticketOrders);
     }
+
     /**
      * 我的订单详情
      */
     @RequestMapping("/order/detail")
     public Result orderDetail(String orderCode) {
-        Map<String,Object> map = new HashMap<>();
+        Map<String, Object> map = new HashMap<>();
         TicketOrder order = ticketOrderService.getOrderByCode(orderCode);
-        map.put("order",order);
+        map.put("order", order);
         List<TicketItem> tickets = ticketItemService.getTicketByOrderCode(orderCode);
-        map.put("tickets",tickets);
+        map.put("tickets", tickets);
         return Result.ok(map);
     }
+
     /**
      * 我的票据
      */
@@ -385,16 +401,16 @@ public class TicketApi extends TicketsApi {
     public Result itemDetail(String ticketItemId) {
         TicketItem ticketItem = ticketItemService.getTicketById(ticketItemId);
         TicketStub ticketStub = ticketStubService.getStubByCode(ticketItem.getTicketCode());
-        Map<String,Object> map = new HashMap<>();
+        Map<String, Object> map = new HashMap<>();
         switch (Objects.requireNonNull(TicketCategory.getTicketCategory(ticketStub.getTicketCategory()))) {
             case SCENIC:
             case SERVICE:
             case TRAFFIC:
                 ScenicTicketView scenicTicketView = scenicTicketService.detail(ticketItem.getTicketCode());
-                map.put("scenicTicketView",scenicTicketView);
+                map.put("scenicTicketView", scenicTicketView);
         }
 
-        map.put("ticketItem",ticketItem);
+        map.put("ticketItem", ticketItem);
         return Result.ok(map);
     }
 
@@ -418,9 +434,10 @@ public class TicketApi extends TicketsApi {
      * 票务二维码校验
      */
     @RequestMapping("/verify")
-    public Result verifyTicket(String verificationCode,String scenicId) {
-        return Result.ok(ticketVerificationService.checkTicket(verificationCode,scenicId));
+    public Result verifyTicket(String verificationCode, String scenicId) {
+        return Result.ok(ticketVerificationService.checkTicket(verificationCode, scenicId));
     }
+
     /**
      * 退款申请
      */
@@ -429,11 +446,12 @@ public class TicketApi extends TicketsApi {
         ticketOrderService.refundApply(orderCode);
         return Result.ok();
     }
+
     /**
      * 凌晨同步当天的票到闸机
      */
     @GetMapping(value = "/pushTodayTicketsToGates")
-    public void pushTodayTicketsToGates(){
+    public void pushTodayTicketsToGates() {
         ticketItemService.pushTodayTicketsToGates();
     }
 
@@ -441,7 +459,7 @@ public class TicketApi extends TicketsApi {
      * 每30分钟轮询闸机，检查并核销已使用的票务(52121)
      */
     @PostMapping(value = "/verifyTicketsOne")
-    public void verifyTicketsOne(@RequestBody String parameter){
+    public void verifyTicketsOne(@RequestBody String parameter) {
         ticketItemService.verifyTickets(parameter);
     }
 
@@ -449,7 +467,7 @@ public class TicketApi extends TicketsApi {
      * 每30分钟轮询闸机，检查并核销已使用的票务(52122)
      */
     @PostMapping(value = "/verifyTicketsTwo")
-    public void verifyTicketsTwo(@RequestBody String parameter){
+    public void verifyTicketsTwo(@RequestBody String parameter) {
         ticketItemService.verifyTickets(parameter);
     }
 
