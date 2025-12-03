@@ -1,6 +1,7 @@
 package org.jeecg.modules.system.controller;
 
 import cn.binarywang.wx.miniapp.api.WxMaService;
+import cn.binarywang.wx.miniapp.api.WxMaUserService;
 import cn.binarywang.wx.miniapp.bean.WxMaJscode2SessionResult;
 import cn.hutool.core.util.RandomUtil;
 import com.alibaba.fastjson.JSON;
@@ -12,6 +13,12 @@ import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiOperation;
 import lombok.extern.slf4j.Slf4j;
 import me.chanjar.weixin.common.error.WxErrorException;
+import org.apache.commons.text.StringEscapeUtils;
+import org.apache.http.HttpResponse;
+import org.apache.http.client.methods.HttpGet;
+import org.apache.http.client.methods.HttpPost;
+import org.apache.http.entity.StringEntity;
+import org.apache.http.impl.client.CloseableHttpClient;
 import org.apache.shiro.SecurityUtils;
 import org.apache.shiro.authz.annotation.RequiresRoles;
 import org.jeecg.common.api.vo.Result;
@@ -24,10 +31,7 @@ import org.jeecg.common.constant.enums.DySmsEnum;
 import org.jeecg.common.shop.api.IShopBaseAPI;
 import org.jeecg.common.system.api.ISysBaseAPI;
 import org.jeecg.common.system.util.JwtUtil;
-import org.jeecg.common.system.vo.CmLiveServeProviderModel;
-import org.jeecg.common.system.vo.CmPersonModel;
-import org.jeecg.common.system.vo.CmShopUserModel;
-import org.jeecg.common.system.vo.LoginUser;
+import org.jeecg.common.system.vo.*;
 import org.jeecg.common.util.*;
 import org.jeecg.common.util.encryption.EncryptedString;
 import org.jeecg.config.JeecgBaseConfig;
@@ -41,6 +45,7 @@ import org.jeecg.modules.system.service.*;
 import org.jeecg.modules.system.service.impl.SysBaseApiImpl;
 import org.jeecg.modules.system.util.AppWxUtils;
 import org.jeecg.modules.system.util.RandImageUtil;
+import org.jeecg.modules.system.util.StringUtils;
 import org.springframework.beans.BeanUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Lazy;
@@ -55,6 +60,9 @@ import javax.servlet.http.HttpServletResponse;
 import java.io.Serializable;
 import java.util.*;
 import java.util.regex.Pattern;
+
+import static org.jeecg.modules.cas.util.CasServiceUtil.createHttpClientWithNoSsl;
+import static org.jeecg.modules.cas.util.CasServiceUtil.readResponse;
 
 /**
  * @Author scott
@@ -871,88 +879,109 @@ public class LoginController {
 		return Result.ok();
 	}
 
-//	/**
-//	 * 小程序登录
-//	 * @param appWxModel 小程序登录参数
-//	 * @return Result<JSONObject>
-//	 * @author hanbin
-//	 * @date 2024/9/19 16:43
-//	 */
-//	@RequestMapping(value = "/wxLogin", method = RequestMethod.POST)
-//	public Result<JSONObject> wxLogin(@RequestBody AppWxModel appWxModel){
-//		log.debug("wxlogin...");
-//		Result<JSONObject> resultJson= new Result<JSONObject>();
-//		JSONObject obj = new JSONObject();
-//		// 查找用户是否存在，不存在则先注册
-////		CmShopUserModel user = null;
-//		CmShopUserModel user = new CmShopUserModel();
-//		if (oConvertUtils.isNotEmpty(appWxModel.getMobile())) {
-//			user.setMobile(appWxModel.getMobile());
-//		}
-//		try {
-//			//获取微信小程序信息
-////            WxMaJscode2SessionResult result = wxMaService.switchoverTo(appWxUtils.getConfig(wxMaService, appWxModel.getAppId())).getUserService().getSessionInfo(appWxModel.getCode());
-//			//先通过unionId查找
-////			if (StringUtils.isNotBlank(result.getUnionid())) {
-////				user = appWxUtils.getUserByUnionId(result.getUnionid());
-////			}
-////			if (user == null) {
-////				// 通过你openId查找
-////				user = appWxUtils.getUserByOpenId(result.getOpenid());
-////
-////			}
-//			if (user != null) {
-//				SysUser sysUser = sysUserService.getUserByPhone(user.getMobile());
-//				if(sysUser != null) {
-//					//6. 生成token
-//					String token = JwtUtil.sign(sysUser.getUsername(), sysUser.getPassword());
-//					obj.put("token", token);
-//					// 设置超时时间
-//					redisUtil.set(CommonConstant.PREFIX_USER_TOKEN + token, token);
-//					redisUtil.expire(CommonConstant.PREFIX_USER_TOKEN + token, JwtUtil.EXPIRE_TIME*2 / 1000);
-//				}
-//				//5. 设置登录用户信息
-//				obj.put("userInfo", sysUser);
-//				obj.put("appUserInfo", user);
-//				baseCommonService.addLog("微信用户: " + user.getNickname() + ",登录成功[移动端]！", CommonConstant.LOG_TYPE_1, null);
-//			} else {
-//				// 注册后返回
-//				String userInfoStr = StringEscapeUtils.unescapeHtml4(appWxModel.getUserInfo());
-//				JSONObject userInfo = JSONObject.parseObject(userInfoStr);
-//				CmShopUserModel bean = new CmShopUserModel();
-////				if (StringUtils.isNotBlank(result.getUnionid())) {
-////					bean.setUnionId(result.getUnionid());
-////				}
-////				bean.setOpenId(result.getOpenid());
-//				bean.setNickname(userInfo.getString("nickName"));
-//				bean.setAvatarurl(userInfo.getString("avatarUrl"));
-//				bean.setRegSource("wx");
-//				appWxUtils.afterReg(appWxModel.getRefereeId());
-//				String userId = sysBaseAPI.createDefaultRoleUser("appUser",userInfo.getString("mobile"),userInfo.getString("nickName"), "A01A06");
-//				JSONObject json = sysBaseAPI.queryUserById(userId);
-//				bean.setId(userId);
-//				bean.setMobile(userInfo.getString("mobile"));
-//				bean.setAppId(Integer.parseInt(json.get("loginTenantId").toString()));
-//				appWxUtils.addShopUser(bean);
-//				//6. 生成token
-//				String salt = oConvertUtils.randomGen(8);
-//				String password = PasswordUtil.encrypt(userInfo.getString("mobile"), "123456", salt);
-//				String token = JwtUtil.sign(userInfo.getString("mobile"),password);
-//				obj.put("token", token);
-//				// 设置超时时间
-//				redisUtil.set(CommonConstant.PREFIX_USER_TOKEN + token, token);
-//				redisUtil.expire(CommonConstant.PREFIX_USER_TOKEN + token, JwtUtil.EXPIRE_TIME*2 / 1000);
-//				baseCommonService.addLog("微信用户: " + userInfo.getString("nickName") + ",登录成功[移动端]！", CommonConstant.LOG_TYPE_1, null);
-//			}
-//		} catch (Exception e) {
-//			log.info("微信小程序登录异常：", e.getMessage());
-//			throw new RuntimeException("微信小程序登录失败:" + e.getMessage());
-//		}
-//		resultJson.setResult(obj);
-//		resultJson.setSuccess(true);
-//		resultJson.setCode(200);
-//		return resultJson;
-//	}
+
+	@PostMapping(value = "/wxLogin")
+	@Transactional
+	public Result<JSONObject> wxLogin(@RequestBody AppWxModel appWxModel){
+		Result<JSONObject> resultJson= new Result<JSONObject>();
+		JSONObject obj = new JSONObject();
+		CmShopAppWxModel config = appWxUtils.getConfig(wxMaService);
+		String accessToken = getAccessToken(config.getWxappId(),config.getWxappSecret());
+		String phone = getUserPhoneNumber(accessToken, appWxModel.getCode());
+		try {
+			SysUser sysUser = sysUserService.getUserByPhone(phone);
+			if(sysUser != null) {
+				String token = generateToken(sysUser);
+				setTokenToRedis(token);
+				obj.put("token", token);
+				obj.put("userInfo", sysUser);
+				sysUserService.setLoginRole(sysUser, obj);
+				baseCommonService.addLog("微信用户: " + sysUser.getRealname() + ",快捷登录成功[移动端]！", CommonConstant.LOG_TYPE_1, null);
+			} else {
+				String userId = sysBaseAPI.createDefaultRoleUser("tourist", phone, phone, "A01A06");
+				SysUser user = JSON.parseObject(sysBaseAPI.queryUserById(userId).toJSONString(), SysUser.class);
+				String token = generateToken(user);
+				setTokenToRedis(token);
+				CmShopUserModel um = new CmShopUserModel();
+				um.setId(user.getId());
+				um.setNickname(phone);
+				um.setMobile(phone);
+				shopBaseAPI.addShopUser(um);
+				obj.put("token", token);
+				obj.put("userInfo", user);
+				sysUserService.setLoginRole(user, obj);
+				baseCommonService.addLog("微信用户: " + phone + ",快捷登录成功[移动端]！", CommonConstant.LOG_TYPE_1, null);
+			}
+		} catch (Exception e) {
+			log.info("微信小程序登录异常：", e.getMessage());
+			throw new RuntimeException("微信小程序登录失败:" + e.getMessage());
+		}
+		resultJson.setResult(obj);
+		resultJson.setSuccess(true);
+		resultJson.setCode(200);
+		return resultJson;
+	}
+
+	/**
+	 * 获取微信小程序access_token
+	 * @param appId 小程序appid
+	 * @param secret 小程序密钥
+	 * @return access_token
+	 */
+	public String getAccessToken(String appId, String secret) {
+		try {
+			String url = "https://api.weixin.qq.com/cgi-bin/token?grant_type=client_credential&appid=" + appId + "&secret=" + secret;
+			CloseableHttpClient httpclient = createHttpClientWithNoSsl();
+			HttpGet get = new HttpGet(url);
+			HttpResponse response = httpclient.execute(get);
+			String res = readResponse(response);
+			JSONObject jsonObject = JSONObject.parseObject(res);
+			if (jsonObject.containsKey("access_token")) {
+				return jsonObject.getString("access_token");
+			} else {
+				throw new RuntimeException("获取access_token失败: " + jsonObject.getString("errmsg"));
+			}
+		} catch (Exception e) {
+			log.error("获取access_token异常:", e);
+			throw new RuntimeException("获取access_token异常:" + e.getMessage());
+		}
+	}
+
+	/**
+	 * 通过微信接口获取用户手机号
+	 * @param accessToken 微信access_token
+	 * @param code 前端获取的code
+	 * @return 手机号信息
+	 */
+	public String getUserPhoneNumber(String accessToken, String code) {
+		try {
+			String url = "https://api.weixin.qq.com/wxa/business/getuserphonenumber?access_token=" + accessToken;
+
+			// 构造请求参数
+			JSONObject param = new JSONObject();
+			param.put("code", code);
+
+			CloseableHttpClient httpclient = createHttpClientWithNoSsl();
+			HttpPost post = new HttpPost(url);
+			post.setEntity(new StringEntity(param.toJSONString(), "UTF-8"));
+			post.setHeader("Content-Type", "application/json");
+
+			HttpResponse response = httpclient.execute(post);
+			String res = readResponse(response);
+
+			JSONObject jsonObject = JSONObject.parseObject(res);
+			if (jsonObject.containsKey("phone_info")) {
+				JSONObject phoneInfo = jsonObject.getJSONObject("phone_info");
+				return phoneInfo.getString("phoneNumber");
+			} else {
+				throw new RuntimeException("获取手机号失败: " + jsonObject.getString("errmsg"));
+			}
+		} catch (Exception e) {
+			log.error("获取手机号异常:", e);
+			throw new RuntimeException("获取手机号异常:" + e.getMessage());
+		}
+	}
+
 
 
 	/**
@@ -1044,46 +1073,46 @@ public class LoginController {
 		return sysUser.getPassword().equals(userpassword);
 	}
 
-	@RequestMapping(value = "/wxLogin", method = RequestMethod.POST)
-	@Transactional
-	public Result<JSONObject> wxLogin(@RequestBody AppWxModel appWxModel) {
-		Result<JSONObject> resultJson = new Result<>();
-		String openId = appWxModel.getOpenId();
-		if (oConvertUtils.isEmpty(openId)) {
-			if (!CommonConstant.WX_LOGIN_TYPE_MOBILE.equals(appWxModel.getLoginType()) && !CommonConstant.WX_LOGIN_TYPE_OBTAIN.equals(appWxModel.getLoginType())) {
-				openId = getOpenId(appWxModel.getCode());
-				return Result.ok(openId);
-			}
-		}
-
-		// 通过openId从Redis查询微信用户信息
-		String openIdKey = String.format(CommonConstant.WX_USER_DATA, openId);
-
-		String loginType = appWxModel.getLoginType();
-		if (CommonConstant.WX_LOGIN_TYPE_MOBILE.equals(loginType)) {
-			// 手机号登录
-			return handleMobileLogin(appWxModel, openIdKey);
-		} else if (CommonConstant.WX_LOGIN_TYPE_OBTAIN.equals(loginType)) {
-			// 发送验证码
-			return handleObtainCode(appWxModel);
-		} if (CommonConstant.WX_LOGIN_TYPE_NORMAL.equals(loginType)) {
-			// 账号密码登录
-			return handleNormalLogin(appWxModel);
-		}
-		Object object = redisTemplate.opsForValue().get(openIdKey);
-		if (object == null){
-			return handleQuickLogin(openId);
-		}else{
-			Result<JSONObject> result = new Result();
-			result.setResult((JSONObject) object);
-			result.success("登录成功");
-			return result;
-		}
-
-
-		// 快捷登录
-	//	return handleQuickLogin(object);
-	}
+//	@RequestMapping(value = "/wxLogin", method = RequestMethod.POST)
+//	@Transactional
+//	public Result<JSONObject> wxLogin(@RequestBody AppWxModel appWxModel) {
+//		Result<JSONObject> resultJson = new Result<>();
+//		String openId = appWxModel.getOpenId();
+//		if (oConvertUtils.isEmpty(openId)) {
+//			if (!CommonConstant.WX_LOGIN_TYPE_MOBILE.equals(appWxModel.getLoginType()) && !CommonConstant.WX_LOGIN_TYPE_OBTAIN.equals(appWxModel.getLoginType())) {
+//				openId = getOpenId(appWxModel.getCode());
+//				return Result.ok(openId);
+//			}
+//		}
+//
+//		// 通过openId从Redis查询微信用户信息
+//		String openIdKey = String.format(CommonConstant.WX_USER_DATA, openId);
+//
+//		String loginType = appWxModel.getLoginType();
+//		if (CommonConstant.WX_LOGIN_TYPE_MOBILE.equals(loginType)) {
+//			// 手机号登录
+//			return handleMobileLogin(appWxModel, openIdKey);
+//		} else if (CommonConstant.WX_LOGIN_TYPE_OBTAIN.equals(loginType)) {
+//			// 发送验证码
+//			return handleObtainCode(appWxModel);
+//		} if (CommonConstant.WX_LOGIN_TYPE_NORMAL.equals(loginType)) {
+//			// 账号密码登录
+//			return handleNormalLogin(appWxModel);
+//		}
+//		Object object = redisTemplate.opsForValue().get(openIdKey);
+//		if (object == null){
+//			return handleQuickLogin(openId);
+//		}else{
+//			Result<JSONObject> result = new Result();
+//			result.setResult((JSONObject) object);
+//			result.success("登录成功");
+//			return result;
+//		}
+//
+//
+//		// 快捷登录
+//	//	return handleQuickLogin(object);
+//	}
 
 	private Result<JSONObject> handleNormalLogin(AppWxModel appWxModel) {
 		Result<JSONObject> result = new Result<JSONObject>();
@@ -1195,11 +1224,13 @@ public class LoginController {
 	private String getOpenId(String code) {
 		try {
 			String openid = "";
+			WxMaUserService userService = wxMaService.getUserService();
 			WxMaJscode2SessionResult sessionInfo = wxMaService.getUserService().getSessionInfo(code);
 			log.info("========================获取openId start==================");
 			log.info("code：" + code);
 			log.info("openid：" + sessionInfo.getOpenid());
 			log.info("========================获取openId end==================");
+
 			if (sessionInfo != null) {
 				openid = sessionInfo.getOpenid();
 				if (openid == null){
@@ -1452,8 +1483,8 @@ public class LoginController {
 
 	private String generateToken(SysUser sysUser) {
 		String salt = oConvertUtils.randomGen(8);
-		String password = PasswordUtil.encrypt(sysUser.getPhone(), sysUser.getPassword(), salt);
-		return JwtUtil.sign(sysUser.getPhone(), password);
+		String password = PasswordUtil.encrypt(sysUser.getUsername(), sysUser.getPassword(), salt);
+		return JwtUtil.sign(sysUser.getUsername(), password);
 	}
 
 	private void setTokenToRedis(String token) {

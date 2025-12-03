@@ -61,7 +61,7 @@ public class TicketItemService {
             for (TicketItem ticketItem:ticketItemList) {
                 TicketItem item =  new TicketItem();
                 item.setTicketName(ticketItem.getUserId());
-                item.setUserId(ticketItem.getUserId());
+                item.setUserId(ticketItem.getIdentityCode());
                 item.setIdentityCode(ticketItem.getIdentityCode());
                 DaHuaSDK.sendTicket(item,new DHProperties("cm.dnsall.cn",52121,"admin","admin123"));
                 DaHuaSDK.sendTicket(item,new DHProperties("cm.dnsall.cn",52122,"admin","admin123"));

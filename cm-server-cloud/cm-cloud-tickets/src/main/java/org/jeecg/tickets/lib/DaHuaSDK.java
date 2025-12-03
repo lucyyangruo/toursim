@@ -3,7 +3,9 @@ package org.jeecg.tickets.lib;
 import com.netsdk.demo.module.LoginModule;
 import com.netsdk.lib.NetSDKLib;
 import com.netsdk.lib.ToolKits;
+import com.netsdk.lib.structure.NET_ACCESS_USER_INFO_EX2;
 import com.sun.jna.Memory;
+import org.jeecg.common.constant.SymbolConstant;
 import org.jeecg.tickets.ticket.entity.TicketItem;
 import org.jeecg.tickets.ticket.entity.USER_INFO;
 import org.jeecg.tickets.utils.DHUtils;
@@ -20,7 +22,7 @@ import java.util.List;
 import static com.netsdk.demo.module.LoginModule.m_hLoginHandle;
 import static com.netsdk.demo.module.LoginModule.netsdk;
 import static com.netsdk.lib.enumeration.ENUMERROR.getErrorCode;
-import static org.jeecg.tickets.utils.DHUtils.addUser;
+
 
 /**
  * 大华SDK包
@@ -44,14 +46,17 @@ public class DaHuaSDK {
         Boolean b = LoginModule.login(properties.getIp(), properties.getPort(), properties.getUser(), properties.getPass());
         map.put("flag",b);
         NetSDKLib.LLong lFindHandle = null;
-        System.err.println(b);
         if (b){
-
             DHUtils.resetSecret();
             List<USER_INFO> userInfos = new ArrayList<>();
-            USER_INFO userInfo = new USER_INFO();
-            userInfo.setUser(ticketItem.getUserId(),"T_"+ticketItem.getUserId(),ticketItem.getIdentityCode());
-            userInfos.add(userInfo);
+            String[] identityCodeList = ticketItem.getUserId().split(SymbolConstant.COMMA);
+            if (identityCodeList.length > 0){
+                for (String identityCode : identityCodeList) {
+                    USER_INFO userInfo = new USER_INFO();
+                    userInfo.setUser(identityCode,"T_"+ticketItem.getUserId(),identityCode);
+                    userInfos.add(userInfo);
+                }
+            }
             DHUtils.addUser(userInfos);
             LoginModule.logout();
         }

@@ -58,13 +58,36 @@ public class AppWxUtils {
         return service;
     }
 
-    public String getConfig(WxMaService wxMaService, String appId){
+//    public String getConfig(WxMaService wxMaService, String appId){
+//        if(appId == null){
+//            throw new BusinessException("未设置微信小程序参数");
+//        }
+//        UserTokenContext.setToken(getTemporaryToken());
+//        IShopBaseAPI shopBaseAPI = SpringContextUtils.getBean(IShopBaseAPI.class);
+//        Result<CmShopAppWxModel> result = shopBaseAPI.getAppWxInfoById(appId);
+//        UserTokenContext.remove();
+//        CmShopAppWxModel appWx  = result.getResult();
+//        if(appWx == null || StringUtils.isEmpty(appWx.getWxappId())){
+//            throw new BusinessException("未设置微信小程序参数");
+//        }
+//        try{
+//            wxMaService.switchoverTo(appWx.getWxappId());
+//        }catch (Exception e) {
+//            WxMaDefaultConfigImpl config = new WxMaDefaultConfigImpl();
+//            config.setAppid(appWx.getWxappId());
+//            config.setSecret(appWx.getWxappSecret());
+//            wxMaService.addConfig(appWx.getWxappId(), config);
+//        }
+//        return appWx.getWxappId();
+//    }
+
+    public CmShopAppWxModel getConfig(WxMaService wxMaService){
         if(appId == null){
             throw new BusinessException("未设置微信小程序参数");
         }
         UserTokenContext.setToken(getTemporaryToken());
         IShopBaseAPI shopBaseAPI = SpringContextUtils.getBean(IShopBaseAPI.class);
-        Result<CmShopAppWxModel> result = shopBaseAPI.getAppWxInfoById(appId);
+        Result<CmShopAppWxModel> result = shopBaseAPI.getAppWxInfoById("001");
         UserTokenContext.remove();
         CmShopAppWxModel appWx  = result.getResult();
         if(appWx == null || StringUtils.isEmpty(appWx.getWxappId())){
@@ -78,7 +101,7 @@ public class AppWxUtils {
             config.setSecret(appWx.getWxappSecret());
             wxMaService.addConfig(appWx.getWxappId(), config);
         }
-        return appWx.getWxappId();
+        return appWx;
     }
 
     /**

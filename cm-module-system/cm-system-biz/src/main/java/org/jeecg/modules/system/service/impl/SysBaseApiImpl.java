@@ -1850,7 +1850,7 @@ public class SysBaseApiImpl implements ISysBaseAPI {
 	 *指定角色创建默认用户
 	 */
 	private final String DEFAULT_PASSWORD = "123456";
-	private final int DEFAULT_TENANTID = 1002;
+	private final int DEFAULT_TENANTID = 0;
 	@Override
 	public String createDefaultRoleUser(String roleCode, String mobilePhone,
 										String name,String orgCode) {

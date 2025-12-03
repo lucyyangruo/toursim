@@ -57,7 +57,7 @@ public class CasServiceUtil {
      * @return
      * @throws IOException
      */
-    private static String readResponse(HttpResponse response) throws IOException {
+    public static String readResponse(HttpResponse response) throws IOException {
         BufferedReader in = new BufferedReader(new InputStreamReader(response.getEntity().getContent()));
         String result = new String();
         String line;
@@ -75,7 +75,7 @@ public class CasServiceUtil {
      * @return
      * @throws Exception
      */
-    private static CloseableHttpClient createHttpClientWithNoSsl() throws Exception {
+    public static CloseableHttpClient createHttpClientWithNoSsl() throws Exception {
         // Create a trust manager that does not validate certificate chains
         TrustManager[] trustAllCerts = new TrustManager[]{
                 new X509TrustManager() {
