@@ -114,6 +114,7 @@ public class TicketApi extends TicketsApi {
         int number = 0;
         for (String code : identityCode.split(",")) {
             if (isOldPerson60(code) || isChildrenPerson18(code)) {
+                number++;
                 continue;
             }
             number++;
@@ -177,6 +178,7 @@ public class TicketApi extends TicketsApi {
         int number = 0;
         for (String code : identityCode.split(",")) {
             if (isOldPerson60(code) || isChildrenPerson18(code)) {
+                number++;
                 continue;
             }
             number++;
@@ -288,6 +290,7 @@ public class TicketApi extends TicketsApi {
         int number = 0;
         for (String code : identityCode.split(",")) {
             if (isOldPerson60(code) || isChildrenPerson18(code)) {
+                number++;
                 continue;
             }
             number++;
