@@ -12,7 +12,9 @@ import javax.servlet.http.HttpServletResponse;
 import org.jeecg.common.api.vo.Result;
 import org.jeecg.common.system.query.QueryGenerator;
 import org.jeecg.common.util.oConvertUtils;
+import org.jeecg.inventory.entity.CmInventoryOrder;
 import org.jeecg.inventory.entity.CmInventoryReceipt;
+import org.jeecg.inventory.service.ICmInventoryOrderService;
 import org.jeecg.inventory.service.ICmInventoryReceiptService;
 
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
@@ -50,6 +52,9 @@ import org.apache.shiro.authz.annotation.RequiresPermissions;
 public class CmInventoryReceiptController extends JeecgController<CmInventoryReceipt, ICmInventoryReceiptService> {
 	@Autowired
 	private ICmInventoryReceiptService cmInventoryReceiptService;
+
+	@Autowired
+	private ICmInventoryOrderService cmInventoryOrderService;
 	
 	/**
 	 * 分页列表查询
@@ -70,6 +75,10 @@ public class CmInventoryReceiptController extends JeecgController<CmInventoryRec
 		QueryWrapper<CmInventoryReceipt> queryWrapper = QueryGenerator.initQueryWrapper(cmInventoryReceipt, req.getParameterMap());
 		Page<CmInventoryReceipt> page = new Page<CmInventoryReceipt>(pageNo, pageSize);
 		IPage<CmInventoryReceipt> pageList = cmInventoryReceiptService.page(page, queryWrapper);
+		pageList.getRecords().forEach(e ->{
+			CmInventoryOrder byId = cmInventoryOrderService.getById(e.getOrderId());
+			e.setOrderStatus(byId.getOrderStatus());
+		});
 		return Result.OK(pageList);
 	}
 	
