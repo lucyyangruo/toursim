@@ -3,6 +3,7 @@ package org.jeecg.tickets.ticket.service;
 import com.alibaba.fastjson.JSON;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.netsdk.demo.module.LoginModule;
+import lombok.extern.slf4j.Slf4j;
 import org.jeecg.common.constant.SymbolConstant;
 import org.jeecg.tickets.config.DaHuaConfig;
 import org.jeecg.tickets.lib.DaHuaSDK;
@@ -13,9 +14,11 @@ import org.jeecg.tickets.view.DHProperties;
 import org.springframework.stereotype.Service;
 import org.springframework.util.CollectionUtils;
 import javax.annotation.Resource;
+import java.util.ArrayList;
 import java.util.List;
 
 @Service
+@Slf4j
 public class TicketItemService {
     @Resource
     private TicketItemMapper ticketItemMapper;
@@ -73,15 +76,18 @@ public class TicketItemService {
         LoginModule.init(DHUtils.getDefaultDisConnect(),DHUtils.getDefaultHaveReConnect());
         DaHuaConfig parsed = JSON.parseObject(parameter, DaHuaConfig.class);
         Boolean b = LoginModule.login(parsed.getIp(), parsed.getPort(), parsed.getUser(), parsed.getPass());
+        log.info("大华登录: {}",b);
         if (b){
             DaHuaSDK.queryRecordByTime();
             List<String> validUserIds = DaHuaSDK.queryVerifyUserIds();
             if (!validUserIds.isEmpty()) {
+                log.info("大华开始删除用户: {}",validUserIds);
                 DHUtils.resetSecret();
                 DHUtils.deleteUser(String.join(SymbolConstant.COMMA, validUserIds));
-                LoginModule.logout();
                 DaHuaSDK.clearLastUserIds();
+                log.info("大华结束删除用户");
             }
+            LoginModule.logout();
         }
     }
 

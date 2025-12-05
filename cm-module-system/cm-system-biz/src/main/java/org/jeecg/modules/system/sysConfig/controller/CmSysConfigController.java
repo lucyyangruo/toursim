@@ -14,6 +14,7 @@ import javax.servlet.http.HttpServletResponse;
 import cn.hutool.json.JSONArray;
 import com.alibaba.fastjson.JSONObject;
 import org.jeecg.common.api.vo.Result;
+import org.jeecg.common.constant.CommonConstant;
 import org.jeecg.common.system.query.QueryGenerator;
 import org.jeecg.common.util.oConvertUtils;
 import org.jeecg.modules.system.sysConfig.entity.CmSysConfig;
@@ -215,6 +216,48 @@ public class CmSysConfigController extends JeecgController<CmSysConfig, ICmSysCo
     @GetMapping(value = "/queryRoleTreeList")
     public Result<List<Map<String,Object>>> queryRoleList(){
         return Result.OK(cmSysConfigService.queryRoleTreeList());
+    }
+
+    /**
+     * 批量设置应用配置显示
+     * @param ids
+     * @return
+     */
+    @GetMapping(value = "/displayBatch")
+    public Result<String> displayBatch(@RequestParam("ids") String ids) {
+        List<String> idList = Arrays.asList(ids.split(","));
+        List<CmSysConfig> configList = idList.stream().map(id -> {
+            CmSysConfig config = new CmSysConfig();
+            config.setId(id);
+            config.setShowFlag(CommonConstant.SHOW_FLAG_NO);
+            return config;
+        }).collect(Collectors.toList());
+        boolean display = cmSysConfigService.updateBatchById(configList);
+        if (!display) {
+            return Result.error("应用配置显示失败");
+        }
+        return Result.OK("应用配置显示成功");
+    }
+
+    /**
+     * 批量设置应用配置隐藏
+     * @param ids
+     * @return
+     */
+    @GetMapping(value = "/hideBatch")
+    public Result<String> hideBatch(@RequestParam("ids") String ids) {
+        List<String> idList = Arrays.asList(ids.split(","));
+        List<CmSysConfig> configList = idList.stream().map(id -> {
+            CmSysConfig config = new CmSysConfig();
+            config.setId(id);
+            config.setShowFlag(CommonConstant.SHOW_FLAG_YES);
+            return config;
+        }).collect(Collectors.toList());
+        boolean hide = cmSysConfigService.updateBatchById(configList);
+        if (!hide) {
+            return Result.error("应用配置隐藏失败");
+        }
+        return Result.OK("应用配置隐藏成功");
     }
 
 }

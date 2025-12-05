@@ -1,14 +1,10 @@
 package org.jeecg.tickets.utils;
 
-import cn.hutool.core.bean.BeanUtil;
-import org.apache.commons.lang.math.RandomUtils;
+import lombok.extern.slf4j.Slf4j;
 import org.jeecg.common.exception.JeecgBootException;
-import org.jeecg.common.system.vo.LoginUser;
 import org.jeecg.common.util.Md5Util;
 import org.jeecg.common.util.SpringContextUtils;
-import org.jeecg.common.util.UUIDGenerator;
 import org.jeecg.tickets.lib.DaHuaSDK;
-import org.jeecg.tickets.scenic.entity.ScenicTicket;
 import org.jeecg.tickets.scenic.service.ScenicTicketService;
 import org.jeecg.tickets.scenic.view.ScenicTicketView;
 import org.jeecg.tickets.ticket.entity.*;
@@ -21,17 +17,14 @@ import org.jeecg.tickets.ticket.service.TicketItemService;
 import org.jeecg.tickets.ticket.service.TicketStubService;
 import org.jeecg.tickets.ticket.service.TicketVerificationService;
 import org.jeecg.tickets.view.DHProperties;
-
-import java.security.SecureRandom;
 import java.time.LocalDate;
 import java.time.ZoneId;
-import java.util.ArrayList;
-import java.util.Date;
 import java.util.List;
 import java.util.UUID;
 
 import static org.jeecg.tickets.utils.safe.TOTP.generateSecretKey;
 
+@Slf4j
 public class TicketUtil {
     /**
      * 票根代码生成
@@ -116,14 +109,14 @@ public class TicketUtil {
                     ScenicTicketService scenicTicketService = SpringContextUtils.getBean(ScenicTicketService.class);
                     ScenicTicketView scenicTicketView = scenicTicketService.detail(ticketItem.getTicketCode());
                     if ("1988521017515040769".equals(scenicTicketView.getScenicId())) {
-                        System.err.println("开始推送票据");
+                        log.info("开始推送票据,scenicId: {}",scenicTicketView.getScenicId());
                         TicketItem item =  new TicketItem();
                         item.setUserId(ticketItem.getIdentityCode());
                         item.setTicketName(ticketItem.getUserId());
                         item.setIdentityCode(ticketItem.getIdentityCode());
                         DaHuaSDK.sendTicket(item,new DHProperties("cm.dnsall.cn",52121,"admin","admin123"));
                         DaHuaSDK.sendTicket(item,new DHProperties("cm.dnsall.cn",52122,"admin","admin123"));
-                        System.err.println("结束推送票据");
+                        log.info("结束推送票据");
                     }
                 }
 
@@ -183,12 +176,14 @@ public class TicketUtil {
                             }
                             // 当日票据
                             if (LocalDate.now().equals(order.getVerificationDate().toInstant().atZone(ZoneId.systemDefault()).toLocalDate())) {
+                                log.info("开始推送联票票据,scenicId: {}",scenicTicketView.getScenicId());
                                 TicketItem item =  new TicketItem();
                                 item.setUserId(order.getIdentityCode());
                                 item.setTicketName(order.getUserId());
                                 item.setIdentityCode(order.getIdentityCode());
                                 DaHuaSDK.sendTicket(item,new DHProperties("cm.dnsall.cn",52121,"admin","admin123"));
                                 DaHuaSDK.sendTicket(item,new DHProperties("cm.dnsall.cn",52122,"admin","admin123"));
+                                log.info("结束推送票据");
                             }
                             break;
                         }

@@ -5,6 +5,7 @@ import com.netsdk.lib.NetSDKLib;
 import com.netsdk.lib.ToolKits;
 import com.netsdk.lib.structure.NET_ACCESS_USER_INFO_EX2;
 import com.sun.jna.Memory;
+import lombok.extern.slf4j.Slf4j;
 import org.jeecg.common.constant.SymbolConstant;
 import org.jeecg.tickets.ticket.entity.TicketItem;
 import org.jeecg.tickets.ticket.entity.USER_INFO;
@@ -27,6 +28,7 @@ import static com.netsdk.lib.enumeration.ENUMERROR.getErrorCode;
 /**
  * 大华SDK包
  */
+@Slf4j
 public class DaHuaSDK {
     public static final NetSDKLib netSdk = NetSDKLib.NETSDK_INSTANCE;
 
@@ -44,12 +46,14 @@ public class DaHuaSDK {
         HashMap<String,Object> map = new HashMap<>();
         LoginModule.init(DHUtils.getDefaultDisConnect(),DHUtils.getDefaultHaveReConnect());
         Boolean b = LoginModule.login(properties.getIp(), properties.getPort(), properties.getUser(), properties.getPass());
+        log.info("大华登录: {}",b);
         map.put("flag",b);
         NetSDKLib.LLong lFindHandle = null;
         if (b){
             DHUtils.resetSecret();
             List<USER_INFO> userInfos = new ArrayList<>();
             String[] identityCodeList = ticketItem.getUserId().split(SymbolConstant.COMMA);
+            log.info("大华开始添加用户,identityCodeList: {}",identityCodeList);
             if (identityCodeList.length > 0){
                 for (String identityCode : identityCodeList) {
                     USER_INFO userInfo = new USER_INFO();
@@ -59,6 +63,7 @@ public class DaHuaSDK {
             }
             DHUtils.addUser(userInfos);
             LoginModule.logout();
+            log.info("大华结束添加用户");
         }
         return "";
     }
