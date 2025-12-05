@@ -12,10 +12,9 @@ import org.jeecg.common.system.vo.LoginUser;
 import org.jeecg.common.util.DateUtils;
 import org.jeecg.config.shiro.IgnoreAuth;
 import org.jeecg.demand.entity.*;
-import org.jeecg.demand.service.ICmDemandActivityService;
-import org.jeecg.demand.service.ICmDemandDemandMarketService;
-import org.jeecg.demand.service.ICmDemandDemandService;
-import org.jeecg.demand.service.ICmDemandSupplierService;
+import org.jeecg.demand.params.CandidatesSubmitParams;
+import org.jeecg.demand.params.CmDemandDemandParam;
+import org.jeecg.demand.service.*;
 import org.jeecg.demand.service.impl.CmDemandDemandServiceImpl;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
@@ -48,6 +47,8 @@ public class DemandApi {
     private ISysBaseAPI sysBaseAPI;
     @Autowired
     private ICmDemandDemandMarketService demandMarketService;
+    @Autowired
+    private ICmDemandSupplyMarketService supplyMarketService;
 
     /**
      * 新增需求
@@ -63,12 +64,12 @@ public class DemandApi {
         Date demandEndDate = cmDemandDemand.getEndDate();
         // 判断需求时间是否在活动时间范围内
         if (!DateUtils.isDemandWithinActivity(startDate, endDate, demandStartDate, demandEndDate)) {
-            return Result.error("当前时间不在活动时间范围内！");
+            return Result.error("所选时间不在活动时间范围内！");
         }
         // 判断当前时间是否在需求开始结束时间之内
-        if (!DateUtils.isCurrentTimeInRange(demandStartDate, demandEndDate)) {
+        /*if (!DateUtils.isCurrentTimeInRange(demandStartDate, demandEndDate)) {
             return Result.error("当前时间不在需求时间范围内！");
-        }
+        }*/
         LoginUser sysUser = (LoginUser) SecurityUtils.getSubject().getPrincipal();
         cmDemandDemand.setPublisher(sysUser.getId());
         cmDemandDemand.setApprovalStatus("1");  // 待审核
@@ -117,7 +118,7 @@ public class DemandApi {
     @ApiOperation(value="app需求详情", notes="app需求详情")
     @PostMapping(value = "/getAppDemandDetail")
     public Result<Map<String, Object>> getAppDemandDetail(@RequestParam("id") String id) {
-        return demandService.getAppDemandDetail(id);
+        return demandService.getAppDemandDetail(id, false);
     }
 
     /**
@@ -157,5 +158,49 @@ public class DemandApi {
                                                              @RequestParam(name = "pageSize", defaultValue = "10") Integer pageSize) {
         return Result.OK(demandMarketService.getMineDemandMarket(cmDemandDemandMarket,pageNo,pageSize));
     }
+    /**
+     * 个人中心-供应市场
+     */
+    @ApiOperation(value="个人中心-供应市场", notes="个人中心-供应市场")
+    @GetMapping(value = "/getMineSupplierMarket")
+    public Result<IPage<CmDemandSupplyMarket>> getMineSupplierMarket(CmDemandSupplyMarket supplyMarket,
+                                                                   @RequestParam(name = "pageNo", defaultValue = "1") Integer pageNo,
+                                                                   @RequestParam(name = "pageSize", defaultValue = "10") Integer pageSize) {
+        return Result.OK(supplyMarketService.getMineSupplyMarket(supplyMarket,pageNo,pageSize));
+    }
+    /**
+     * 个人中心-我的意向申报
+     */
+    @ApiOperation(value="个人中心-我的意向申报", notes="个人中心-我的意向申报")
+    @GetMapping(value = "/getMineDeclare")
+    public Result<IPage<CmDemandDemandParam>> getMineDeclare(CmDemandDemand demand,
+                                                             @RequestParam(name = "pageNo", defaultValue = "1") Integer pageNo,
+                                                             @RequestParam(name = "pageSize", defaultValue = "10") Integer pageSize) {
+        return Result.OK(supplierService.getMineDeclare(demand,pageNo,pageSize));
+    }
+    /**
+     * 添加候选人
+     */
+    @ApiOperation(value="添加候选人", notes="添加候选人")
+    @PostMapping(value = "/addCandidate")
+    public Result<?> addCandidate(@RequestBody CandidatesSubmitParams candidatesSubmitParams) {
+        return demandService.submitCandidates(candidatesSubmitParams);
+    }
+    /**
+     * 添加中选
+     */
+    @ApiOperation(value="添加中选", notes="添加中选")
+    @PostMapping(value = "/addSelected")
+    public Result<?> addSelected(@RequestBody CandidatesSubmitParams candidatesSubmitParams) {
+        return demandService.submitCandidates(candidatesSubmitParams);
+    }
 
+    /**
+     * 个人中心-需求详情接口
+     */
+    @ApiOperation(value="个人中心-需求详情", notes="个人中心-需求详情")
+    @GetMapping(value = "/getDemandDetail")
+    public Result<Map<String, Object>> getDemandDetail(@RequestParam("id") String id) {
+        return demandService.getAppDemandDetail(id, true);
+    }
 }

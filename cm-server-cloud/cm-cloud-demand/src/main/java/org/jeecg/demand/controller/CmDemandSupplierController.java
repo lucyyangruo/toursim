@@ -52,7 +52,7 @@ public class CmDemandSupplierController extends JeecgController<CmDemandSupplier
 	private ICmDemandSupplierService cmDemandSupplierService;
 
 	/**
-	 * 分页列表查询
+	 * 分页列表查询 你tm还调试吗
 	 *
 	 * @param cmDemandSupplier
 	 * @param pageNo
@@ -94,11 +94,11 @@ public class CmDemandSupplierController extends JeecgController<CmDemandSupplier
 	 */
 	@AutoLog(value = "供应-编辑")
 	@ApiOperation(value="供应-编辑", notes="供应-编辑")
-	@RequiresPermissions("demand:cm_demand_supplier:edit")
+	// @RequiresPermissions("demand:cm_demand_supplier:edit")
 	@RequestMapping(value = "/edit", method = {RequestMethod.PUT,RequestMethod.POST})
 	public Result<String> edit(@RequestBody CmDemandSupplier cmDemandSupplier) {
-		cmDemandSupplierService.updateById(cmDemandSupplier);
-		return Result.OK("编辑成功!");
+		return cmDemandSupplierService.updateSupplier(cmDemandSupplier);
+		// return Result.OK("编辑成功!");
 	}
 
 	/**

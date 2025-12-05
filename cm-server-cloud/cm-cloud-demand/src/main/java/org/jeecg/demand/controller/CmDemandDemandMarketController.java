@@ -133,7 +133,7 @@ public class CmDemandDemandMarketController extends JeecgController<CmDemandDema
 	 */
 	@AutoLog(value = "cm_demand_demand_market-批量删除")
 	@ApiOperation(value="cm_demand_demand_market-批量删除", notes="cm_demand_demand_market-批量删除")
-	@RequiresPermissions("demand:cm_demand_demand_market:deleteBatch")
+//	@RequiresPermissions("demand:cm_demand_demand_market:deleteBatch")
 	@DeleteMapping(value = "/deleteBatch")
 	public Result<String> deleteBatch(@RequestParam(name="ids",required=true) String ids) {
 		this.cmDemandDemandMarketService.removeByIds(Arrays.asList(ids.split(",")));

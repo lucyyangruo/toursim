@@ -126,7 +126,7 @@ public class CmDemandSupplyMarketController extends JeecgController<CmDemandSupp
 	 */
 	@AutoLog(value = "供应市场-批量删除")
 	@ApiOperation(value="供应市场-批量删除", notes="供应市场-批量删除")
-	@RequiresPermissions("demand:cm_demand_supply_market:deleteBatch")
+//	@RequiresPermissions("demand:cm_demand_supply_market:deleteBatch")
 	@DeleteMapping(value = "/deleteBatch")
 	public Result<String> deleteBatch(@RequestParam(name="ids",required=true) String ids) {
 		this.cmDemandSupplyMarketService.removeByIds(Arrays.asList(ids.split(",")));

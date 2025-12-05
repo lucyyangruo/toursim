@@ -18,6 +18,10 @@
         </foreach>
     </update>
 
+    <update id="candidateAllNonUpdate">
+        update cm_demand_supplier set LISTED_FLAG = '1' where DEMAND_ID = #{demandId}
+    </update>
+
     <update id="updateConfirm">
         update cm_demand_supplier set LISTED_FLAG = '3'
         WHERE DEMAND_ID = #{demandId} AND LISTED_FLAG = '2'
@@ -28,12 +32,11 @@
         WHERE DEMAND_ID = #{demandId} AND LISTED_FLAG = '1'
     </update>
 
-    <update id="candidateAllNonUpdate">
-        update cm_demand_supplier set LISTED_FLAG = '1' where DEMAND_ID = #{demandId}
-    </update>
-
     <update id="submitCandidates">
-        update cm_demand_supplier set LISTED_FLAG = '5' where DEMAND_ID = #{demandId} and ID != #{supplierId} and LISTED_FLAG = '3'
+        update cm_demand_supplier set LISTED_FLAG = '5' where DEMAND_ID = #{demandId} and LISTED_FLAG = '3' and ID NOT IN
+        <foreach collection="list" item="item" index="index" separator="," open="(" close=")">
+            #{item}
+        </foreach>
     </update>
 
     <select id="page" resultType="org.jeecg.demand.entity.CmDemandSupplier">
@@ -72,6 +75,17 @@
 
     <select id="selectcandidateListByDemandId" resultType="org.jeecg.demand.entity.CmDemandSupplier">
         select SUPPLIER_NAME from cm_demand_supplier where DEMAND_ID = #{demandId}
-        and (LISTED_FLAG = '3' or LISTED_FLAG = '5')
+        and (LISTED_FLAG = '3' or LISTED_FLAG = '5' or LISTED_FLAG = '6')
+    </select>
+
+    <select id="getMineDeclare" resultType="org.jeecg.demand.params.CmDemandDemandParam">
+        SELECT dd.*, ds.LISTED_FLAG listedFlag, ds.ID supplierId FROM ( SELECT * FROM cm_demand_supplier WHERE create_by = #{id} and del_flag = '0' ) ds
+        JOIN cm_demand_demand dd ON dd.ID = ds.DEMAND_ID
+        <where>
+            <if test="demand.demandTitle = null and demand.demandTitle != ''">
+                and dd.DEMAND_TITLE like concat('%',#{demand.demandTitle},'%')
+            </if>
+        </where>
+        order by ds.create_time desc
     </select>
 </mapper>

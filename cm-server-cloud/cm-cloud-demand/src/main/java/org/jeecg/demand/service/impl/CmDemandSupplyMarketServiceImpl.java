@@ -6,13 +6,16 @@ import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
+import org.apache.shiro.SecurityUtils;
 import org.jeecg.common.api.vo.Result;
 import org.jeecg.common.config.mqtoken.UserTokenContext;
 import org.jeecg.common.constant.CommonConstant;
 import org.jeecg.common.system.api.ISysBaseAPI;
 import org.jeecg.common.system.query.QueryGenerator;
 import org.jeecg.common.system.vo.DictModel;
+import org.jeecg.common.system.vo.LoginUser;
 import org.jeecg.common.util.TokenUtils;
+import org.jeecg.demand.entity.CmDemandDemandMarket;
 import org.jeecg.demand.entity.CmDemandSupplyMarket;
 import org.jeecg.demand.mapper.CmDemandSupplyMarketMapper;
 import org.jeecg.demand.params.CmDemandSupplyMaketParam;
@@ -20,6 +23,7 @@ import org.jeecg.demand.service.ICmDemandSupplyMarketService;
 import org.springframework.stereotype.Service;
 
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
+import org.springframework.transaction.annotation.Transactional;
 import org.springframework.util.ObjectUtils;
 
 import javax.annotation.Resource;
@@ -91,6 +95,7 @@ public class CmDemandSupplyMarketServiceImpl extends ServiceImpl<CmDemandSupplyM
      * 供应审批
      */
     @Override
+    @Transactional(rollbackFor = Exception.class)
     public Result<String> approval(CmDemandSupplyMarket cmDemandSupplyMarket) {
         String id = cmDemandSupplyMarket.getId();
         CmDemandSupplyMarket supplyMarket = getById(id);
@@ -116,6 +121,18 @@ public class CmDemandSupplyMarketServiceImpl extends ServiceImpl<CmDemandSupplyM
         }
         supplyMarket.setCategory(category);
         return supplyMarket;
+    }
+
+    /**
+     * 个人中心-供应市场
+     */
+    @Override
+    public IPage<CmDemandSupplyMarket> getMineSupplyMarket(CmDemandSupplyMarket supplyMarket, Integer pageNo, Integer pageSize) {
+        UserTokenContext.setToken(TokenUtils.getTemporaryToken());
+        Page<CmDemandSupplyMarket> page = new Page<>(pageNo, pageSize);
+        LoginUser user = (LoginUser) SecurityUtils.getSubject().getPrincipal();
+        page = this.baseMapper.getMineSupplyMarket(page, supplyMarket,user.getUsername());
+        return page;
     }
 
 

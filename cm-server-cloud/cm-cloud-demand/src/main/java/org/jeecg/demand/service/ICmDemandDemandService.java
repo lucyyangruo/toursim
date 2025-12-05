@@ -43,7 +43,7 @@ public interface ICmDemandDemandService extends IService<CmDemandDemand> {
     /**
      * app需求详情
      */
-    Result<Map<String, Object>> getAppDemandDetail(String id);
+    Result<Map<String, Object>> getAppDemandDetail(String id, Boolean isPersonal);
 
     /**
      * 修改

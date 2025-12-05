@@ -13,11 +13,14 @@ import org.jeecg.common.system.query.QueryGenerator;
 import org.jeecg.common.system.vo.LoginUser;
 import org.jeecg.demand.entity.CmDemandDemand;
 import org.jeecg.demand.entity.CmDemandSupplier;
+import org.jeecg.demand.entity.CmDemandSupplyMarket;
 import org.jeecg.demand.mapper.CmDemandSupplierMapper;
+import org.jeecg.demand.params.CmDemandDemandParam;
 import org.jeecg.demand.service.ICmDemandSupplierService;
 import org.springframework.stereotype.Service;
 
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.util.HashMap;
 import java.util.Map;
@@ -61,7 +64,6 @@ public class CmDemandSupplierServiceImpl extends ServiceImpl<CmDemandSupplierMap
     @Override
     public Map<String, Object> isApply(String id) {
         Map<String, Object> result = new HashMap<>();
-        // todo userId
         String userId = ((LoginUser) SecurityUtils.getSubject().getPrincipal()).getId();
         LambdaQueryWrapper<CmDemandSupplier> wrapper = new LambdaQueryWrapper<>();
         wrapper.eq(CmDemandSupplier::getApplicant, userId);
@@ -85,6 +87,32 @@ public class CmDemandSupplierServiceImpl extends ServiceImpl<CmDemandSupplierMap
         Page<CmDemandSupplier> page = new Page<>(pageNo, pageSize);
         IPage<CmDemandSupplier> result = baseMapper.selectedList(cmDemandSupplier, page);
         return Result.ok(result);
+    }
+
+    /**
+     *  个人中心-我的意向申报
+     */
+    @Override
+    public IPage<CmDemandDemandParam> getMineDeclare(CmDemandDemand demand, Integer pageNo, Integer pageSize) {
+        LoginUser user = (LoginUser) SecurityUtils.getSubject().getPrincipal();
+        Page<CmDemandDemand> page = new Page<>(pageNo, pageSize);
+        return this.baseMapper.getMineDeclare(page, demand, user.getUsername());
+    }
+
+    /**
+     * 更新意向
+     */
+    @Override
+    @Transactional(rollbackFor = Exception.class)
+    public Result<String> updateSupplier(CmDemandSupplier cmDemandSupplier) {
+        String id = cmDemandSupplier.getId();
+        CmDemandSupplier supplier = getById(id);
+        String listedFlag = supplier.getListedFlag();
+        if (!"1".equals(listedFlag)) {
+            return Result.error("当前不可编辑!");
+        }
+        updateById(cmDemandSupplier);
+        return Result.OK("编辑成功!");
     }
 
     /**

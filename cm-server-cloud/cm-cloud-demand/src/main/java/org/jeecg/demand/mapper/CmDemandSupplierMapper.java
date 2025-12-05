@@ -5,8 +5,10 @@ import java.util.List;
 import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import org.apache.ibatis.annotations.Param;
+import org.jeecg.demand.entity.CmDemandDemand;
 import org.jeecg.demand.entity.CmDemandSupplier;
 import com.baomidou.mybatisplus.core.mapper.BaseMapper;
+import org.jeecg.demand.params.CmDemandDemandParam;
 
 /**
  * @Description: 供应
@@ -48,12 +50,18 @@ public interface CmDemandSupplierMapper extends BaseMapper<CmDemandSupplier> {
     IPage<CmDemandSupplier> selectedList(@Param("supplier") CmDemandSupplier cmDemandSupplier, @Param("page") Page<CmDemandSupplier> page);
 
     /**
-     * 入选未确认
+     * 入选未中选
      */
-    void submitCandidates(@Param("supplierId") String supplierId, @Param("demandId") String demandId);
+    void submitCandidates(@Param("list") List<String> supplierIds, @Param("demandId") String demandId);
 
     /**
      * 获取入选信息
       */
     List<CmDemandSupplier> selectcandidateListByDemandId(@Param("demandId") String id);
+
+    /**
+     *  个人中心-我的意向申报
+     */
+    IPage<CmDemandDemandParam> getMineDeclare(@Param("page") Page<CmDemandDemand> page, @Param("demand")CmDemandDemand demand, @Param("id")String id);
+
 }

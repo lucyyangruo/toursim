@@ -47,4 +47,9 @@ public interface ICmDemandSupplyMarketService extends IService<CmDemandSupplyMar
      * 详情
      */
     CmDemandSupplyMarket getSupplyDetail(String id);
+
+    /**
+     * 个人中心-供应市场
+     */
+    IPage<CmDemandSupplyMarket> getMineSupplyMarket(CmDemandSupplyMarket supplyMarket, Integer pageNo, Integer pageSize);
 }

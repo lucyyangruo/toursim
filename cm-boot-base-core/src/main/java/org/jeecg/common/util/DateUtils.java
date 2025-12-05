@@ -882,14 +882,20 @@ public class DateUtils extends PropertyEditorSupport {
      */
     public static boolean isDemandWithinActivity(Date startDate, Date endDate,
                                                  Date demandStartDate, Date demandEndDate) {
-        // 将Date转换为LocalDate（忽略时间部分）
-        LocalDate activityStart = startDate.toInstant().atZone(ZoneId.systemDefault()).toLocalDate();
-        LocalDate activityEnd = endDate.toInstant().atZone(ZoneId.systemDefault()).toLocalDate();
-        LocalDate demandStart = demandStartDate.toInstant().atZone(ZoneId.systemDefault()).toLocalDate();
-        LocalDate demandEnd = demandEndDate.toInstant().atZone(ZoneId.systemDefault()).toLocalDate();
 
-        // 检查需求开始日期是否不早于活动开始日期，且需求结束日期不晚于活动结束日期
-        return !demandStart.isBefore(activityStart) && !demandEnd.isAfter(activityEnd);
+        if (startDate == null || endDate == null || demandStartDate == null || demandEndDate == null) {
+            throw new IllegalArgumentException("所有日期参数不能为空");
+        }
+
+        Date activityStart = startDate.compareTo(endDate) <= 0 ? startDate : endDate;
+        Date activityEnd = startDate.compareTo(endDate) > 0 ? startDate : endDate;
+        Date demandStart = demandStartDate.compareTo(demandEndDate) <= 0 ? demandStartDate : demandEndDate;
+        Date demandEnd = demandStartDate.compareTo(demandEndDate) > 0 ? demandStartDate : demandEndDate;
+
+        boolean startValid = activityStart.compareTo(demandStart) <= 0;
+        boolean endValid = activityEnd.compareTo(demandEnd) >= 0;
+
+        return startValid && endValid;
     }
 
 }

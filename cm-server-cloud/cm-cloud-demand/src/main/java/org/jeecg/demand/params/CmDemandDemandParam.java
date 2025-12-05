@@ -132,4 +132,14 @@ public class CmDemandDemandParam implements Serializable {
     @DateTimeFormat(pattern="yyyy-MM-dd HH:mm:ss")
     @ApiModelProperty(value = "修改时间")
     private Date updateTime;
+
+    /**申报意向状态*/
+    @Excel(name = "申报意向状态", width = 15)
+    @ApiModelProperty(value = "申报意向状态")
+    @Dict(dicCode = "supplier_state")
+    private String listedFlag;
+
+    /**申报意向id*/
+    private String supplierId;
+
 }

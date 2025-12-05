@@ -112,12 +112,12 @@ public class CmDemandDemandController extends JeecgController<CmDemandDemand, IC
 		Date demandEndDate = cmDemandDemand.getEndDate();
 		// 判断当前时间是否在开始结束时间之内
 		if (!DateUtils.isDemandWithinActivity(startDate, endDate, demandStartDate, demandEndDate)) {
-			return Result.error("当前时间不在活动时间范围内！");
+			return Result.error("所选时间不在活动时间范围内！");
 		}
 		// 判断当前时间是否在需求开始结束时间之内
-		if (!DateUtils.isCurrentTimeInRange(demandStartDate, demandEndDate)) {
+		/*if (!DateUtils.isCurrentTimeInRange(demandStartDate, demandEndDate)) {
 			return Result.error("当前时间不在需求时间范围内！");
-		}
+		}*/
 		LoginUser sysUser = (LoginUser) SecurityUtils.getSubject().getPrincipal();
 		cmDemandDemand.setPublisher(sysUser.getId());
 		cmDemandDemand.setApprovalStatus("1");  // 待审核
@@ -138,6 +138,20 @@ public class CmDemandDemandController extends JeecgController<CmDemandDemand, IC
 	@RequiresPermissions("demand:cm_demand_demand:edit")
 	@RequestMapping(value = "/edit", method = {RequestMethod.PUT,RequestMethod.POST})
 	public Result<String> edit(@RequestBody CmDemandDemand cmDemandDemand) {
+		String activityId = cmDemandDemand.getActivityId();
+		CmDemandActivity activity = activityService.getById(activityId);
+		Date startDate = activity.getStartDate();
+		Date endDate = activity.getEndDate();
+		Date demandStartDate = cmDemandDemand.getStartDate();
+		Date demandEndDate = cmDemandDemand.getEndDate();
+		// 判断当前时间是否在开始结束时间之内
+		if (!DateUtils.isDemandWithinActivity(startDate, endDate, demandStartDate, demandEndDate)) {
+			return Result.error("所选时间不在活动时间范围内！");
+		}
+		// 判断当前时间是否在需求开始结束时间之内
+		/*if (!DateUtils.isCurrentTimeInRange(demandStartDate, demandEndDate)) {
+			return Result.error("当前时间不在需求时间范围内！");
+		}*/
 		return cmDemandDemandService.update(cmDemandDemand);
 		// return Result.OK("编辑成功!");
 	}
@@ -165,7 +179,7 @@ public class CmDemandDemandController extends JeecgController<CmDemandDemand, IC
 	 */
 	@AutoLog(value = "需求-批量删除")
 	@ApiOperation(value="需求-批量删除", notes="需求-批量删除")
-	@RequiresPermissions("demand:cm_demand_demand:deleteBatch")
+//	@RequiresPermissions("demand:cm_demand_demand:deleteBatch")
 	@DeleteMapping(value = "/deleteBatch")
 	public Result<String> deleteBatch(@RequestParam(name="ids",required=true) String ids) {
 		return this.cmDemandDemandService.removeBatch(Arrays.asList(ids.split(",")));
@@ -212,13 +226,13 @@ public class CmDemandDemandController extends JeecgController<CmDemandDemand, IC
 		 return super.exportExcelTemplet(request, cmDemandDemand, CmDemandDemand.class);
 	 }
 
-    /**
-      * 通过excel导入数据
-    *
-    * @param request
-    * @param response
-    * @return
-    */
+	 /**
+	  * 通过excel导入数据
+	  *
+	  * @param request
+	  * @param response
+	  * @return
+	  */
     @RequiresPermissions("demand:cm_demand_demand:importExcel")
     @RequestMapping(value = "/importExcel", method = RequestMethod.POST)
     public Result<?> importExcel(HttpServletRequest request, HttpServletResponse response) {
@@ -283,9 +297,9 @@ public class CmDemandDemandController extends JeecgController<CmDemandDemand, IC
 	 }
 
 	 /**
-	  * 提交候选
+	  * 提交中选
 	  */
-	 @ApiOperation(value="提交候选", notes="提交候选")
+	 @ApiOperation(value="提交中选", notes="提交中选")
 	 @PostMapping("/submitCandidates")
 	 public Result<?> submitCandidates(@RequestBody CandidatesSubmitParams candidatesSubmitParams) {
 		 return cmDemandDemandService.submitCandidates(candidatesSubmitParams);

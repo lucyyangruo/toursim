@@ -63,5 +63,6 @@
             state = '10' and (certification_type = 'company' or certification_type = 'store')
             <if test="info.name != null and info.name != ''">and name like concat('%',#{info.name},'%')</if>
         </where>
+        order by create_time desc
     </select>
 </mapper>

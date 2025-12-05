@@ -22,4 +22,10 @@ public interface CmDemandSupplyMarketMapper extends BaseMapper<CmDemandSupplyMar
     );
 
     IPage<CmDemandSupplyMarket> getPage(@Param("page") Page<CmDemandSupplyMarket> page, @Param("market")CmDemandSupplyMarket cmDemandSupplyMarket);
+
+    Page<CmDemandSupplyMarket> getMineSupplyMarket(
+            @Param("page") Page<CmDemandSupplyMarket> page,
+            @Param("market") CmDemandSupplyMarket supplyMarket,
+            @Param("username") String username
+    );
 }

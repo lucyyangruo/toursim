@@ -76,7 +76,9 @@ public class CmDemandDemandServiceImpl extends ServiceImpl<CmDemandDemandMapper,
         String demandState = demand.getDemandState();
         String approvalStatus = demand.getApprovalStatus();
         if ("1".equals(approvalStatus) && ObjectUtil.isEmpty(demandState)) {
-            cmDemandDemand.setDemandState("1"); // 需求状态：招募中
+            if ("2".equals(cmDemandDemand.getApprovalStatus())) {
+                cmDemandDemand.setDemandState("1"); // 需求状态：招募中
+            }
             this.updateById(cmDemandDemand);
             return Result.ok("审批成功");
         } else {
@@ -117,7 +119,7 @@ public class CmDemandDemandServiceImpl extends ServiceImpl<CmDemandDemandMapper,
      */
     @Override
     @Transactional(rollbackFor = Exception.class)
-    public Result<Map<String, Object>> getAppDemandDetail(String id) {
+    public Result<Map<String, Object>> getAppDemandDetail(String id, Boolean isPersonal) {
         CmDemandDemand demand = getById(id);
         // 活动详情
         String activityId = demand.getActivityId();
@@ -130,20 +132,19 @@ public class CmDemandDemandServiceImpl extends ServiceImpl<CmDemandDemandMapper,
 
         // 候选详情
         Map<String, Object> candidateInfo = new HashMap<>();
+        Long total = supplierMapper.selectCount(new LambdaQueryWrapper<CmDemandSupplier>().eq(CmDemandSupplier::getDemandId, id));
+        candidateInfo.put("total", total); //报名数量
         if (!("1".equals(demand.getDemandState()) || "5".equals(demand.getDemandState()))) {
-            Long total = supplierMapper.selectCount(new LambdaQueryWrapper<CmDemandSupplier>().eq(CmDemandSupplier::getDemandId, id));
             List<CmDemandSupplier> candidateList = supplierMapper.selectcandidateListByDemandId(id);
             List<String> titleList = candidateList.stream().map(CmDemandSupplier::getSupplierName).collect(Collectors.toList());
-            candidateInfo.put("total", total); //报名数量
             candidateInfo.put("candidateNum", candidateList.size());   // 候选数量
             candidateInfo.put("suppliers", titleList);  // 候选列表
         }
 
         // 中标详情
-        String supplierName = "";
-        if ("3".equals(demand.getDemandState())) {
-            CmDemandSupplier supplier = supplierMapper.selectOne(new LambdaQueryWrapper<CmDemandSupplier>().eq(CmDemandSupplier::getDemandId, id).eq(CmDemandSupplier::getListedFlag, "3"));
-            supplierName = supplier.getSupplierName();
+        List<CmDemandSupplier> supplierNames = null;
+        if ("4".equals(demand.getDemandState())) {
+            supplierNames = supplierMapper.selectList(new LambdaQueryWrapper<CmDemandSupplier>().eq(CmDemandSupplier::getDemandId, id).eq(CmDemandSupplier::getListedFlag, "6"));
         }
 
         // 需求详情
@@ -177,6 +178,11 @@ public class CmDemandDemandServiceImpl extends ServiceImpl<CmDemandDemandMapper,
         demandMap.put("demandState", demand.getDemandState());
         demandMap.put("demandStateText", sysBaseAPI.translateDict("demandState", demand.getDemandState()));
         demandMap.put("serviceType", sysBaseAPI.translateDict("service_type", demand.getServiceType()));
+        if (isPersonal) {
+            // 个人中心展示审批结果
+            demandMap.put("approvalStatus", sysBaseAPI.translateDict("demand_state", demand.getApprovalStatus()));
+            demandMap.put("remark", demand.getRemark());
+        }
 
         LoginUser sysUser = (LoginUser) SecurityUtils.getSubject().getPrincipal();
         String userId = sysUser.getId();
@@ -184,7 +190,7 @@ public class CmDemandDemandServiceImpl extends ServiceImpl<CmDemandDemandMapper,
         Map<String, Object> result = new HashMap<>();
         result.put("activity", activityMap);        // 活动信息
         result.put("candidate", candidateInfo);     // 候选信息
-        result.put("supply", supplierName);         // 中标信息
+        result.put("supply", supplierNames);         // 中标信息
         result.put("demand", demandMap);            // 需求信息
         result.put("isSelf", userId.equals(demand.getPublisher())); // 是否当前用户发布
         return Result.ok(result);
@@ -201,8 +207,8 @@ public class CmDemandDemandServiceImpl extends ServiceImpl<CmDemandDemandMapper,
         String demandState = demand.getDemandState();
         String approvalStatus = demand.getApprovalStatus();
         // 审批未通过
-        if (approvalStatus.equals("3")) {
-            return Result.error("需求审批未通过，无法修改");
+        if (!approvalStatus.equals("1")) {
+            return Result.error("当前无法修改");
         }
         // 需求已失效
         if ("5".equals(demandState)) {
@@ -375,7 +381,7 @@ public class CmDemandDemandServiceImpl extends ServiceImpl<CmDemandDemandMapper,
     }
 
     /**
-     * 提交候选
+     * 提交中选
      */
     @Override
     @Transactional(rollbackFor = Exception.class)
@@ -383,18 +389,20 @@ public class CmDemandDemandServiceImpl extends ServiceImpl<CmDemandDemandMapper,
         // 更新需求信息
         String demandId = candidatesSubmitParams.getDemandId();
         CmDemandDemand demand = getById(demandId);
-        if (!"2".equals(demand.getDemandState())) {
+        if (!"3".equals(demand.getDemandState())) {
             return Result.error("当前不可选择");
         }
         CmDemandDemand demandDemand = new CmDemandDemand();
-        demandDemand.setDemandState("3").setId(demandId);
+        demandDemand.setDemandState("4").setId(demandId);
         updateById(demandDemand);
         // 更新供应信息
-        String supplierId = candidatesSubmitParams.getSupplierIds().get(0);
-        CmDemandSupplier supplier = new CmDemandSupplier();
-        supplier.setId(supplierId).setListedFlag("3");  // 确认候选
-        supplierMapper.updateById(supplier);
-        supplierMapper.submitCandidates(supplierId, demandId);  // 入选未确认
+        List<String> supplierIds = candidatesSubmitParams.getSupplierIds();
+        for (String supplierId : supplierIds) {
+            CmDemandSupplier supplier = new CmDemandSupplier();
+            supplier.setId(supplierId).setListedFlag("6");  // 中选
+            supplierMapper.updateById(supplier);
+        }
+        supplierMapper.submitCandidates(supplierIds, demandId);  // 入选未中选
         return Result.ok("提交成功");
     }
 
