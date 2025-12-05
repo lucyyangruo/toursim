@@ -62,6 +62,12 @@ public class DaHuaSDK {
                 }
             }
             DHUtils.addUser(userInfos);
+            try {
+                DHUtils.addCard(userInfos,ticketItem.getTicketCode());
+            }catch (Exception e){
+
+            }
+
             LoginModule.logout();
             log.info("大华结束添加用户");
         }
