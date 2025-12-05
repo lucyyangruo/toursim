@@ -356,4 +356,23 @@ public class CmEnterpriseController {
         }
     }
 
+    @GetMapping("/queryAreaData")
+    public Result<List<JSONObject>> queryAreaData(){
+        String jsonList = stringRedisTemplate.opsForValue().get(CommonConstant.AREA_LIST);
+        if (jsonList != null) {
+            List<JSONObject> list = JSONObject.parseArray(jsonList, JSONObject.class);
+            return Result.ok(list);
+        }
+        try {
+            JSONObject root = JSON.parseObject(oConvertUtils.readStatic("classpath:static/areajson.json"));
+            List<JSONObject> areaList = root.getJSONArray("areajson").toJavaList(JSONObject.class);
+            if (!CollectionUtils.isEmpty(areaList)){
+                stringRedisTemplate.opsForValue().set(CommonConstant.AREA_LIST, JSONObject.toJSONString(areaList));
+            }
+            return Result.ok(areaList);
+        } catch (Exception e) {
+            return Result.error(e.getMessage());
+        }
+    }
+
 }

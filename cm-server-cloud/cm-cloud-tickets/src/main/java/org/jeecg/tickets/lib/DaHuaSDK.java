@@ -53,7 +53,7 @@ public class DaHuaSDK {
             DHUtils.resetSecret();
             List<USER_INFO> userInfos = new ArrayList<>();
             String[] identityCodeList = ticketItem.getUserId().split(SymbolConstant.COMMA);
-            log.info("大华开始添加用户,identityCodeList: {}",identityCodeList);
+            log.info("大华开始添加用户: {}",identityCodeList);
             if (identityCodeList.length > 0){
                 for (String identityCode : identityCodeList) {
                     USER_INFO userInfo = new USER_INFO();
