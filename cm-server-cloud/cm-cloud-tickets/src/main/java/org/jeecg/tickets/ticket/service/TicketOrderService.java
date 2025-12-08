@@ -5,6 +5,7 @@ import org.jeecg.common.exception.JeecgBootException;
 import org.jeecg.exterior.service.ICmPaymentApi;
 import org.jeecg.tickets.ticket.entity.TicketItem;
 import org.jeecg.tickets.ticket.entity.TicketOrder;
+import org.jeecg.tickets.ticket.entity.TicketRefundInfo;
 import org.jeecg.tickets.ticket.enums.OrderStatus;
 import org.jeecg.tickets.ticket.enums.TicketItemStatus;
 import org.jeecg.tickets.ticket.enums.TicketStatus;
@@ -48,7 +49,8 @@ public class TicketOrderService {
         return page;
     }
 
-    public void refundApply(String orderCode) {
+    public void refundApply(TicketRefundInfo refundInfo) {
+        String orderCode = refundInfo.getOrderCode();
         TicketOrder ticketOrder =  ticketOrderMapper.getOrderByCode(orderCode);
         if (ticketOrder == null) {
             throw new JeecgBootException("未找到订单,请确认订单有效");
@@ -65,7 +67,9 @@ public class TicketOrderService {
         ticketOrder.setOrderStatus(OrderStatus.APPLY_REFUND.code);
         ticketOrderMapper.updateStatus(ticketOrder);
     }
-    public void refund(String orderCode) {
+
+    public void refund(TicketRefundInfo refundInfo) {
+        String orderCode = refundInfo.getOrderCode();
         TicketOrder ticketOrder =  ticketOrderMapper.getOrderByCode(orderCode);
         if (ticketOrder == null) {
             throw new JeecgBootException("未找到订单,请确认订单有效");
@@ -82,5 +86,14 @@ public class TicketOrderService {
         //TODO 接入退款
         ticketOrder.setOrderStatus(OrderStatus.REFUND.code);
         ticketOrderMapper.updateStatus(ticketOrder);
+    }
+
+    public Page refundPage(Integer pageNo, Integer pageSize) {
+        Page page = new Page(pageNo, pageSize);
+//        List<TicketRefundInfo> ticketOrders = .refundPage((pageNo - 1) * pageSize, pageSize);
+//        Integer count = ticketOrderMapper.refundCount();
+//        page.setRecords(ticketOrders);
+//        page.setTotal(count);
+        return page;
     }
 }

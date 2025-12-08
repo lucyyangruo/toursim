@@ -17,4 +17,5 @@ public interface TicketOrderMapper {
     List<TicketOrder> page(@Param("userId")  String userId,@Param("offset") int offset, @Param("pageSize") Integer pageSize);
 
     Integer count(@Param("userId")  String userId);
+
 }
