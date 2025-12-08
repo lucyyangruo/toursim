@@ -52,7 +52,7 @@ public class DaHuaSDK {
         if (b){
             DHUtils.resetSecret();
             List<USER_INFO> userInfos = new ArrayList<>();
-            String[] identityCodeList = ticketItem.getUserId().split(SymbolConstant.COMMA);
+            String[] identityCodeList = ticketItem.getIdentityCode().split(SymbolConstant.COMMA);
             log.info("大华开始添加用户: {}",identityCodeList);
             if (identityCodeList.length > 0){
                 for (String identityCode : identityCodeList) {
@@ -73,6 +73,7 @@ public class DaHuaSDK {
         }
         return "";
     }
+
 
     /**
      * 不按时间或卡号查询刷卡记录

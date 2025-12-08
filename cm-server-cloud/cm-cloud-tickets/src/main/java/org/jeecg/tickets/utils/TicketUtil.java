@@ -111,7 +111,7 @@ public class TicketUtil {
                     if ("1988521017515040769".equals(scenicTicketView.getScenicId())) {
                         log.info("开始推送票据,scenicId: {}",scenicTicketView.getScenicId());
                         TicketItem item =  new TicketItem();
-                        item.setUserId(ticketItem.getIdentityCode());
+                        item.setUserId(ticketItem.getUserId());
                         item.setTicketName(ticketItem.getUserId());
                         item.setIdentityCode(ticketItem.getIdentityCode());
                         DaHuaSDK.sendTicket(item,new DHProperties("cm.dnsall.cn",52121,"admin","admin123"));
@@ -178,7 +178,7 @@ public class TicketUtil {
                             if (LocalDate.now().equals(order.getVerificationDate().toInstant().atZone(ZoneId.systemDefault()).toLocalDate())) {
                                 log.info("开始推送联票票据,scenicId: {}",scenicTicketView.getScenicId());
                                 TicketItem item =  new TicketItem();
-                                item.setUserId(order.getIdentityCode());
+                                item.setUserId(order.getUserId());
                                 item.setTicketName(order.getUserId());
                                 item.setIdentityCode(order.getIdentityCode());
                                 DaHuaSDK.sendTicket(item,new DHProperties("cm.dnsall.cn",52121,"admin","admin123"));

@@ -445,8 +445,8 @@ public class TicketApi extends TicketsApi {
      * 退款申请
      */
     @RequestMapping("/refund")
-    public Result refund(String orderCode) {
-        ticketOrderService.refundApply(orderCode);
+    public Result refund(TicketRefundInfo refundInfo) {
+        ticketOrderService.refundApply(refundInfo);
         return Result.ok();
     }
 
