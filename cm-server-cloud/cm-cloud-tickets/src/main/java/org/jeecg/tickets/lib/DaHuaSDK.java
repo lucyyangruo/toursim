@@ -7,18 +7,25 @@ import com.netsdk.lib.structure.NET_ACCESS_USER_INFO_EX2;
 import com.sun.jna.Memory;
 import lombok.extern.slf4j.Slf4j;
 import org.jeecg.common.constant.SymbolConstant;
+import org.jeecg.common.shop.api.IShopBaseAPI;
+import org.jeecg.common.util.SpringContextUtils;
+import org.jeecg.tickets.ticket.entity.CmDhUserWriteOff;
 import org.jeecg.tickets.ticket.entity.TicketItem;
 import org.jeecg.tickets.ticket.entity.USER_INFO;
+import org.jeecg.tickets.ticket.mapper.CmDhUserWriteOffMapper;
 import org.jeecg.tickets.utils.DHUtils;
 import org.jeecg.tickets.view.DHProperties;
 
 
 import java.io.File;
 import java.io.UnsupportedEncodingException;
-import java.util.ArrayList;
-import java.util.Calendar;
-import java.util.HashMap;
-import java.util.List;
+import java.text.ParseException;
+import java.text.SimpleDateFormat;
+import java.time.Instant;
+import java.time.LocalDateTime;
+import java.time.ZoneId;
+import java.time.format.DateTimeFormatter;
+import java.util.*;
 
 import static com.netsdk.demo.module.LoginModule.m_hLoginHandle;
 import static com.netsdk.demo.module.LoginModule.netsdk;
@@ -31,10 +38,7 @@ import static com.netsdk.lib.enumeration.ENUMERROR.getErrorCode;
 @Slf4j
 public class DaHuaSDK {
     public static final NetSDKLib netSdk = NetSDKLib.NETSDK_INSTANCE;
-
     private static NetSDKLib.LLong lFindeHandle = new NetSDKLib.LLong(0);
-
-    private static List<String> lastUserIds = new ArrayList<>();
 
     /**
      * 添加用户
@@ -276,8 +280,30 @@ public class DaHuaSDK {
             if (record.bStatus == 1) {
                 String userId = new String(record.szUserID).trim();
                 if (userId != null && !userId.isEmpty()) {
-                    if (!lastUserIds.contains(userId)) {
-                        lastUserIds.add(userId);
+                    CmDhUserWriteOffMapper writeOffMapper = SpringContextUtils.getBean(CmDhUserWriteOffMapper.class);
+                    CmDhUserWriteOff userWriteOffInfo = writeOffMapper.selectById(userId);
+                    if (null == userWriteOffInfo){
+                        CmDhUserWriteOff cmDhUserWriteOff = new CmDhUserWriteOff();
+                        cmDhUserWriteOff.setId(userId);
+                        cmDhUserWriteOff.setIdentityCode(userId);
+                        cmDhUserWriteOff.setEmCardType(record.emCardType);
+                        cmDhUserWriteOff.setSzCitizenIdNo(new String(record.szCitizenIDNo).trim());
+                        cmDhUserWriteOff.setNdoor(record.nDoor);
+                        cmDhUserWriteOff.setEmMethod(record.emMethod);
+                        cmDhUserWriteOff.setBStatus(record.bStatus == 1 ? "成功" : "失败");
+                        cmDhUserWriteOff.setSzRole(new String(record.szRole, "GBK").trim());
+                        String stringTime = record.stuTime.toStringTime();
+                        SimpleDateFormat sdf = new SimpleDateFormat("yyyy/MM/dd HH:mm:ss");
+                        Date date = null;
+                        try {
+                            date = sdf.parse(stringTime);
+                        } catch (ParseException e) {
+                            throw new RuntimeException(e);
+                        }
+                        Instant instant = date.toInstant();
+                        LocalDateTime localDateTime = LocalDateTime.ofInstant(instant, ZoneId.systemDefault()).plusHours(8);
+                        cmDhUserWriteOff.setStuTime(localDateTime.format(DateTimeFormatter.ofPattern("yyyy/MM/dd HH:mm:ss")));
+                        writeOffMapper.insert(cmDhUserWriteOff);
                     }
                 }
             }
@@ -343,18 +369,21 @@ public class DaHuaSDK {
         HashMap<String,Object> map = new HashMap<>();
         LoginModule.init(DHUtils.getDefaultDisConnect(),DHUtils.getDefaultHaveReConnect());
         Boolean b = LoginModule.login(test.getIp(), test.getPort(), test.getUser(), test.getPass());
+        log.info("大华登录: {}",b);
         map.put("flag",b);
         if (b){
             DHUtils.resetSecret();
-            DHUtils.deleteUser(ticketItem.getUserId());
+            log.info("大华开始删除用户");
+            // 分批处理，每批10个
+            String[] userIds = ticketItem.getUserId().split(SymbolConstant.COMMA);
+            for (int i = 0; i < userIds.length; i += 10) {
+                int endIndex = Math.min(i + 10, userIds.length);
+                String[] batchUserIds = Arrays.copyOfRange(userIds, i, endIndex);
+                log.info("第{}批用户ID: {}", (i/10 + 1), String.join(SymbolConstant.COMMA, batchUserIds));
+                DHUtils.deleteUser(String.join(SymbolConstant.COMMA, batchUserIds));
+            }
             LoginModule.logout();
+            log.info("大华结束删除用户");
         }
-    }
-
-    public static List<String> queryVerifyUserIds() {
-        return lastUserIds;
-    }
-    public static void clearLastUserIds() {
-        lastUserIds.clear();
     }
 }

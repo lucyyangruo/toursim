@@ -459,7 +459,15 @@ public class TicketApi extends TicketsApi {
     }
 
     /**
-     * 每30分钟轮询闸机，检查并核销已使用的票务(52121)
+     * 每晚23:00清空当天未开门用户
+     */
+    @GetMapping(value = "/clearTodayUnopenedUserList")
+    public void clearTodayUnopenedUserList() {
+        ticketItemService.clearTodayUnopenedUserList();
+    }
+
+    /**
+     * 每30分钟轮询闸机，同步已使用的票务(52121)
      */
     @PostMapping(value = "/verifyTicketsOne")
     public void verifyTicketsOne(@RequestBody String parameter) {
@@ -467,11 +475,19 @@ public class TicketApi extends TicketsApi {
     }
 
     /**
-     * 每30分钟轮询闸机，检查并核销已使用的票务(52122)
+     * 每30分钟轮询闸机，同步已使用的票务(52122)
      */
     @PostMapping(value = "/verifyTicketsTwo")
     public void verifyTicketsTwo(@RequestBody String parameter) {
         ticketItemService.verifyTickets(parameter);
+    }
+
+    /**
+     * 每40分钟轮询闸机，检查并核销已使用的票务(所有)
+     */
+    @GetMapping(value = "/verifyTicketsAll")
+    public void verifyTicketsAll() {
+        ticketItemService.verifyTicketsAll();
     }
 
 }

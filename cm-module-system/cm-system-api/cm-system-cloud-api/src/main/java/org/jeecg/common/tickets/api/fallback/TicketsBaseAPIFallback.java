@@ -33,4 +33,14 @@ public class TicketsBaseAPIFallback implements ITicketsBaseAPI {
     public void verifyTicketsTwo(String parameter) {
 
     }
+
+    @Override
+    public void clearTodayUnopenedUserList() {
+
+    }
+
+    @Override
+    public void verifyTicketsAll() {
+
+    }
 }

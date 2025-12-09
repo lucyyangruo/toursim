@@ -26,4 +26,10 @@ public interface ITicketsBaseAPI {
 
     @PostMapping(value = "/tickets/api/ticket/verifyTicketsTwo")
     void verifyTicketsTwo(@RequestBody String parameter);
+
+    @GetMapping(value = "/tickets/api/ticket/clearTodayUnopenedUserList")
+    void clearTodayUnopenedUserList();
+
+    @GetMapping(value = "/tickets/api/ticket/verifyTicketsAll")
+    void verifyTicketsAll();
 }

@@ -8,6 +8,7 @@ import org.jeecg.common.constant.SymbolConstant;
 import org.jeecg.tickets.config.DaHuaConfig;
 import org.jeecg.tickets.lib.DaHuaSDK;
 import org.jeecg.tickets.ticket.entity.TicketItem;
+import org.jeecg.tickets.ticket.mapper.CmDhUserWriteOffMapper;
 import org.jeecg.tickets.ticket.mapper.TicketItemMapper;
 import org.jeecg.tickets.utils.DHUtils;
 import org.jeecg.tickets.view.DHProperties;
@@ -23,7 +24,7 @@ public class TicketItemService {
     @Resource
     private TicketItemMapper ticketItemMapper;
     @Resource
-    private DaHuaConfig daHuaConfig;
+    private CmDhUserWriteOffMapper cmDhUserWriteOffMapper;
 
     public TicketItem getTicketById(String ticketItemId) {
         return ticketItemMapper.getTicketById(ticketItemId);
@@ -64,7 +65,7 @@ public class TicketItemService {
             for (TicketItem ticketItem:ticketItemList) {
                 TicketItem item =  new TicketItem();
                 item.setTicketName(ticketItem.getUserId());
-                item.setUserId(ticketItem.getIdentityCode());
+                item.setUserId(ticketItem.getUserId());
                 item.setIdentityCode(ticketItem.getIdentityCode());
                 DaHuaSDK.sendTicket(item,new DHProperties("cm.dnsall.cn",52121,"admin","admin123"));
                 DaHuaSDK.sendTicket(item,new DHProperties("cm.dnsall.cn",52122,"admin","admin123"));
@@ -79,18 +80,24 @@ public class TicketItemService {
         log.info("大华登录: {}",b);
         if (b){
             DaHuaSDK.queryRecordByTime();
-            List<String> validUserIds = DaHuaSDK.queryVerifyUserIds();
-            if (!validUserIds.isEmpty()) {
-                log.info("大华开始删除用户: {}",validUserIds);
-                DHUtils.resetSecret();
-                DHUtils.deleteUser(String.join(SymbolConstant.COMMA, validUserIds));
-                DaHuaSDK.clearLastUserIds();
-                log.info("大华结束删除用户");
-            }
             LoginModule.logout();
         }
     }
 
+    public void clearTodayUnopenedUserList() {
+
+    }
+
+    public void verifyTicketsAll() {
+        List<String> validUserIds = cmDhUserWriteOffMapper.queryTodayWriteOffUserIdList();
+        if (!CollectionUtils.isEmpty(validUserIds)){
+            TicketItem item =  new TicketItem();
+            item.setUserId(String.join(SymbolConstant.COMMA, validUserIds));
+            DaHuaSDK.removeDhUser(item,new DHProperties("cm.dnsall.cn",52121,"admin","admin123"));
+            DaHuaSDK.removeDhUser(item,new DHProperties("cm.dnsall.cn",52122,"admin","admin123"));
+            cmDhUserWriteOffMapper.deleteBatchIds(validUserIds);
+        }
+    }
 }
 
 
