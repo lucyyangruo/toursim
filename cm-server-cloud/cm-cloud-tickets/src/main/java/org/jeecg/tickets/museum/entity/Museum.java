@@ -7,7 +7,10 @@ public class Museum {
     String museumId;
     String museumName;
     String museumAddress;
+    String coordinate;
     String museumContact;
     String museumSummary;
+    String openingTime;
+    String closingTime;
 
 }

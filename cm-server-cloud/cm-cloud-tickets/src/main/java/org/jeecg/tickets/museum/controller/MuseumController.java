@@ -32,7 +32,7 @@ public class MuseumController {
 
     @RequestMapping("/add")
     public Result add(@RequestBody Museum museum) {
-        museumService.add(museum);
+        museumService.save(museum);
         return Result.ok();
     }
     @RequestMapping("/edit")

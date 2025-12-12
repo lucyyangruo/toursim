@@ -20,4 +20,10 @@
         INSERT INTO cm_ticket_verification (verification_code,verification_times,verification_date,identity_code)
         VALUES (#{verification.verificationCode},#{verification.verificationTimes},#{verification.verificationDate},#{verification.identityCode})
     </insert>
+    <update id="updateVerifyCode">
+        UPDATE  cm_ticket_verification set verification_code = #{qrCode} where verification_code = #{verificationCode}
+    </update>
+    <select id="getTimes" resultType="Integer">
+        SELECT verification_times FROM cm_ticket_verification where verification_code = #{verificationCode}
+    </select>
 </mapper>

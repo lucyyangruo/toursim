@@ -14,7 +14,9 @@
                VERIFICATION_DATE as verificationDate,
                PRICE as price,
                ticket_category as TicketCategory,
-               identity_code as identityCode FROM cm_ticket_order
+               identity_code as identityCode,
+               trace_code as traceCode,
+               order_status as orderStatus FROM cm_ticket_order
         where ORDER_CODE = #{orderCode}
     </select>
     <update id="updateStatus">
@@ -29,7 +31,8 @@
                VERIFICATION_DATE as verificationDate,
                PRICE as price,
                ticket_category as TicketCategory,
-               identity_code as identityCode FROM cm_ticket_order
+               identity_code as identityCode,  trace_code as traceCode,order_status as orderStatus FROM cm_ticket_order
+
         <where>
             user_id = #{userId}
         </where>
@@ -40,6 +43,25 @@
         <where>
             user_id = #{userId}
         </where>
+    </select>
+
+    <select id="countTicketNumber" resultType="map">
+        SELECT CASE WHEN ticket_code = 'S1d9575fc0ed7462faf354f10fe438fa8'  THEN  total /1000
+        WHEN ticket_code = 'S28f1090d139f48509380584efea4720f' THEN TOTAL/500
+        ELSE total / 1500
+        END  as number ,ticket_name,date FROM (select SUM(price) as total,ticket_code,ticket_name,str_to_date(left(trace_code,8) ,'%Y%m%d') date
+        from cm_ticket_order
+        where ORDER_STATUS = 1 and 7 > datediff(
+            <if test="date != null">
+                #{date}
+            </if>
+            <if test="date == null">
+                now()
+            </if>
+
+            ,str_to_date(left(trace_code,8) ,'%Y%m%d')) and ticket_code in (
+        SELECT ticket_code FROM scenic_user_rel rel,cm_ticket_scenic_ticket st where st.scenic_id = rel.scenic_id and user_id = #{userId})
+        group by ticket_code,ticket_name,date ) t;
     </select>
 
 </mapper>

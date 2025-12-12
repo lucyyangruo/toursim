@@ -12,10 +12,10 @@
         FROM cm_ticket_item
         <where>
             <if test="ticketName != null">
-                ticket_name like CONCAT ("%",#{ticketName},"%")
+                AND ticket_name like CONCAT ("%",#{ticketName},"%")
             </if>
             <if test="userId != null">
-                user_id = #{userId}
+                AND user_id = #{userId}
             </if>
         </where>
         LIMIT #{offset},#{pageSize}
@@ -69,10 +69,10 @@
         FROM cm_ticket_item
         <where>
             <if test="ticketName != null">
-                ticket_name like CONCAT ("%",#{ticketName},"%")
+                AND  ticket_name like CONCAT ("%",#{ticketName},"%")
             </if>
             <if test="userId != null">
-                user_id = #{userId}
+                AND user_id = #{userId}
             </if>
         </where>
     </select>
@@ -87,5 +87,9 @@
             ,ticket_status = #{item.ticketStatus}
         </if>
         where item_id = #{item.itemId}
+    </update>
+    <update id="updateVerifyCode">
+        UPDATE cm_ticket_item set verification_code = #{qrCode}
+        where verification_code = #{verificationCode}
     </update>
 </mapper>

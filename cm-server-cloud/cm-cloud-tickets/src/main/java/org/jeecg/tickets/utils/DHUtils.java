@@ -1,12 +1,9 @@
 package org.jeecg.tickets.utils;
 
-import cn.hutool.core.bean.BeanUtil;
-import com.baomidou.mybatisplus.core.toolkit.IdWorker;
+
 import com.netsdk.common.Base64;
 import com.netsdk.common.Res;
-import com.netsdk.demo.module.AttendanceModule;
-import com.netsdk.demo.module.GateModule;
-import com.netsdk.demo.module.LoginModule;
+
 import com.netsdk.lib.NetSDKLib;
 import com.netsdk.lib.ToolKits;
 import com.netsdk.lib.structure.*;
@@ -16,9 +13,11 @@ import com.sun.jna.ptr.IntByReference;
 import lombok.extern.slf4j.Slf4j;
 import org.jeecg.common.constant.SymbolConstant;
 import org.jeecg.common.util.DateUtils;
-import org.jeecg.tickets.lib.DaHuaSDK;
-import org.jeecg.tickets.ticket.entity.TicketItem;
+
+import org.jeecg.common.util.SpringContextUtils;
 import org.jeecg.tickets.ticket.entity.USER_INFO;
+import org.jeecg.tickets.ticket.service.TicketItemService;
+import org.jeecg.tickets.ticket.service.TicketVerificationService;
 
 import javax.imageio.ImageIO;
 import javax.swing.*;
@@ -28,9 +27,9 @@ import java.io.ByteArrayInputStream;
 import java.io.File;
 import java.io.IOException;
 import java.io.UnsupportedEncodingException;
-import java.lang.reflect.Field;
+import java.security.Security;
 import java.text.SimpleDateFormat;
-import java.util.Arrays;
+import java.time.LocalDate;
 import java.util.Calendar;
 import java.util.Date;
 import java.util.List;
@@ -40,17 +39,16 @@ import static com.netsdk.demo.module.LoginModule.m_hLoginHandle;
 import static com.netsdk.demo.module.LoginModule.netsdk;
 import static com.netsdk.demo.module.TrafficEventModule.m_hAttachHandle;
 import static com.netsdk.lib.NetSDKLib.EM_NET_RECORD_TYPE.NET_RECORD_ACCESSCTLCARD;
-import static com.netsdk.lib.NetSDKLib.EM_NET_RECORD_TYPE.NET_RECORD_TRAFFICBLACKLIST;
 import static com.netsdk.lib.NetSDKLib.NET_DEVSTATE_DEV_RECORDSET_EX;
-import static com.netsdk.lib.NetSDKLib.NET_EM_ACCESS_CTL_USER_SERVICE.NET_EM_ACCESS_CTL_USER_SERVICE_INSERT;
-import static com.netsdk.lib.NetSDKLib.NET_EM_ACCESS_CTL_USER_SERVICE.NET_EM_ACCESS_CTL_USER_SERVICE_REMOVE;
+import static com.netsdk.lib.NetSDKLib.NET_EM_ACCESS_CTL_MANAGER.NET_EM_ACCESS_CTL_SET_QRCODEDECODE_INFO;
 import static com.netsdk.lib.Utils.getOsPrefix;
 import static com.netsdk.lib.enumeration.ENUMERROR.getErrorCode;
-import static org.jeecg.tickets.lib.DaHuaSDK.netSdk;
 
 @Slf4j
 public class DHUtils {
+    public static final String AES256_KEY = "KrGBR+s/fRDutOvmbDEoqp2cifBEnmdt";
     private static NetSDKLib.LLong lFindHandle;
+
 
     /**
      * 获取信息数据信息
@@ -162,7 +160,18 @@ public class DHUtils {
 
 
     public static void resetSecret() {
-
+        int emtype = NET_EM_ACCESS_CTL_SET_QRCODEDECODE_INFO;
+        NetSDKLib.NET_IN_SET_QRCODE_DECODE_INFO inParam = new NetSDKLib.NET_IN_SET_QRCODE_DECODE_INFO();
+        inParam.emCipher = NetSDKLib.NET_ENUM_QRCODE_CIPHER.NET_ENUM_QRCODE_CIPHER_AES256;
+        System.arraycopy(AES256_KEY.getBytes(), 0,
+                inParam.szKey, 0, AES256_KEY.getBytes().length);
+        NetSDKLib.NET_OUT_SET_QRCODE_DECODE_INFO outParam = new NetSDKLib.NET_OUT_SET_QRCODE_DECODE_INFO();
+        inParam.write();
+        outParam.write();
+        boolean flag =  netsdk.CLIENT_OperateAccessControlManager(m_hLoginHandle,emtype,inParam.getPointer(),outParam.getPointer(),1000);
+        if (flag){
+            System.err.println("重置二维码加密方式完成");
+        }
     }
 
     /**
@@ -285,6 +294,7 @@ public class DHUtils {
      * 添加卡
      */
     public static void addCard(List<USER_INFO> userInfos, String verificationCode) {
+        System.err.println("添加卡片" + verificationCode);
         USER_INFO userInfo = userInfos.get(0);
         // 用户操作类型
         // 添加用户
@@ -334,7 +344,7 @@ public class DHUtils {
 
         stIn.write();
         stOut.write();
-        if (netsdk.CLIENT_OperateAccessUserService(m_hLoginHandle, emtype,
+        if (netsdk.CLIENT_OperateAccessCardService(m_hLoginHandle, emtype,
                 stIn.getPointer(), stOut.getPointer(), TIME_OUT)) {
             // 将指针转为具体的信息
             ToolKits.GetPointerDataToStruct(stOut.pFailCode, 0, failCodes);
@@ -346,6 +356,8 @@ public class DHUtils {
                 System.out.println("[" + i + "]添加卡片结果："
                         + failCodes.nFailCode);
             }
+            insertQRPassword(userInfos,verificationCode);
+
         } else {
             System.err.println("添加卡片失败, " + getErrorCode());
         }
@@ -353,7 +365,79 @@ public class DHUtils {
         stIn.read();
         stOut.read();
     }
+    /**
+     * 插入二维码    1202B-D 不支持该接口. 参考发卡, 二维码和卡号等值
+     */
+    public static void insertQRPassword(List<USER_INFO> userInfos, String verificationCode) {
+        NetSDKLib.NET_RECORD_ACCESSQRCODE_INFO qrcodeInsert = new NetSDKLib.NET_RECORD_ACCESSQRCODE_INFO();
 
+        // 有效次数: 该二维码可以使用多少次
+        qrcodeInsert.nLeftTimes = userInfos.size();
+
+        // 二维码值
+        final String QRCode = encryptCard(verificationCode);
+        System.arraycopy(QRCode.getBytes(), 0, qrcodeInsert.szQRCode, 0, QRCode.getBytes().length);
+        System.arraycopy(userInfos.get(0).userId.getBytes(), 0,
+                qrcodeInsert.szUserID, 0, userInfos.get(0).userId.getBytes().length);
+        /// 全天有效如何设置
+        // 有效开始时间\
+        LocalDate date = LocalDate.now();
+        qrcodeInsert.stuStartTime.dwYear = date.getYear();
+        qrcodeInsert.stuStartTime.dwMonth = date.getMonth().getValue();
+        qrcodeInsert.stuStartTime.dwDay = date.getDayOfMonth();
+        qrcodeInsert.stuStartTime.dwHour = 0;
+        qrcodeInsert.stuStartTime.dwMinute = 0;
+        qrcodeInsert.stuStartTime.dwSecond = 0;
+
+        // 有效结束时间
+        qrcodeInsert.stuStartTime.dwYear = date.getYear();
+        qrcodeInsert.stuStartTime.dwMonth = date.getMonth().getValue();
+        qrcodeInsert.stuStartTime.dwDay = date.getDayOfMonth();
+        qrcodeInsert.stuEndTime.dwHour = 23;
+        qrcodeInsert.stuEndTime.dwMinute = 59;
+        qrcodeInsert.stuEndTime.dwSecond = 59;
+
+        NetSDKLib.NET_CTRL_RECORDSET_INSERT_PARAM insert = new NetSDKLib.NET_CTRL_RECORDSET_INSERT_PARAM();
+        insert.stuCtrlRecordSetInfo.emType = NetSDKLib.EM_NET_RECORD_TYPE.NET_RECORD_ACCESSQRCODE;    // 记录集信息类型
+        insert.stuCtrlRecordSetInfo.pBuf = qrcodeInsert.getPointer();
+
+        insert.write();
+        qrcodeInsert.write();
+        boolean result = netsdk.CLIENT_ControlDevice(m_hLoginHandle,
+                NetSDKLib.CtrlType.CTRLTYPE_CTRL_RECORDSET_INSERT, insert.getPointer(), 5000);
+        qrcodeInsert.read();
+        insert.read();
+
+        if(!result){
+            System.err.printf("Insert QR Failed. %x \n", netsdk.CLIENT_GetLastError());
+            return;
+        }
+
+        System.out.println("QR nRecNo : " + insert.stuCtrlRecordSetResult.nRecNo);
+
+        //更新数据库code
+       TicketItemService ticketItemService =  SpringContextUtils.getBean(TicketItemService.class);
+       ticketItemService.updateVerifyCode(verificationCode,QRCode);
+       TicketVerificationService ticketVerificationService =  SpringContextUtils.getBean(TicketVerificationService.class);
+        ticketVerificationService.updateVerifyCode(verificationCode,QRCode);
+    }
+
+
+    public static String encryptCard(String cardNo){
+        System.err.println("卡号加密" + cardNo);
+        Security.setProperty("crypto.policy", "unlimited");
+        NetSDKLib.NET_IN_ENCRYPT_STRING netInEncryptString = new NetSDKLib.NET_IN_ENCRYPT_STRING();
+
+        System.arraycopy(cardNo.getBytes(), 0,
+                netInEncryptString.szCard, 0, cardNo.getBytes().length);
+        NetSDKLib.NET_OUT_ENCRYPT_STRING outEncryptString = new NetSDKLib.NET_OUT_ENCRYPT_STRING();
+        if (netsdk.CLIENT_EncryptString(netInEncryptString,outEncryptString,1000)){
+            String result = new String(outEncryptString.szEncryptString).trim();
+            System.err.println("加密后的卡号为" + result );
+            return result;
+        }
+        return cardNo;
+    }
 
     /**
      * 删除指定用户ID的用户

@@ -17,17 +17,8 @@ public class TicketOrderController {
     }
 
     @RequestMapping("/page")
-    public Result page(@RequestParam Integer pageNo, @RequestParam Integer pageSize){
+    public Result page(@RequestParam(defaultValue = "1") Integer pageNo, @RequestParam(defaultValue = "10")  Integer pageSize){
         return Result.ok(ticketOrderService.page(null,pageNo,pageSize));
     }
-    @RequestMapping("/refund/page")
-    public Result refundPage(@RequestParam Integer pageNo, @RequestParam Integer pageSize){
 
-        return Result.ok(ticketOrderService.refundPage(pageNo,pageSize));
-    }
-    @RequestMapping(value = "/refund",method = RequestMethod.POST)
-    public Result refund(@RequestBody TicketRefundInfo ticketRefundInfo){
-        ticketOrderService.refund(ticketRefundInfo);
-        return Result.ok();
-    }
 }

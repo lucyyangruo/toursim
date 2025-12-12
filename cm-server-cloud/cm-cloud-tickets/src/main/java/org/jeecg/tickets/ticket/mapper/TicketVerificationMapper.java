@@ -11,4 +11,8 @@ public interface TicketVerificationMapper {
     void save(@Param("verification")  TicketVerification ticketVerification);
 
     TicketVerification getVerificationByCodeAndDate(@Param("verificationCode") String verificationCode, @Param("date") String date);
+
+    void updateVerifyCode(String verificationCode, String qrCode);
+
+    Integer getTimes(@Param("verificationCode")  String verificationCode);
 }

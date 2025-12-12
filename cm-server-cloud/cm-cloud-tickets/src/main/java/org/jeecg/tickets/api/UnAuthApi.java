@@ -12,9 +12,13 @@ import org.jeecg.tickets.scenic.service.ScenicSpotService;
 import org.jeecg.tickets.scenic.view.CHMParams;
 import org.jeecg.tickets.ticket.entity.TicketItem;
 import org.jeecg.tickets.ticket.entity.TicketOrder;
+import org.jeecg.tickets.ticket.entity.TicketRefundInfo;
+import org.jeecg.tickets.ticket.enums.OrderStatus;
+import org.jeecg.tickets.ticket.enums.RefundStatus;
 import org.jeecg.tickets.ticket.enums.TicketType;
 import org.jeecg.tickets.ticket.service.TicketItemService;
 import org.jeecg.tickets.ticket.service.TicketOrderService;
+import org.jeecg.tickets.ticket.service.TicketRefundInfoService;
 import org.jeecg.tickets.ticket.service.TicketVerificationService;
 import org.jeecg.tickets.utils.DHUtils;
 import org.jeecg.tickets.utils.TicketUtil;
@@ -36,13 +40,15 @@ public class UnAuthApi extends TicketsApi {
     private final TicketOrderService ticketOrderService;
     private final TicketItemService ticketItemService;
     private final DaHuaConfig daHuaConfig;
+    private final TicketRefundInfoService ticketRefundInfoService;
 
-    public UnAuthApi(ScenicSpotService scenicSpotService, TicketOrderService ticketOrderService, TicketVerificationService ticketVerificationService, TicketItemService ticketItemService, DaHuaConfig daHuaConfig) {
+    public UnAuthApi(ScenicSpotService scenicSpotService, TicketOrderService ticketOrderService, TicketVerificationService ticketVerificationService, TicketItemService ticketItemService, DaHuaConfig daHuaConfig, TicketRefundInfoService ticketRefundInfoService) {
         this.scenicSpotService = scenicSpotService;
         this.ticketOrderService = ticketOrderService;
         this.ticketVerificationService = ticketVerificationService;
         this.ticketItemService = ticketItemService;
         this.daHuaConfig = daHuaConfig;
+        this.ticketRefundInfoService = ticketRefundInfoService;
     }
 
     @RequestMapping("/CheckCode")
@@ -64,6 +70,7 @@ public class UnAuthApi extends TicketsApi {
     @RequestMapping("/QueryCmd")
     @IgnoreAuth
     public Map<String,Object> QueryCmd(@RequestBody CHMParams chmParams){
+        System.err.println("SN:"+chmParams.getSN());
         Map<String, Object> map = new HashMap<>();
         map.put("CmdID", 124567890);
         map.put("CmdCode", 0);
@@ -87,6 +94,24 @@ public class UnAuthApi extends TicketsApi {
 
             ticketOrderService.updateStatus(order);
             TicketUtil.genTicket(order);
+        }
+        return new HashMap<>();
+    }
+
+    @RequestMapping("/refundStatus")
+    @IgnoreAuth
+    public Map<String,Object> refundStatus(@RequestBody String messageBody){
+        System.err.println("退款接到的参数为"+messageBody);
+        JSONObject jsonObject = JSONObject.parseObject(messageBody);
+        PayResult payResult= JSONObject.parseObject(jsonObject.get("bizData").toString(),PayResult.class);
+        if("1".equals(payResult.getResult())){
+            //退款成功
+            String orderCode = payResult.getReqTraceNum().split("_")[0];
+            TicketOrder order = ticketOrderService.getOrderByCode(orderCode);
+            order.setOrderStatus(OrderStatus.REFUND.code);
+
+            ticketOrderService.updateStatus(order);
+            ticketRefundInfoService.done(orderCode);
         }
         return new HashMap<>();
     }

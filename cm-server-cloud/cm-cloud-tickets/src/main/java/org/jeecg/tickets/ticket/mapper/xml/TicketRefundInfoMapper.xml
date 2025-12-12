@@ -1,0 +1,72 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="org.jeecg.tickets.ticket.mapper.TicketRefundInfoMapper">
+    <select id="count" resultType="Integer">
+        SELECT COUNT(*)
+        FROM cm_ticket_refund_info r,cm_ticket_order o
+        <where>
+            o.order_code = r.order_code
+            <if test="ticketOrder.ticketName != null">
+              AND  ticket_name like CONCAT ("%",#{ticketOrder.ticketName},"%")
+            </if>
+            <if test="ticketOrder.orderCode != null">
+                AND  r.order_code like CONCAT ("%",#{ticketOrder.orderCode},"%")
+            </if>
+            <if test="ticketOrder.userId != null">
+                AND  user_id = #{ticketOrder.userId}
+            </if>
+        </where>
+    </select>
+    <select id="page" resultType="org.jeecg.tickets.ticket.view.TicketRefundInfoView">
+        SELECT r.order_code as orderCode, refund_reason AS refundReason,
+               refund_amount refundAmount, refund_time refundTime,
+               refund_status refundStatus, refund_answer refundAnswer,
+        USER_ID userId,
+        TICKET_CODE as ticketCode,
+        ticket_name as ticketName,
+        VERIFICATION_DATE as verificationDate,
+        PRICE as price,
+        ticket_category as TicketCategory,
+        identity_code as identityCode
+
+        FROM cm_ticket_refund_info r,cm_ticket_order o
+        <where>
+            o.order_code = r.order_code
+            <if test="ticketOrder.ticketName != null">
+                AND  ticket_name like CONCAT ("%",#{ticketOrder.ticketName},"%")
+            </if>
+            <if test="ticketOrder.orderCode != null">
+                AND  r.order_code like CONCAT ("%",#{ticketOrder.orderCode},"%")
+            </if>
+            <if test="ticketOrder.userId != null">
+                AND  user_id = #{ticketOrder.userId}
+            </if>
+        </where>
+        LIMIT #{offset},#{pageSize}
+    </select>
+    <insert id="save">
+        insert into cm_ticket_refund_info (order_code, refund_reason, refund_amount, refund_time, refund_status, refund_answer)
+        values (#{ticketRefundInfo.orderCode},#{ticketRefundInfo.refundReason},#{ticketRefundInfo.refundAmount},#{ticketRefundInfo.refundTime},#{ticketRefundInfo.refundStatus},#{ticketRefundInfo.refundAnswer});
+    </insert>
+    <update id="update">
+        update cm_ticket_refund_info set order_code = order_code
+        <if test="ticketRefundInfo.refundStatus != null">
+            ,refund_status = #{ticketRefundInfo.refundStatus}
+        </if>
+        <if test="ticketRefundInfo.refundAnswer != null">
+            ,refund_answer = #{ticketRefundInfo.refundAnswer}
+        </if>
+        <where>
+            order_code = #{ticketRefundInfo.orderCode}
+        </where>
+    </update>
+    <update id="done">
+        update cm_ticket_refund_info set refund_status = 'done' where  order_code = #{orderCode}
+    </update>
+    <select id="getRefundInfo" resultType="org.jeecg.tickets.ticket.entity.TicketRefundInfo">
+        SELECT r.order_code as orderCode, refund_reason AS refundReason,
+               refund_amount refundAmount, refund_time refundTime,
+               refund_status refundStatus, refund_answer refundAnswer
+        FROM cm_ticket_refund_info r where r.order_code = #{orderCode}
+    </select>
+</mapper>

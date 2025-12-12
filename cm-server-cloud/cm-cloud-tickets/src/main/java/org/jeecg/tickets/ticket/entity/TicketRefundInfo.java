@@ -2,6 +2,8 @@ package org.jeecg.tickets.ticket.entity;
 
 import lombok.Data;
 
+import java.util.Date;
+
 /**
  * 退款信息
  */
@@ -9,7 +11,8 @@ import lombok.Data;
 public class TicketRefundInfo {
     String orderCode;
     String refundReason;
-    String refundAmount;
-    String refundDate;
+    Integer refundAmount;
+    Date refundTime;
     String refundStatus;
+    String refundAnswer;
 }

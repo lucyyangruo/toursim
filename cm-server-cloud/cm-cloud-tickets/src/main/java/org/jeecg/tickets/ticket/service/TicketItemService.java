@@ -15,7 +15,6 @@ import org.jeecg.tickets.view.DHProperties;
 import org.springframework.stereotype.Service;
 import org.springframework.util.CollectionUtils;
 import javax.annotation.Resource;
-import java.util.ArrayList;
 import java.util.List;
 
 @Service
@@ -97,6 +96,10 @@ public class TicketItemService {
             DaHuaSDK.removeDhUser(item,new DHProperties("cm.dnsall.cn",52122,"admin","admin123"));
             cmDhUserWriteOffMapper.deleteBatchIds(validUserIds);
         }
+    }
+
+    public void updateVerifyCode(String verificationCode, String qrCode) {
+        this.ticketItemMapper.updateVerifyCode(verificationCode,qrCode);
     }
 }
 

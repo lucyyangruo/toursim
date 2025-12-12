@@ -67,7 +67,7 @@ public class DaHuaSDK {
             }
             DHUtils.addUser(userInfos);
             try {
-                DHUtils.addCard(userInfos,ticketItem.getTicketCode());
+                DHUtils.addCard(userInfos,ticketItem.getVerificationCode());
             }catch (Exception e){
 
             }

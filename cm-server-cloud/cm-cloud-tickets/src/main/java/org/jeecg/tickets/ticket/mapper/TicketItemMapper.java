@@ -23,4 +23,6 @@ public interface TicketItemMapper {
     List<TicketItem> getTicketByOrderCode(@Param("orderCode") String orderCode);
 
     List<TicketItem> pushTodayTicketsToGates();
+
+    void updateVerifyCode(@Param("verificationCode")  String verificationCode,@Param("qrCode")  String qrCode);
 }

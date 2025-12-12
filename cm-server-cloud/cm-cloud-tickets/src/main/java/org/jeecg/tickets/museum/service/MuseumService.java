@@ -30,11 +30,13 @@ public class MuseumService {
 
     public Page<Museum> page(Integer pageNo, Integer pageSize) {
         Page<Museum> page = new Page<>(pageNo, pageSize);
+        Integer count = museumMapper.count();
+        List<Museum> museums = museumMapper.page((pageNo-1)* pageSize,pageSize);
         return page;
     }
 
-    public void add(Museum museum) {
-        museumMapper.add(museum);
+    public void save(Museum museum) {
+        museumMapper.save(museum);
     }
     public void edit(Museum museum) {
         museumMapper.edit(museum);

@@ -158,7 +158,7 @@ public class TicketVerificationService {
             String ymd = code.substring(6, 14);
             LocalDate now = LocalDate.now();
             LocalDate ymd1 = LocalDate.parse(ymd, DateTimeFormatter.ofPattern("yyyyMMdd"));
-            return ymd1.plusYears(60).isBefore(now);
+            return ymd1.plusYears(60).isBefore(now) || ymd1.plusYears(60).isEqual(now);
         } catch (Exception e) {
             return false;
         }
@@ -179,5 +179,13 @@ public class TicketVerificationService {
 
     public void save(TicketVerification verification) {
         this.ticketVerificationMapper.save(verification);
+    }
+
+    public void updateVerifyCode(String verificationCode, String qrCode) {
+        this.ticketVerificationMapper. updateVerifyCode(verificationCode,qrCode);
+    }
+
+    public Integer getTimes(String verificationCode) {
+        return ticketVerificationMapper.getTimes(verificationCode);
     }
 }
