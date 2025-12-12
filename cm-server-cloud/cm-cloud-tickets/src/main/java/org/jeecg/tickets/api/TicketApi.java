@@ -59,8 +59,10 @@ public class TicketApi extends TicketsApi {
     private final ICmPaymentApi cmPaymentApi;
     private final ISysBaseAPI sysBaseAPI;
     private final CombinedTicketService combinedTicketService;
+    private final TicketRefundInfoService ticketRefundInfoService;
 
-    public TicketApi(PayConfig paymentConfig, TicketVerificationService ticketVerificationService, TicketItemService ticketItemService, ScenicTicketService scenicTicketService, TicketOrderService ticketOrderService, TicketStubService ticketStubService, ICmPaymentApi cmPaymentApi, @Qualifier("org.jeecg.common.system.api.ISysBaseAPI") ISysBaseAPI iSysBaseAPI, ISysBaseAPI sysBaseAPI, CombinedTicketService combinedTicketService) {
+    public TicketApi(PayConfig paymentConfig, TicketVerificationService ticketVerificationService, TicketItemService ticketItemService, ScenicTicketService scenicTicketService, TicketOrderService ticketOrderService, TicketStubService ticketStubService, ICmPaymentApi cmPaymentApi, @Qualifier("org.jeecg.common.system.api.ISysBaseAPI") ISysBaseAPI iSysBaseAPI, ISysBaseAPI sysBaseAPI, CombinedTicketService combinedTicketService, TicketRefundInfoService ticketRefundInfoService) {
+        this.ticketRefundInfoService = ticketRefundInfoService;
         this.wxMaService = wxMaService;
         this.paymentConfig = paymentConfig;
         this.ticketVerificationService = ticketVerificationService;
@@ -394,7 +396,18 @@ public class TicketApi extends TicketsApi {
         map.put("order", order);
         List<TicketItem> tickets = ticketItemService.getTicketByOrderCode(orderCode);
         map.put("tickets", tickets);
+        TicketRefundInfo refundInfo = ticketRefundInfoService.getRefundInfo(orderCode);
+        map.put("refundInfo", refundInfo);
         return Result.ok(map);
+    }
+    /**
+     * 我的订单详情
+     */
+    @RequestMapping("/order/refund_info")
+    public Result orderRefundInfo(String orderCode) {
+        TicketRefundInfo refundInfo = ticketRefundInfoService.getRefundInfo(orderCode);
+
+        return Result.ok(refundInfo);
     }
 
     /**
@@ -439,6 +452,15 @@ public class TicketApi extends TicketsApi {
     @RequestMapping("/verify")
     public Result verifyTicket(String verificationCode, String scenicId) {
         return Result.ok(ticketVerificationService.checkTicket(verificationCode, scenicId));
+    }
+    /***
+     * 票务卖票统计
+     */
+    @RequestMapping("/countTicketNumber")
+    public Result countTicketNumber(@DateTimeFormat(pattern = "yyyy-MM-dd") Date date) {
+        List<Map<String, Object>> mapList = ticketOrderService.countTicketNumber(date);
+
+        return Result.ok(mapList);
     }
 
     /**
