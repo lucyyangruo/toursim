@@ -893,10 +893,8 @@ public class LoginController {
 		} if (CommonConstant.WX_LOGIN_TYPE_NORMAL.equals(loginType)) {
 			// 账号密码登录
 			return handleNormalLogin(appWxModel);
-		}else {
-			handleQuickLogin(appWxModel);
 		}
-		throw new RuntimeException("登录类型有误!");
+		return handleQuickLogin(appWxModel);
 	}
 
 	/**
