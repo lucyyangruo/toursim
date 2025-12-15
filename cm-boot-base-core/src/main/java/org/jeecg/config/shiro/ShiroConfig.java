@@ -141,6 +141,7 @@ public class ShiroConfig {
         filterChainDefinitionMap.put("/tickets/api/ticket/verifyTicketsOne", "anon");
         filterChainDefinitionMap.put("/tickets/api/ticket/verifyTicketsTwo", "anon");
         filterChainDefinitionMap.put("/tickets/api/ticket/verifyTicketsAll", "anon");
+        filterChainDefinitionMap.put("/tickets/api/ticket/clearTodayUnopenedUserList", "anon");
 
         //filterChainDefinitionMap.put("/sys/common/view/**", "anon");//图片预览不限制token
         //filterChainDefinitionMap.put("/sys/common/download/**", "anon");//文件下载不限制token

@@ -1849,7 +1849,20 @@ public class SysBaseApiImpl implements ISysBaseAPI {
 	/***
 	 *指定角色创建默认用户
 	 */
-	private final String DEFAULT_PASSWORD = "123456";
+	private final String DEFAULT_PASSWORD =  generateRandomPassword(8);
+
+	private String generateRandomPassword(int length) {
+		String chars = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789!@#$%^&*";
+		StringBuilder sb = new StringBuilder();
+		Random random = new Random();
+
+		for (int i = 0; i < length; i++) {
+			sb.append(chars.charAt(random.nextInt(chars.length())));
+		}
+
+		return sb.toString();
+	}
+
 	private final int DEFAULT_TENANTID = 0;
 	@Override
 	public String createDefaultRoleUser(String roleCode, String mobilePhone,

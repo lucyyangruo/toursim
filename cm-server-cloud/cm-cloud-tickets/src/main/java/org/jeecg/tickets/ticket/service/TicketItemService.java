@@ -15,6 +15,7 @@ import org.jeecg.tickets.view.DHProperties;
 import org.springframework.stereotype.Service;
 import org.springframework.util.CollectionUtils;
 import javax.annotation.Resource;
+import java.util.ArrayList;
 import java.util.List;
 
 @Service
@@ -84,7 +85,24 @@ public class TicketItemService {
     }
 
     public void clearTodayUnopenedUserList() {
-
+        List<TicketItem> ticketItemList = ticketItemMapper.pushTodayTicketsToGates();
+        List<String> validUserIds = new ArrayList<>();
+        if (!CollectionUtils.isEmpty(ticketItemList)) {
+            for (TicketItem ticketItem : ticketItemList) {
+                if (null != ticketItem.getIdentityCode()) {
+                    String[] split = ticketItem.getIdentityCode().split(SymbolConstant.COMMA);
+                    for (String identityCode : split) {
+                        validUserIds.add(identityCode);
+                    }
+                }
+            }
+            if (!validUserIds.isEmpty()) {
+                TicketItem item = new TicketItem();
+                item.setUserId(String.join(SymbolConstant.COMMA, validUserIds));
+                DaHuaSDK.removeDhUser(item, new DHProperties("cm.dnsall.cn", 52121, "admin", "admin123"));
+                DaHuaSDK.removeDhUser(item, new DHProperties("cm.dnsall.cn", 52122, "admin", "admin123"));
+            }
+        }
     }
 
     public void verifyTicketsAll() {
