@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="org.jeecg.supply.mapper.CmSupplyProductArchiveMapper">
+
+    <select id="getPage" resultType="org.jeecg.supply.params.CmSupplyProductArchiveParam">
+        select l.*, c.name categoryName from cm_supply_product_archive l
+            left join cm_supply_product_category c on c.id = l.category_id
+        <where>
+            l.del_flag = 0
+            <if test="archive.categoryId != null and archive.categoryId != ''">
+                and c.parent_ids like concat('%',#{archive.categoryId},'%')
+            </if>
+            <if test="archive.productName != null and archive.productName != ''">
+                and l.product_name like concat('%',#{archive.productName},'%')
+            </if>
+        </where>
+    </select>
+
+</mapper>

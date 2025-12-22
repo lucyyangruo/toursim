@@ -1,0 +1,410 @@
+package org.jeecg.supply.service.impl;
+
+import com.alibaba.fastjson.JSONObject;
+import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
+import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
+import com.baomidou.mybatisplus.core.toolkit.IdWorker;
+import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
+import org.jeecg.common.constant.CommonConstant;
+import org.jeecg.common.exception.JeecgBootException;
+import org.jeecg.common.system.vo.SelectTreeModel;
+import org.jeecg.common.util.oConvertUtils;
+import org.jeecg.supply.entity.CategoryTree;
+import org.jeecg.supply.entity.CmSupplyProductCategory;
+import org.jeecg.supply.mapper.CmSupplyProductCategoryMapper;
+import org.jeecg.supply.params.CategoryTreeModel;
+import org.jeecg.supply.service.ICmSupplyProductCategoryService;
+import org.springframework.beans.BeanUtils;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.data.redis.core.RedisTemplate;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+import org.springframework.util.CollectionUtils;
+
+import java.util.*;
+import java.util.stream.Collectors;
+
+/**
+ * @Description: 商品分类表
+ * @Author: jeecg-boot
+ * @Date: 2024-08-26
+ * @Version: V1.0
+ */
+@Service
+public class CmSupplyProductCategoryServiceImpl extends ServiceImpl<CmSupplyProductCategoryMapper, CmSupplyProductCategory> implements ICmSupplyProductCategoryService {
+
+    @Autowired
+    private RedisTemplate redisTemplate;
+
+    @Override
+    public void addCmSupplyProductCategory(CmSupplyProductCategory cmShopProductCategory) {
+        String id = String.valueOf(IdWorker.getId());
+        cmShopProductCategory.setId(id);
+        //新增时设置hasChild为0
+        cmShopProductCategory.setHasChild(ICmSupplyProductCategoryService.NOCHILD);
+        if (oConvertUtils.isEmpty(cmShopProductCategory.getParentId())) {
+            cmShopProductCategory.setParentId(ICmSupplyProductCategoryService.ROOT_PID_VALUE);
+            cmShopProductCategory.setParentIds(ICmSupplyProductCategoryService.ROOT_PID_VALUE + "," + id);
+        } else {
+            //如果当前节点父ID不为空 则设置父节点的hasChildren 为1
+            CmSupplyProductCategory parent = baseMapper.selectById(cmShopProductCategory.getParentId());
+            if (parent != null && !"1".equals(parent.getHasChild())) {
+                parent.setHasChild("1");
+                baseMapper.updateById(parent);
+            }
+            cmShopProductCategory.setParentIds(parent.getParentIds() + "," + id);
+        }
+        baseMapper.insert(cmShopProductCategory);
+        initProductCategoryRedis(cmShopProductCategory.getType());
+    }
+
+    @Override
+    public void updateCmSupplyProductCategory(CmSupplyProductCategory cmShopProductCategory) {
+        CmSupplyProductCategory entity = this.getById(cmShopProductCategory.getId());
+        if (entity == null) {
+            throw new JeecgBootException("未找到对应实体");
+        }
+        String old_pid = entity.getParentId().toString();
+        String new_pid = cmShopProductCategory.getParentId().toString();
+        if (!old_pid.equals(new_pid)) {
+            updateOldParentNode(old_pid);
+            if (oConvertUtils.isEmpty(new_pid)) {
+                cmShopProductCategory.setParentId(ICmSupplyProductCategoryService.ROOT_PID_VALUE);
+            }
+            if (!ICmSupplyProductCategoryService.ROOT_PID_VALUE.equals(cmShopProductCategory.getParentId())) {
+                baseMapper.updateTreeNodeStatus(cmShopProductCategory.getParentId().toString(), ICmSupplyProductCategoryService.HASCHILD);
+            }
+        }
+        baseMapper.updateById(cmShopProductCategory);
+        initProductCategoryRedis(cmShopProductCategory.getType());
+    }
+
+    @Override
+    @Transactional(rollbackFor = Exception.class)
+    public void deleteCmSupplyProductCategory(String id) throws JeecgBootException {
+        //查询选中节点下所有子节点一并删除
+        id = this.queryTreeChildIds(id);
+        if (id.indexOf(",") > 0) {
+            StringBuffer sb = new StringBuffer();
+            String[] idArr = id.split(",");
+            String type = "";
+            for (String idVal : idArr) {
+                if (idVal != null) {
+                    CmSupplyProductCategory cmShopProductCategory = this.getById(idVal);
+                    String pidVal = cmShopProductCategory.getParentId().toString();
+                    type = cmShopProductCategory.getType();
+                    //查询此节点上一级是否还有其他子节点
+                    List<CmSupplyProductCategory> dataList = baseMapper.selectList(new QueryWrapper<CmSupplyProductCategory>().eq("parent_id", pidVal).notIn("id", Arrays.asList(idArr)));
+                    boolean flag = (dataList == null || dataList.size() == 0) && !Arrays.asList(idArr).contains(pidVal) && !sb.toString().contains(pidVal);
+                    if (flag) {
+                        //如果当前节点原本有子节点 现在木有了，更新状态
+                        sb.append(pidVal).append(",");
+                    }
+                }
+            }
+            //批量删除节点
+            baseMapper.deleteBatchIds(Arrays.asList(idArr));
+            //修改已无子节点的标识
+            String[] pidArr = sb.toString().split(",");
+            for (String pid : pidArr) {
+                this.updateOldParentNode(pid);
+            }
+            initProductCategoryRedis(type);
+        } else {
+            CmSupplyProductCategory cmShopProductCategory = this.getById(id);
+            if (cmShopProductCategory == null) {
+                throw new JeecgBootException("未找到对应实体");
+            }
+            updateOldParentNode(cmShopProductCategory.getParentId().toString());
+            baseMapper.deleteById(id);
+            initProductCategoryRedis(cmShopProductCategory.getType());
+        }
+    }
+
+    @Override
+    public List<CmSupplyProductCategory> queryTreeListNoPage(QueryWrapper<CmSupplyProductCategory> queryWrapper) {
+        List<CmSupplyProductCategory> dataList = baseMapper.selectList(queryWrapper);
+        List<CmSupplyProductCategory> mapList = new ArrayList<>();
+        for (CmSupplyProductCategory data : dataList) {
+            String pidVal = data.getParentId().toString();
+            //递归查询子节点的根节点
+            if (pidVal != null && !ICmSupplyProductCategoryService.NOCHILD.equals(pidVal)) {
+                CmSupplyProductCategory rootVal = this.getTreeRoot(pidVal);
+                if (rootVal != null && !mapList.contains(rootVal)) {
+                    mapList.add(rootVal);
+                }
+            } else {
+                if (!mapList.contains(data)) {
+                    mapList.add(data);
+                }
+            }
+        }
+        return mapList;
+    }
+
+    @Override
+    public List<SelectTreeModel> queryListByCode(String parentCode) {
+        String pid = ROOT_PID_VALUE;
+        if (oConvertUtils.isNotEmpty(parentCode)) {
+            LambdaQueryWrapper<CmSupplyProductCategory> queryWrapper = new LambdaQueryWrapper<>();
+            queryWrapper.eq(CmSupplyProductCategory::getParentId, parentCode);
+            List<CmSupplyProductCategory> list = baseMapper.selectList(queryWrapper);
+            if (list == null || list.size() == 0) {
+                throw new JeecgBootException("该编码【" + parentCode + "】不存在，请核实!");
+            }
+            if (list.size() > 1) {
+                throw new JeecgBootException("该编码【" + parentCode + "】存在多个，请核实!");
+            }
+            pid = list.get(0).getId().toString();
+        }
+        return baseMapper.queryListByPid(pid, null);
+    }
+
+    @Override
+    public List<SelectTreeModel> queryListByPid(String pid) {
+        if (oConvertUtils.isEmpty(pid)) {
+            pid = ROOT_PID_VALUE;
+        }
+        return baseMapper.queryListByPid(pid, null);
+    }
+
+
+    /**
+     * 根据所传pid查询旧的父级节点的子节点并修改相应状态值
+     *
+     * @param pid
+     */
+    private void updateOldParentNode(String pid) {
+        if (!ICmSupplyProductCategoryService.ROOT_PID_VALUE.equals(pid)) {
+            Long count = baseMapper.selectCount(new QueryWrapper<CmSupplyProductCategory>().eq("parent_id", pid));
+            if (count == null || count <= 1) {
+                baseMapper.updateTreeNodeStatus(pid, ICmSupplyProductCategoryService.NOCHILD);
+            }
+        }
+    }
+
+    /**
+     * 递归查询节点的根节点
+     *
+     * @param pidVal
+     * @return
+     */
+    private CmSupplyProductCategory getTreeRoot(String pidVal) {
+        CmSupplyProductCategory data = baseMapper.selectById(pidVal);
+        if (data != null && !ICmSupplyProductCategoryService.ROOT_PID_VALUE.equals(data.getParentId())) {
+            return this.getTreeRoot(data.getParentId().toString());
+        } else {
+            return data;
+        }
+    }
+
+    /**
+     * 根据id查询所有子节点id
+     *
+     * @param ids
+     * @return
+     */
+    private String queryTreeChildIds(String ids) {
+        //获取id数组
+        String[] idArr = ids.split(",");
+        StringBuffer sb = new StringBuffer();
+        for (String pidVal : idArr) {
+            if (pidVal != null) {
+                if (!sb.toString().contains(pidVal)) {
+                    if (sb.toString().length() > 0) {
+                        sb.append(",");
+                    }
+                    sb.append(pidVal);
+                    this.getTreeChildIds(pidVal, sb);
+                }
+            }
+        }
+        return sb.toString();
+    }
+
+    /**
+     * 递归查询所有子节点
+     *
+     * @param pidVal
+     * @param sb
+     * @return
+     */
+    private StringBuffer getTreeChildIds(String pidVal, StringBuffer sb) {
+        List<CmSupplyProductCategory> dataList = baseMapper.selectList(new QueryWrapper<CmSupplyProductCategory>().eq("parent_id", pidVal));
+        if (dataList != null && dataList.size() > 0) {
+            for (CmSupplyProductCategory tree : dataList) {
+                if (!sb.toString().contains(tree.getId().toString())) {
+                    sb.append(",").append(tree.getId());
+                }
+                this.getTreeChildIds(tree.getId().toString(), sb);
+            }
+        }
+        return sb;
+    }
+
+    @Override
+    public List<CategoryTree> queryCategoryTreeList(String type) {
+        String cacheKey = String.format("product.Supply.category.data:%s",type);
+        Object object = redisTemplate.opsForValue().get(cacheKey);
+        if(object != null){
+            return JSONObject.parseArray(JSONObject.toJSONString(object), CategoryTree.class);
+        }
+        List<CmSupplyProductCategory> filteredCategoryList = list(new LambdaQueryWrapper<CmSupplyProductCategory>()
+                .eq(CmSupplyProductCategory::getType, type)
+                .eq(CmSupplyProductCategory::getDelFlag, CommonConstant.DEL_FLAG_0));
+        List<CategoryTree> result = filteredCategoryList.stream().filter((item) -> ROOT_PID_VALUE.equals(item.getParentId())).map((map) -> {
+            CategoryTree ct = new CategoryTree();
+            BeanUtils.copyProperties(map, ct);
+            ct.setChildren(getChildren(ct, filteredCategoryList));
+            return ct;
+        }).collect(Collectors.toList());
+        if(!CollectionUtils.isEmpty(result)){
+            redisTemplate.opsForValue().set(cacheKey, result);
+        }
+        return result;
+    }
+
+    private List<CategoryTree> getChildren(CategoryTree currentMenu, List<CmSupplyProductCategory> allMenu) {
+        return allMenu.stream().filter(item -> currentMenu.getId().equals(item.getParentId())).map((m) -> {
+            CategoryTree ct = new CategoryTree();
+            BeanUtils.copyProperties(m, ct);
+            ct.setChildren(getChildren(ct, allMenu));
+            return ct;
+        }).collect(Collectors.toList());
+    }
+
+    public List<String> queryCategoryIdList(CategoryTree root) {
+        List<String> ids = new ArrayList<>();
+        collectCategoryIds(root, ids);
+        return ids;
+    }
+
+    private void collectCategoryIds(CategoryTree node, List<String> ids) {
+        if (node != null) {
+            ids.add(node.getId());
+            List<CategoryTree> children = node.getChildren();
+            if (oConvertUtils.isNotEmpty(children)){
+                for (CategoryTree child : node.getChildren()) {
+                    collectCategoryIds(child, ids);
+                }
+            }
+        }
+    }
+
+    public String getAncestorIds(String categoryId) {
+        List<CmSupplyProductCategory> categoryList = list();
+        Map<String, CmSupplyProductCategory> categoryMap = categoryList.stream()
+                .collect(Collectors.toMap(CmSupplyProductCategory::getId, category -> category));
+        List<String> ancestorIdsList = getAncestorIdsRecursive(categoryId, categoryMap);
+
+        // 逆序拼接结果
+        StringBuilder result = new StringBuilder();
+        for (int i = ancestorIdsList.size() - 1; i >= 0; i--) {
+            if (result.length() > 0) {
+                result.append("/");
+            }
+            result.append(ancestorIdsList.get(i));
+        }
+
+        return result.toString();
+    }
+
+    @Override
+    public List<CategoryTree> queryTopCategoryList(String type) {
+        return queryCategoryListByParentId(ROOT_PID_VALUE,type);
+    }
+
+    @Override
+    public List<CategoryTree> queryCategoryListById(String parentId,String type) {
+        return queryCategoryListByParentId(parentId,type);
+    }
+
+    @Override
+    public List<CategoryTree> queryRestaurantTypeList(String type) {
+        return queryCategoryListByParentId(ROOT_PID_VALUE,type);
+    }
+
+    /**
+     * 树结构
+     */
+    @Override
+    public List<CategoryTreeModel> getProductCategoryTreeList(String parentId, String primaryKey) {
+        // 查询所有未删除的商品分类
+        List<CmSupplyProductCategory> list = baseMapper.selectList(
+                new LambdaQueryWrapper<CmSupplyProductCategory>()
+                        .eq(CmSupplyProductCategory::getDelFlag, CommonConstant.DEL_FLAG_0)
+        );
+
+        // 1. 转换所有分类为树形模型，建立ID与模型的映射（便于快速查找父节点）
+        Map<String, CategoryTreeModel> treeModelMap = new HashMap<>();
+        List<CategoryTreeModel> allNodes = new ArrayList<>();
+        for (CmSupplyProductCategory category : list) {
+            CategoryTreeModel treeModel = new CategoryTreeModel(category);
+            treeModelMap.put(category.getId(), treeModel);
+            allNodes.add(treeModel);
+        }
+
+        // 2. 构建父子关系，筛选根节点（根节点父ID = 传入的parentId）
+        List<CategoryTreeModel> rootNodes = new ArrayList<>();
+        if (!CollectionUtils.isEmpty(allNodes)) {
+            for (CategoryTreeModel node : allNodes) {
+                String nodeParentId = node.getParentId();
+                // 匹配当前层级的根节点
+                if (ROOT_PID_VALUE.equals(nodeParentId)) {
+                    rootNodes.add(node);
+                } else {
+                    // 查找父节点，添加当前节点到父节点的子列表
+                    CategoryTreeModel parentNode = treeModelMap.get(nodeParentId);
+                    if (parentNode != null) {
+                        parentNode.getChildren().add(node);
+                        // 子节点按sort升序排序（数字越小越靠前）
+                        parentNode.getChildren().sort(Comparator.comparingInt(CategoryTreeModel::getSort));
+                    }
+                }
+            }
+        }
+
+        // 3. 根节点按sort升序排序
+        rootNodes.sort(Comparator.comparingInt(CategoryTreeModel::getSort));
+
+        return rootNodes;
+    }
+
+    private List<CategoryTree> queryCategoryListByParentId(String parentId,String type) {
+        LambdaQueryWrapper<CmSupplyProductCategory> queryWrapper = new LambdaQueryWrapper<>();
+        queryWrapper.eq(CmSupplyProductCategory::getParentId, parentId);
+        queryWrapper.eq(CmSupplyProductCategory::getType, type);
+        queryWrapper.orderByAsc(CmSupplyProductCategory::getSort);
+        return this.list(queryWrapper).stream().map(this::convertToCategoryTree).collect(Collectors.toList());
+    }
+
+    private CategoryTree convertToCategoryTree(CmSupplyProductCategory item) {
+        CategoryTree tree = new CategoryTree();
+        BeanUtils.copyProperties(item, tree);
+        return tree;
+    }
+
+    private List<String> getAncestorIdsRecursive(String categoryId, Map<String, CmSupplyProductCategory> categoryMap) {
+        List<String> ids = new ArrayList<>();
+        String currentId = categoryId;
+
+        while (currentId != null && !currentId.isEmpty()) {
+            CmSupplyProductCategory currentCategory = categoryMap.get(currentId);
+            if (currentCategory == null) {
+                break;
+            }
+
+            ids.add(currentCategory.getId());
+            currentId = currentCategory.getParentId();
+        }
+
+        return ids;
+    }
+
+    //将商品/餐饮树存入redis
+    private void initProductCategoryRedis(String type) {
+        String cacheKey = String.format("product.Supply.category.data:%s",type);
+        redisTemplate.delete(cacheKey);
+        queryCategoryTreeList(type);
+    }
+}
