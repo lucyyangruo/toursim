@@ -5,8 +5,10 @@ import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.baomidou.mybatisplus.core.toolkit.IdWorker;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
+import org.apache.shiro.SecurityUtils;
 import org.jeecg.common.constant.CommonConstant;
 import org.jeecg.common.exception.JeecgBootException;
+import org.jeecg.common.system.vo.LoginUser;
 import org.jeecg.common.system.vo.SelectTreeModel;
 import org.jeecg.common.util.oConvertUtils;
 import org.jeecg.inventory.entity.CategoryTree;
@@ -330,12 +332,16 @@ public class CmInventoryProductCategoryServiceImpl extends ServiceImpl<CmInvento
     @Override
     public List<CategoryTreeModel> getProductCategoryTreeList(String parentId, String primaryKey) {
         // 查询所有未删除的商品分类
+        LoginUser user = (LoginUser) SecurityUtils.getSubject().getPrincipal();
         List<CmInventoryProductCategory> list = baseMapper.selectList(
                 new LambdaQueryWrapper<CmInventoryProductCategory>()
                         .eq(CmInventoryProductCategory::getDelFlag, CommonConstant.DEL_FLAG_0)
+                        // 数据隔离
+                        .eq(CmInventoryProductCategory::getCreateBy, user.getUsername())
+                        .orderByDesc(CmInventoryProductCategory::getSort)
         );
 
-        // 1. 转换所有分类为树形模型，建立ID与模型的映射（便于快速查找父节点）
+        // 建立ID与模型的映射
         Map<String, CategoryTreeModel> treeModelMap = new HashMap<>();
         List<CategoryTreeModel> allNodes = new ArrayList<>();
         for (CmInventoryProductCategory category : list) {
@@ -344,7 +350,7 @@ public class CmInventoryProductCategoryServiceImpl extends ServiceImpl<CmInvento
             allNodes.add(treeModel);
         }
 
-        // 2. 构建父子关系，筛选根节点（根节点父ID = 传入的parentId）
+        // 构建父子关系
         List<CategoryTreeModel> rootNodes = new ArrayList<>();
         if (!CollectionUtils.isEmpty(allNodes)) {
             for (CategoryTreeModel node : allNodes) {
@@ -357,14 +363,14 @@ public class CmInventoryProductCategoryServiceImpl extends ServiceImpl<CmInvento
                     CategoryTreeModel parentNode = treeModelMap.get(nodeParentId);
                     if (parentNode != null) {
                         parentNode.getChildren().add(node);
-                        // 子节点按sort升序排序（数字越小越靠前）
+                        // 子节点按sort升序排序
                         parentNode.getChildren().sort(Comparator.comparingInt(CategoryTreeModel::getSort));
                     }
                 }
             }
         }
 
-        // 3. 根节点按sort升序排序
+        // 根节点按sort升序排序
         rootNodes.sort(Comparator.comparingInt(CategoryTreeModel::getSort));
 
         return rootNodes;

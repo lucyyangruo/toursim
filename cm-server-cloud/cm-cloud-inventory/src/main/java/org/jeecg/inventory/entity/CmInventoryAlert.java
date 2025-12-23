@@ -44,10 +44,24 @@ public class CmInventoryAlert implements Serializable {
 	@Excel(name = "仓库id", width = 15)
     @ApiModelProperty(value = "仓库id")
     private String warehouseId;
+    /**预警类型*/
+    @Excel(name = "预警类型", width = 15)
+    @ApiModelProperty(value = "预警类型")
+    private String alertType;
+    /**临期预警时间*/
+    @Excel(name = "临期预警时间", width = 15)
+    @ApiModelProperty(value = "临期预警时间")
+    @JsonFormat(timezone = "GMT+8",pattern = "yyyy-MM-dd")
+    @DateTimeFormat(pattern="yyyy-MM-dd")
+    private Date expiryDate;
 	/**阈值*/
 	@Excel(name = "阈值", width = 15)
     @ApiModelProperty(value = "阈值")
     private Integer threshold;
+    /**是否已经预警*/
+    @Excel(name = "是否已经预警", width = 15)
+    @ApiModelProperty(value = "是否已经预警")
+    private Date isAlerted;
     /**备注*/
     @Excel(name = "备注", width = 15)
     @ApiModelProperty(value = "备注")

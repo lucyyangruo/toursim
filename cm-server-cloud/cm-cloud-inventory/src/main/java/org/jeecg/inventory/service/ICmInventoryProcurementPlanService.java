@@ -1,5 +1,8 @@
 package org.jeecg.inventory.service;
 
+import com.baomidou.mybatisplus.core.metadata.IPage;
+import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
+import org.jeecg.common.api.vo.Result;
 import org.jeecg.inventory.entity.CmInventoryProcurementPlan;
 import com.baomidou.mybatisplus.extension.service.IService;
 
@@ -12,4 +15,10 @@ import com.baomidou.mybatisplus.extension.service.IService;
 public interface ICmInventoryProcurementPlanService extends IService<CmInventoryProcurementPlan> {
 
     void delete(String id);
+
+    IPage<CmInventoryProcurementPlan> getPage(Page<CmInventoryProcurementPlan> page, CmInventoryProcurementPlan cmInventoryProcurementPlan);
+
+    Result<String> add(CmInventoryProcurementPlan cmInventoryProcurementPlan);
+
+    Result<String> update(CmInventoryProcurementPlan cmInventoryProcurementPlan);
 }

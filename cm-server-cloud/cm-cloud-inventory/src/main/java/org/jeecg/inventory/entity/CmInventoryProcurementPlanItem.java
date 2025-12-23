@@ -57,6 +57,10 @@ public class CmInventoryProcurementPlanItem implements Serializable {
 	@Excel(name = "商品小计", width = 15)
     @ApiModelProperty(value = "商品小计")
     private java.math.BigDecimal subtotal;
+    /**供应商id*/
+    @Excel(name = "供应商id", width = 15)
+    @ApiModelProperty(value = "供应商id")
+    private String supplierId;
     /**备注*/
     @Excel(name = "备注", width = 15)
     @ApiModelProperty(value = "备注")

@@ -12,7 +12,11 @@
             <if test="agreement.agreementName != null and agreement.agreementName != ''">
                 and ia.agreement_name like concat('%',#{agreement.agreementName},'%')
             </if>
+            <if test="agreement.createBy != null and agreement.createBy != ''">
+                and create_by = #{agreement.createBy}
+            </if>
         </where>
+        order by create_time desc
     </select>
 
 </mapper>

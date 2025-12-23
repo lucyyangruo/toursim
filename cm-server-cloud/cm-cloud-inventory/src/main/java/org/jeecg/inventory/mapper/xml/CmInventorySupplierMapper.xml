@@ -2,4 +2,17 @@
 <!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
 <mapper namespace="org.jeecg.inventory.mapper.CmInventorySupplierMapper">
 
+    <select id="getPage" resultType="org.jeecg.inventory.entity.CmInventorySupplier">
+        select * from cm_inventory_supplier
+        <where>
+            del_flag = 0
+            <if test="supplier.name != null and supplier.name != ''">
+                and name like concat('%',#{supplier.name},'%')
+            </if>
+            <if test="supplier.createBy != null and supplier.createBy != ''">
+                and create_by = #{supplier.createBy}
+            </if>
+        </where>
+        order by create_time desc
+    </select>
 </mapper>

@@ -78,7 +78,7 @@ public class CmInventoryProductCategoryController extends JeecgController<CmInve
            // 使用 eq 防止模糊查询
            queryWrapper.eq(CmInventoryProductCategory::getParentId, parentId);
            queryWrapper.orderByAsc(CmInventoryProductCategory::getSort);
-           Page<CmInventoryProductCategory> page = new Page<CmInventoryProductCategory>(pageNo, pageSize);
+           Page<CmInventoryProductCategory> page = new Page<>(pageNo, pageSize);
            IPage<CmInventoryProductCategory> pageList = cmInventoryProductCategoryService.page(page, queryWrapper);
            return Result.OK(pageList);
        }

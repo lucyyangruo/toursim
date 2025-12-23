@@ -11,10 +11,13 @@ import javax.servlet.http.HttpServletRequest;
 import javax.servlet.http.HttpServletResponse;
 
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
+import org.apache.shiro.SecurityUtils;
 import org.jeecg.common.api.vo.Result;
 import org.jeecg.common.constant.CommonConstant;
 import org.jeecg.common.system.query.QueryGenerator;
+import org.jeecg.common.system.vo.LoginUser;
 import org.jeecg.common.util.oConvertUtils;
+import org.jeecg.inventory.annotation.DataIsolation;
 import org.jeecg.inventory.entity.CmInventoryDeviceType;
 import org.jeecg.inventory.service.ICmInventoryDeviceTypeService;
 
@@ -66,6 +69,7 @@ public class CmInventoryDeviceTypeController extends JeecgController<CmInventory
 	//@AutoLog(value = "cm_inventory_device_type-分页列表查询")
 	@ApiOperation(value="cm_inventory_device_type-分页列表查询", notes="cm_inventory_device_type-分页列表查询")
 	@GetMapping(value = "/list")
+	@DataIsolation
 	public Result<IPage<CmInventoryDeviceType>> queryPageList(CmInventoryDeviceType cmInventoryDeviceType,
 								   @RequestParam(name="pageNo", defaultValue="1") Integer pageNo,
 								   @RequestParam(name="pageSize", defaultValue="10") Integer pageSize,
@@ -87,8 +91,9 @@ public class CmInventoryDeviceTypeController extends JeecgController<CmInventory
 	@RequiresPermissions("inventory:cm_inventory_device_type:add")
 	@PostMapping(value = "/add")
 	public Result<String> add(@RequestBody CmInventoryDeviceType cmInventoryDeviceType) {
-		cmInventoryDeviceTypeService.save(cmInventoryDeviceType);
-		return Result.OK("添加成功！");
+		// cmInventoryDeviceTypeService.save(cmInventoryDeviceType);
+		return cmInventoryDeviceTypeService.add(cmInventoryDeviceType);
+		// return Result.OK("添加成功！");
 	}
 
 	/**
@@ -102,8 +107,8 @@ public class CmInventoryDeviceTypeController extends JeecgController<CmInventory
 	@RequiresPermissions("inventory:cm_inventory_device_type:edit")
 	@RequestMapping(value = "/edit", method = {RequestMethod.PUT,RequestMethod.POST})
 	public Result<String> edit(@RequestBody CmInventoryDeviceType cmInventoryDeviceType) {
-		cmInventoryDeviceTypeService.updateById(cmInventoryDeviceType);
-		return Result.OK("编辑成功!");
+		return cmInventoryDeviceTypeService.update(cmInventoryDeviceType);
+		// return Result.OK("编辑成功!");
 	}
 
 	/**
@@ -178,16 +183,21 @@ public class CmInventoryDeviceTypeController extends JeecgController<CmInventory
         return super.importExcel(request, response, CmInventoryDeviceType.class);
     }
 
-	@GetMapping("/queryDeviceTypeList")
-	public Result<?> queryDeviceTypeList(){
-		List<CmInventoryDeviceType> y = cmInventoryDeviceTypeService.list(new QueryWrapper<CmInventoryDeviceType>().lambda().eq(CmInventoryDeviceType::getEnable, "Y"));
-		return Result.ok(y);
-	}
-
 	 /**
 	  * 下拉选项列表
 	  */
-	 @GetMapping("/getDeviceTypeSelectList")
+	@GetMapping("/queryDeviceTypeList")
+	public Result<?> queryDeviceTypeList(){
+		List<CmInventoryDeviceType> y = cmInventoryDeviceTypeService.list(
+				new QueryWrapper<CmInventoryDeviceType>().lambda()
+						.eq(CmInventoryDeviceType::getEnable, "Y")
+						.eq(CmInventoryDeviceType::getCreateBy, ((LoginUser) SecurityUtils.getSubject().getPrincipal()).getUsername())
+		);
+		return Result.ok(y);
+	}
+
+
+	 /*@GetMapping("/getDeviceTypeSelectList")
 	 public Result<?> getDeviceTypeSelectList(){
 		 LambdaQueryWrapper<CmInventoryDeviceType> wrapper = new QueryWrapper<CmInventoryDeviceType>()
 				 .lambda()
@@ -195,6 +205,6 @@ public class CmInventoryDeviceTypeController extends JeecgController<CmInventory
 				 .eq(CmInventoryDeviceType::getDelFlag, CommonConstant.DEL_FLAG_0);
 		 List<CmInventoryDeviceType> y = cmInventoryDeviceTypeService.list(wrapper);
 		 return Result.ok(y);
-	 }
+	 }*/
 
 }

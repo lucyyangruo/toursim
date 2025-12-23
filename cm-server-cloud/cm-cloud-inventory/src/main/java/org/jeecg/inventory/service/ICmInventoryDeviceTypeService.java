@@ -2,6 +2,7 @@ package org.jeecg.inventory.service;
 
 import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
+import org.jeecg.common.api.vo.Result;
 import org.jeecg.inventory.entity.CmInventoryDeviceType;
 import com.baomidou.mybatisplus.extension.service.IService;
 
@@ -17,4 +18,8 @@ public interface ICmInventoryDeviceTypeService extends IService<CmInventoryDevic
      * 设备类型列表
      */
     IPage<CmInventoryDeviceType> getPage(Page<CmInventoryDeviceType> page, CmInventoryDeviceType cmInventoryDeviceType);
+
+    Result<String> add(CmInventoryDeviceType cmInventoryDeviceType);
+
+    Result<String> update(CmInventoryDeviceType cmInventoryDeviceType);
 }

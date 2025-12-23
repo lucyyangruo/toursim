@@ -12,6 +12,10 @@
             <if test="device.classification != null and device.classification != ''">
                 and classification = #{device.classification}
             </if>
+            <if test="device.createBy != null and device.createBy != ''">
+                and create_by = #{device.createBy}
+            </if>
         </where>
+        order by create_time desc
     </select>
 </mapper>

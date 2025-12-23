@@ -2,6 +2,8 @@ package org.jeecg.inventory.mapper;
 
 import java.util.List;
 
+import com.baomidou.mybatisplus.core.metadata.IPage;
+import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import org.apache.ibatis.annotations.Param;
 import org.jeecg.inventory.entity.CmInventoryProcurementPlan;
 import com.baomidou.mybatisplus.core.mapper.BaseMapper;
@@ -14,4 +16,8 @@ import com.baomidou.mybatisplus.core.mapper.BaseMapper;
  */
 public interface CmInventoryProcurementPlanMapper extends BaseMapper<CmInventoryProcurementPlan> {
 
+    IPage<CmInventoryProcurementPlan> getPage(
+            @Param("page") Page<CmInventoryProcurementPlan> page,
+            @Param("plan") CmInventoryProcurementPlan cmInventoryProcurementPlan
+    );
 }

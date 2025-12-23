@@ -6,9 +6,13 @@
         select * from cm_inventory_device_type
         <where>
             del_flag = 0
-                 <if test="type.type != null and type.type != ''">
-                     and type like concat('%',#{type},'%')
-                 </if>
+            <if test="deviceType.type != null and deviceType.type != ''">
+                and type like concat('%',#{deviceType.type},'%')
+            </if>
+            <if test="deviceType.createBy != null and deviceType.createBy != ''">
+                and create_by = #{deviceType.createBy}
+            </if>
         </where>
+        order by create_time desc
     </select>
 </mapper>

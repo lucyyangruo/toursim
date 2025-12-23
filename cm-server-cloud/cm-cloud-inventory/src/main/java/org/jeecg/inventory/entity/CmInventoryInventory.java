@@ -39,12 +39,12 @@ public class CmInventoryInventory implements Serializable {
 	/**商品ID*/
 	@Excel(name = "商品ID", width = 15)
     @ApiModelProperty(value = "商品ID")
-    @Dict(dictTable = "cm_inventory_product_archive", dicText = "product_name", dicCode = "id", ds = "slave")
+//    @Dict(dictTable = "cm_inventory_product_archive", dicText = "product_name", dicCode = "id", ds = "slave")
     private java.lang.String productId;
 	/**仓库id*/
 	@Excel(name = "仓库id", width = 15)
     @ApiModelProperty(value = "仓库id")
-    @Dict(dictTable = "cm_inventory_warehouse", dicText = "warehouse_name", dicCode = "id", ds = "slave")
+//    @Dict(dictTable = "cm_inventory_warehouse", dicText = "warehouse_name", dicCode = "id", ds = "slave")
     private java.lang.String warehouseId;
     /**订单id*/
     @Excel(name = "订单id", width = 15)

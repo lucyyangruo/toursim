@@ -2,6 +2,7 @@ package org.jeecg.inventory.service;
 
 import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
+import org.jeecg.common.api.vo.Result;
 import org.jeecg.inventory.entity.CmInventoryProductArchive;
 import com.baomidou.mybatisplus.extension.service.IService;
 import org.jeecg.inventory.params.CmInventoryProductArchiveParam;
@@ -18,4 +19,8 @@ public interface ICmInventoryProductArchiveService extends IService<CmInventoryP
      * 获取列表
      */
     IPage<CmInventoryProductArchiveParam> getPage(Page<CmInventoryProductArchive> page, CmInventoryProductArchive cmInventoryProductArchive);
+
+    Result<String> add(CmInventoryProductArchive cmInventoryProductArchive);
+
+    Result<String> update(CmInventoryProductArchive cmInventoryProductArchive);
 }

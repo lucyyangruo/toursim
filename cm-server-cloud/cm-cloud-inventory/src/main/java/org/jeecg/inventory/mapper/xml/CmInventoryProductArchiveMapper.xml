@@ -4,16 +4,23 @@
 
     <select id="getPage" resultType="org.jeecg.inventory.params.CmInventoryProductArchiveParam">
         select l.*, c.name categoryName from cm_inventory_product_archive l
-            left join cm_inventory_product_category c on c.id = l.category_id
+        left join cm_inventory_product_category c on c.id = l.category_id
         <where>
             l.del_flag = 0
+            <if test="archive.id != null and archive.id != ''">
+                and l.id = #{archive.id}
+            </if>
             <if test="archive.categoryId != null and archive.categoryId != ''">
                 and c.parent_ids like concat('%',#{archive.categoryId},'%')
             </if>
             <if test="archive.productName != null and archive.productName != ''">
                 and l.product_name like concat('%',#{archive.productName},'%')
             </if>
+            <if test="archive.createBy != null and archive.createBy != ''">
+                and create_by = #{archive.createBy}
+            </if>
         </where>
+        order by l.create_time desc
     </select>
 
 </mapper>

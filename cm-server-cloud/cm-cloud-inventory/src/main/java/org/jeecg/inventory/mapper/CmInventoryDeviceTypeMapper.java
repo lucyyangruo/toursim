@@ -19,5 +19,5 @@ public interface CmInventoryDeviceTypeMapper extends BaseMapper<CmInventoryDevic
     /**
      * 设备类型列表
      */
-    IPage<CmInventoryDeviceType> getPage(@Param("page") Page<CmInventoryDeviceType> page, @Param("type") CmInventoryDeviceType cmInventoryDeviceType);
+    IPage<CmInventoryDeviceType> getPage(@Param("page") Page<CmInventoryDeviceType> page, @Param("deviceType") CmInventoryDeviceType cmInventoryDeviceType);
 }

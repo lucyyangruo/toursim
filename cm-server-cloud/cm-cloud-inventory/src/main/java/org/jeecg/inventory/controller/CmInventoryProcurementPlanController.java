@@ -14,6 +14,7 @@ import javax.servlet.http.HttpServletResponse;
 import org.jeecg.common.api.vo.Result;
 import org.jeecg.common.system.query.QueryGenerator;
 import org.jeecg.common.util.oConvertUtils;
+import org.jeecg.inventory.annotation.DataIsolation;
 import org.jeecg.inventory.entity.CmInventoryProcurementPlan;
 import org.jeecg.inventory.service.ICmInventoryProcurementPlanService;
 
@@ -52,7 +53,7 @@ import org.apache.shiro.authz.annotation.RequiresPermissions;
 public class CmInventoryProcurementPlanController extends JeecgController<CmInventoryProcurementPlan, ICmInventoryProcurementPlanService> {
 	@Autowired
 	private ICmInventoryProcurementPlanService cmInventoryProcurementPlanService;
-	
+
 	/**
 	 * 分页列表查询
 	 *
@@ -65,16 +66,17 @@ public class CmInventoryProcurementPlanController extends JeecgController<CmInve
 	//@AutoLog(value = "cm_inventory_procurement_plan-分页列表查询")
 	@ApiOperation(value="cm_inventory_procurement_plan-分页列表查询", notes="cm_inventory_procurement_plan-分页列表查询")
 	@GetMapping(value = "/list")
+	@DataIsolation
 	public Result<IPage<CmInventoryProcurementPlan>> queryPageList(CmInventoryProcurementPlan cmInventoryProcurementPlan,
 								   @RequestParam(name="pageNo", defaultValue="1") Integer pageNo,
 								   @RequestParam(name="pageSize", defaultValue="10") Integer pageSize,
 								   HttpServletRequest req) {
-		QueryWrapper<CmInventoryProcurementPlan> queryWrapper = QueryGenerator.initQueryWrapper(cmInventoryProcurementPlan, req.getParameterMap());
-		Page<CmInventoryProcurementPlan> page = new Page<CmInventoryProcurementPlan>(pageNo, pageSize);
-		IPage<CmInventoryProcurementPlan> pageList = cmInventoryProcurementPlanService.page(page, queryWrapper);
+		// QueryWrapper<CmInventoryProcurementPlan> queryWrapper = QueryGenerator.initQueryWrapper(cmInventoryProcurementPlan, req.getParameterMap());
+		Page<CmInventoryProcurementPlan> page = new Page<>(pageNo, pageSize);
+		IPage<CmInventoryProcurementPlan> pageList = cmInventoryProcurementPlanService.getPage(page, cmInventoryProcurementPlan);
 		return Result.OK(pageList);
 	}
-	
+
 	/**
 	 *   添加
 	 *
@@ -86,10 +88,9 @@ public class CmInventoryProcurementPlanController extends JeecgController<CmInve
 	@RequiresPermissions("inventory:cm_inventory_procurement_plan:add")
 	@PostMapping(value = "/add")
 	public Result<String> add(@RequestBody CmInventoryProcurementPlan cmInventoryProcurementPlan) {
-		cmInventoryProcurementPlanService.save(cmInventoryProcurementPlan);
-		return Result.OK("添加成功！");
+		return cmInventoryProcurementPlanService.add(cmInventoryProcurementPlan);
 	}
-	
+
 	/**
 	 *  编辑
 	 *
@@ -101,10 +102,11 @@ public class CmInventoryProcurementPlanController extends JeecgController<CmInve
 	@RequiresPermissions("inventory:cm_inventory_procurement_plan:edit")
 	@RequestMapping(value = "/edit", method = {RequestMethod.PUT,RequestMethod.POST})
 	public Result<String> edit(@RequestBody CmInventoryProcurementPlan cmInventoryProcurementPlan) {
-		cmInventoryProcurementPlanService.updateById(cmInventoryProcurementPlan);
-		return Result.OK("编辑成功!");
+		// cmInventoryProcurementPlanService.updateById(cmInventoryProcurementPlan);
+		return cmInventoryProcurementPlanService.update(cmInventoryProcurementPlan);
+		// return Result.OK("编辑成功!");
 	}
-	
+
 	/**
 	 *   通过id删除
 	 *
@@ -119,7 +121,7 @@ public class CmInventoryProcurementPlanController extends JeecgController<CmInve
 		cmInventoryProcurementPlanService.delete(id);
 		return Result.OK("删除成功!");
 	}
-	
+
 	/**
 	 *  批量删除
 	 *
@@ -134,7 +136,7 @@ public class CmInventoryProcurementPlanController extends JeecgController<CmInve
 		this.cmInventoryProcurementPlanService.removeByIds(Arrays.asList(ids.split(",")));
 		return Result.OK("批量删除成功!");
 	}
-	
+
 	/**
 	 * 通过id查询
 	 *

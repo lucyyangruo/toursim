@@ -4,7 +4,18 @@
 
     <select id="getPage" resultType="org.jeecg.inventory.params.CmInventoryInventoryParam">
         SELECT
-            ii.*,
+            ii.id,
+            ii.product_id,
+            ii.warehouse_id,
+            ii.order_id,
+            IFNULL(SUM(ii.quantity), 0) AS quantity,
+            ii.location,
+            ii.remark,
+            ii.create_by,
+            ii.create_time,
+            ii.update_by,
+            ii.update_time,
+            ii.del_flag,
             iw.warehouse_name warehouseName,
             pa.product_name productName,
             io.order_code orderCode,
@@ -17,18 +28,19 @@
         <where>
             ii.del_flag = 0
             <if test="inventory.warehouseName != null and inventory.warehouseName != ''">
-                iw.warehouse_name like concat('%',#{inventory.warehouseName},'%')
+                and iw.warehouse_name like concat('%',#{inventory.warehouseName},'%')
             </if>
             <if test="inventory.productName != null and inventory.productName != ''">
-                pa.product_name like concat('%',#{inventory.productName},'%')
+                and pa.product_name like concat('%',#{inventory.productName},'%')
             </if>
             <if test="inventory.orderCode != null and inventory.orderCode != ''">
-                io.order_code like concat('%',#{inventory.orderCode},'%')
+                and io.order_code like concat('%',#{inventory.orderCode},'%')
             </if>
             <if test="inventory.orderName != null and inventory.orderName != ''">
-                io.order_name like concat('%',#{inventory.orderName},'%')
+                and io.order_name like concat('%',#{inventory.orderName},'%')
             </if>
         </where>
+        GROUP BY ii.product_id
     </select>
 
 </mapper>

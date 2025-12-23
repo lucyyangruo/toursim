@@ -53,7 +53,7 @@ public class CmInventoryInventoryParam implements Serializable {
     private String remark;
 	/**创建人ID*/
     @ApiModelProperty(value = "创建人ID")
-    private String createId;
+    private String createBy;
 	/**创建时间*/
     @ApiModelProperty(value = "创建时间")
     private String createTime;

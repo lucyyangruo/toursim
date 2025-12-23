@@ -86,8 +86,8 @@ public class CmInventoryProductArchiveController extends JeecgController<CmInven
 	@RequiresPermissions("inventory:cm_inventory_product_archive:add")
 	@PostMapping(value = "/add")
 	public Result<String> add(@RequestBody CmInventoryProductArchive cmInventoryProductArchive) {
-		cmInventoryProductArchiveService.save(cmInventoryProductArchive);
-		return Result.OK("添加成功！");
+		return cmInventoryProductArchiveService.add(cmInventoryProductArchive);
+		// return Result.OK("添加成功！");
 	}
 
 	/**
@@ -101,8 +101,8 @@ public class CmInventoryProductArchiveController extends JeecgController<CmInven
 	@RequiresPermissions("inventory:cm_inventory_product_archive:edit")
 	@RequestMapping(value = "/edit", method = {RequestMethod.PUT,RequestMethod.POST})
 	public Result<String> edit(@RequestBody CmInventoryProductArchive cmInventoryProductArchive) {
-		cmInventoryProductArchiveService.updateById(cmInventoryProductArchive);
-		return Result.OK("编辑成功!");
+		return cmInventoryProductArchiveService.update(cmInventoryProductArchive);
+		// return Result.OK("编辑成功!");
 	}
 
 	/**

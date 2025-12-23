@@ -12,6 +12,7 @@ import javax.servlet.http.HttpServletResponse;
 import org.jeecg.common.api.vo.Result;
 import org.jeecg.common.system.query.QueryGenerator;
 import org.jeecg.common.util.oConvertUtils;
+import org.jeecg.inventory.annotation.DataIsolation;
 import org.jeecg.inventory.entity.CmInventoryDevice;
 import org.jeecg.inventory.service.ICmInventoryDeviceService;
 
@@ -63,6 +64,7 @@ public class CmInventoryDeviceController extends JeecgController<CmInventoryDevi
 	//@AutoLog(value = "cm_inventory_device-分页列表查询")
 	@ApiOperation(value="cm_inventory_device-分页列表查询", notes="cm_inventory_device-分页列表查询")
 	@GetMapping(value = "/list")
+	@DataIsolation
 	public Result<IPage<CmInventoryDevice>> queryPageList(CmInventoryDevice cmInventoryDevice,
 								   @RequestParam(name="pageNo", defaultValue="1") Integer pageNo,
 								   @RequestParam(name="pageSize", defaultValue="10") Integer pageSize,
@@ -84,8 +86,8 @@ public class CmInventoryDeviceController extends JeecgController<CmInventoryDevi
 	@RequiresPermissions("inventory:cm_inventory_device:add")
 	@PostMapping(value = "/add")
 	public Result<String> add(@RequestBody CmInventoryDevice cmInventoryDevice) {
-		cmInventoryDeviceService.save(cmInventoryDevice);
-		return Result.OK("添加成功！");
+		return cmInventoryDeviceService.add(cmInventoryDevice);
+		// return Result.OK("添加成功！");
 	}
 
 	/**
@@ -99,8 +101,8 @@ public class CmInventoryDeviceController extends JeecgController<CmInventoryDevi
 	@RequiresPermissions("inventory:cm_inventory_device:edit")
 	@RequestMapping(value = "/edit", method = {RequestMethod.PUT,RequestMethod.POST})
 	public Result<String> edit(@RequestBody CmInventoryDevice cmInventoryDevice) {
-		cmInventoryDeviceService.updateById(cmInventoryDevice);
-		return Result.OK("编辑成功!");
+		return cmInventoryDeviceService.update(cmInventoryDevice);
+		// return Result.OK("编辑成功!");
 	}
 
 	/**
