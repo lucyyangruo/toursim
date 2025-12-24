@@ -55,9 +55,9 @@ public class MuseumController {
     @RequestMapping("/add/reserve")
     public Result addReserve(@RequestBody MuseumReserveParam param) {
         if (param.getFilePath() != null && !param.getFilePath().isEmpty()) {
-            museumService.addReserve(param);
-        }else{
             museumService.addGroupReserve(param);
+        }else{
+            museumService.addReserve(param);
         }
         return Result.ok();
     }
