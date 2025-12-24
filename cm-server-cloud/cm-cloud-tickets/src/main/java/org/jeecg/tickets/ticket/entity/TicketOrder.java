@@ -16,6 +16,7 @@ public class TicketOrder {
     String ticketCode;
     String ticketName;
     Date verificationDate;
+    Date purchaseTime;
     Integer price;
     Integer orderStatus;
     String scenicId;

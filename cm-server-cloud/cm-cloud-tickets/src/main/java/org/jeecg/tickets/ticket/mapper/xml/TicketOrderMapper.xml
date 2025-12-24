@@ -59,9 +59,144 @@
                 now()
             </if>
 
-            ,str_to_date(left(trace_code,8) ,'%Y%m%d')) and ticket_code in (
+            ,str_to_date(left(trace_code,8) ,'%Y%m%d')) and ( ticket_code in ( select union_code from union_ticket_rel where target_code in (
         SELECT ticket_code FROM scenic_user_rel rel,cm_ticket_scenic_ticket st where st.scenic_id = rel.scenic_id and user_id = #{userId})
+        union
+        SELECT ticket_code FROM scenic_user_rel rel,cm_ticket_scenic_ticket st where st.scenic_id = rel.scenic_id and user_id = #{userId}) )
         group by ticket_code,ticket_name,date ) t;
+    </select>
+    <select id="countSaleDays" resultType="map">
+        SELECT CASE WHEN ticket_code = 'S1d9575fc0ed7462faf354f10fe438fa8'  THEN  total /1000
+        WHEN ticket_code = 'S28f1090d139f48509380584efea4720f' THEN TOTAL/500
+        ELSE total / 1500
+        END  as number ,ticket_name,date FROM (select SUM(price) as total,ticket_code,ticket_name,str_to_date(left(trace_code,8) ,'%Y%m%d') date
+        from cm_ticket_order
+        where ORDER_STATUS = 1 and 7 > datediff(
+        <if test="date != null">
+            #{date}
+        </if>
+        <if test="date == null">
+            now()
+        </if>
+
+        ,str_to_date(left(trace_code,8) ,'%Y%m%d'))
+        and  datediff(
+        <if test="date != null">
+            #{date}
+        </if>
+        <if test="date == null">
+            now()
+        </if>
+
+        ,str_to_date(left(trace_code,8) ,'%Y%m%d')) >= 0
+        group by ticket_code,ticket_name,date ) t;
+    </select>
+    <select id="countSale" resultType="map">
+        SELECT CASE WHEN ticket_code = 'S1d9575fc0ed7462faf354f10fe438fa8'  THEN  total /1000
+        WHEN ticket_code = 'S28f1090d139f48509380584efea4720f' THEN TOTAL/500
+        ELSE total / 1500
+        END  as number ,ticket_name as ticketName,date FROM (select SUM(price) as total,ticket_code,ticket_name,str_to_date(left(trace_code,8) ,'%Y%m%d') date
+        from cm_ticket_order
+        where ORDER_STATUS = 1 and left(trace_code,8) = date_format(
+        <if test="date != null">
+            #{date}
+        </if>
+        <if test="date == null">
+            now()
+        </if>
+
+        ,'%Y%m%d')
+        group by ticket_code,ticket_name,date ) t;
+    </select>
+    <select id="countSaleDetails" resultType="map">
+        SELECT  CONVERT(CASE WHEN ticket_code = 'S1d9575fc0ed7462faf354f10fe438fa8'  THEN  total /1000
+        WHEN ticket_code = 'S28f1090d139f48509380584efea4720f' THEN TOTAL/500
+        ELSE total / 1500
+        END,UNSIGNED ) as number ,total/100 as totalPrice,ticket_name as ticketName FROM (select SUM(price) as total,ticket_code,ticket_name,str_to_date(left(trace_code,8) ,'%Y%m%d') date
+        from cm_ticket_order
+        <where>
+            ORDER_STATUS = 1
+        <if test="beginDate != null">
+           AND  str_to_date(left(trace_code,14) ,'%Y%m%d%H%i%S') > #{beginDate}
+        </if>
+            <if test="endDate != null">
+                AND #{endDate} > str_to_date(left(trace_code,14) ,'%Y%m%d%H%i%S')
+            </if>
+        </where>
+        group by ticket_code,ticket_name ) t;
+    </select>
+
+
+    <select id="adminPage" resultType="org.jeecg.tickets.ticket.entity.TicketOrder">
+        SELECT ORDER_CODE as orderCode, USER_ID userId,
+        TICKET_CODE as ticketCode,
+        ticket_name as ticketName,
+        VERIFICATION_DATE as verificationDate,
+        PRICE as price,
+        ticket_category as TicketCategory,
+        identity_code as identityCode,  trace_code as traceCode,str_to_date(left(trace_code,14) ,'%Y%m%d%H%i%S') as purchaseTime
+               ,order_status as orderStatus FROM cm_ticket_order
+
+        <where>
+            and left(trace_code,8) = date_format(
+            <if test="date != null">
+                #{date}
+            </if>
+            ,'%Y%m%d')
+        </where>
+        LIMIT #{offset},#{pageSize}
+    </select>
+    <select id="adminCount" resultType="Integer">
+        SELECT COUNT(*) FROM cm_ticket_order
+        <where>
+            and left(trace_code,8) = date_format(
+            <if test="date != null">
+                #{date}
+            </if>
+            ,'%Y%m%d')
+        </where>
+    </select>
+
+    <select id="countSpotSale" resultType="map">
+        SELECT sum(number) as number,sum(totalPrice) as price from ( SELECT CASE WHEN ticket_code = 'S1d9575fc0ed7462faf354f10fe438fa8'  THEN  total /1000
+        WHEN ticket_code = 'S28f1090d139f48509380584efea4720f' THEN TOTAL/500
+        ELSE
+        <if test="scenicId == null or scenicId == ''">
+            total/750
+        </if>
+        <if test="scenicId != null and scenicId != ''">
+            total/1500
+        </if>
+        END  as number ,
+        CASE WHEN ticket_code = 'S1d9575fc0ed7462faf354f10fe438fa8'  THEN  total /100
+        WHEN ticket_code = 'S28f1090d139f48509380584efea4720f' THEN TOTAL/100
+        ELSE
+        <if test="scenicId == null or scenicId == ''">
+            total/100
+        </if>
+        <if test="scenicId ==  '1988521017515040769'">
+            total * 10/1500
+        </if>
+        <if test="scenicId ==  '1990661174872539138'">
+            total * 5/1500
+        </if>
+        END
+            as totalPrice ,ticket_name FROM (select SUM(price) as total,ticket_code,ticket_name
+        from cm_ticket_order
+        where ORDER_STATUS = 1
+        <if test="beginDate != null">
+            AND  str_to_date(left(trace_code,14) ,'%Y%m%d%H%i%S') > #{beginDate}
+        </if>
+        <if test="endDate != null">
+            AND #{endDate} > str_to_date(left(trace_code,14) ,'%Y%m%d%H%i%S')
+        </if>
+        <if test="scenicId != null and scenicId != ''">
+            and ( ticket_code in ( select union_code from union_ticket_rel where target_code in (
+            SELECT ticket_code FROM cm_ticket_scenic_ticket where  scenic_id = #{scenicId} )
+            union
+            SELECT ticket_code FROM cm_ticket_scenic_ticket where scenic_id = #{scenicId} ))
+        </if>
+        group by ticket_code,ticket_name ) t) tt
     </select>
 
 </mapper>

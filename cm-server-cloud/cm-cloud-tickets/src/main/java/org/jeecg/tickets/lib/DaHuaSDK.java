@@ -3,16 +3,15 @@ package org.jeecg.tickets.lib;
 import com.netsdk.demo.module.LoginModule;
 import com.netsdk.lib.NetSDKLib;
 import com.netsdk.lib.ToolKits;
-import com.netsdk.lib.structure.NET_ACCESS_USER_INFO_EX2;
 import com.sun.jna.Memory;
 import lombok.extern.slf4j.Slf4j;
 import org.jeecg.common.constant.SymbolConstant;
-import org.jeecg.common.shop.api.IShopBaseAPI;
 import org.jeecg.common.util.SpringContextUtils;
 import org.jeecg.tickets.ticket.entity.CmDhUserWriteOff;
 import org.jeecg.tickets.ticket.entity.TicketItem;
 import org.jeecg.tickets.ticket.entity.USER_INFO;
 import org.jeecg.tickets.ticket.mapper.CmDhUserWriteOffMapper;
+import org.jeecg.tickets.utils.DHLoginManager;
 import org.jeecg.tickets.utils.DHUtils;
 import org.jeecg.tickets.view.DHProperties;
 
@@ -27,7 +26,6 @@ import java.time.ZoneId;
 import java.time.format.DateTimeFormatter;
 import java.util.*;
 
-import static com.netsdk.demo.module.LoginModule.m_hLoginHandle;
 import static com.netsdk.demo.module.LoginModule.netsdk;
 import static com.netsdk.lib.enumeration.ENUMERROR.getErrorCode;
 
@@ -42,56 +40,45 @@ public class DaHuaSDK {
 
     /**
      * 添加用户
+     *
      * @param ticketItem
-     * @param properties
      * @return
      */
-    public static String sendTicket(TicketItem ticketItem, DHProperties properties) {
-        HashMap<String,Object> map = new HashMap<>();
-        LoginModule.init(DHUtils.getDefaultDisConnect(),DHUtils.getDefaultHaveReConnect());
-        Boolean b = LoginModule.login(properties.getIp(), properties.getPort(), properties.getUser(), properties.getPass());
-        log.info("大华登录: {}",b);
-        map.put("flag",b);
-        NetSDKLib.LLong lFindHandle = null;
-        if (b){
-            DHUtils.resetSecret();
-            List<USER_INFO> userInfos = new ArrayList<>();
-            String[] identityCodeList = ticketItem.getIdentityCode().split(SymbolConstant.COMMA);
-            log.info("大华开始添加用户: {}",identityCodeList);
-            if (identityCodeList.length > 0){
-                for (String identityCode : identityCodeList) {
-                    USER_INFO userInfo = new USER_INFO();
-                    userInfo.setUser(identityCode,"T_"+ticketItem.getUserId(),identityCode);
-                    userInfos.add(userInfo);
-                }
+    public static String sendTicket(TicketItem ticketItem,Integer port) {
+        HashMap<String, Object> map = new HashMap<>();
+        List<USER_INFO> userInfos = new ArrayList<>();
+        String[] identityCodeList = ticketItem.getIdentityCode().split(SymbolConstant.COMMA);
+        log.info("大华开始添加用户: {}", identityCodeList);
+        if (identityCodeList.length > 0) {
+            for (String identityCode : identityCodeList) {
+                USER_INFO userInfo = new USER_INFO();
+                userInfo.setUser(identityCode, "T_" + ticketItem.getUserId(), identityCode);
+                userInfos.add(userInfo);
             }
-            DHUtils.addUser(userInfos);
-            try {
-                DHUtils.addCard(userInfos,ticketItem.getVerificationCode());
-            }catch (Exception e){
-
-            }
-
-            LoginModule.logout();
-            log.info("大华结束添加用户");
         }
+        DHUtils.addUser(userInfos,port);
+        try {
+            DHUtils.addCard(userInfos, ticketItem.getVerificationCode(),port);
+        } catch (Exception e) {
+
+        }
+        log.info("大华结束添加用户");
         return "";
     }
-
 
     /**
      * 不按时间或卡号查询刷卡记录
      * 由于1202B-D性能问题, 不能按卡号或者时间条件过滤查询数据
      */
-    public static void queryAllRecord() {
-        final NetSDKLib.FIND_RECORD_ACCESSCTLCARDREC_CONDITION_EX  queryCondition = new NetSDKLib.FIND_RECORD_ACCESSCTLCARDREC_CONDITION_EX();
-        queryAccessRecord(queryCondition);
+    public static void queryAllRecord(Integer port) {
+        final NetSDKLib.FIND_RECORD_ACCESSCTLCARDREC_CONDITION_EX queryCondition = new NetSDKLib.FIND_RECORD_ACCESSCTLCARDREC_CONDITION_EX();
+        queryAccessRecord(queryCondition,port);
     }
 
     /**
      * 查询门禁刷卡记录
      */
-    public static void queryAccessRecord(NetSDKLib.FIND_RECORD_ACCESSCTLCARDREC_CONDITION_EX queryCondition) {
+    public static void queryAccessRecord(NetSDKLib.FIND_RECORD_ACCESSCTLCARDREC_CONDITION_EX queryCondition,Integer port) {
 
         /// 1202B-D 不支持该功能
         // System.out.println("Total Record Count: " + getTotalRecordCount(findRecordOut.lFindeHandle));
@@ -99,19 +86,19 @@ public class DaHuaSDK {
         final int nRecordCount = 10;  // 每次查询的最大个数, 1202B-D 最多支持10条
         ///门禁刷卡记录记录集信息
         NetSDKLib.NET_RECORDSET_ACCESS_CTL_CARDREC[] records = new NetSDKLib.NET_RECORDSET_ACCESS_CTL_CARDREC[nRecordCount];
-        for(int i = 0; i < nRecordCount; i++) {
+        for (int i = 0; i < nRecordCount; i++) {
             records[i] = new NetSDKLib.NET_RECORDSET_ACCESS_CTL_CARDREC();
         }
 
-        queryRecord(queryCondition, records);
+        queryRecord(queryCondition, records,port);
     }
 
     /**
      * 查询记录
      */
-    public static void queryRecord(NetSDKLib.SdkStructure queryCondition, NetSDKLib.SdkStructure[] records) {
+    public static void queryRecord(NetSDKLib.SdkStructure queryCondition, NetSDKLib.SdkStructure[] records,Integer port) {
 
-        if(!findRecord(queryCondition)) {
+        if (!findRecord(queryCondition,port)) {
             return;
         }
 
@@ -123,7 +110,7 @@ public class DaHuaSDK {
         findRecordClose();
     }
 
-    private static boolean findRecord(NetSDKLib.SdkStructure queryCondition) {
+    private static boolean findRecord(NetSDKLib.SdkStructure queryCondition,Integer port) {
         int emType = getRecordType(queryCondition);
         if (emType == NetSDKLib.EM_NET_RECORD_TYPE.NET_RECORD_UNKNOWN) {
             System.err.println("the input query condition SdkStructure [" + queryCondition.getClass() + "] invalid!");
@@ -141,7 +128,7 @@ public class DaHuaSDK {
         queryCondition.write();
         findRecordIn.write();
         findRecordOut.write();
-        if (!netsdk.CLIENT_FindRecord(m_hLoginHandle, findRecordIn, findRecordOut, 5000)) {
+        if (!netsdk.CLIENT_FindRecord(DHLoginManager.getLoginHandle(port), findRecordIn, findRecordOut, 5000)) {
             System.err.println("Find Record Failed." + getErrorCode());
             return false;
         }
@@ -161,15 +148,15 @@ public class DaHuaSDK {
 
             type = NetSDKLib.EM_NET_RECORD_TYPE.NET_RECORD_ACCESSCTLCARD;
 
-        }else if (object instanceof NetSDKLib.NET_RECORD_ACCESSQRCODE_INFO) {
+        } else if (object instanceof NetSDKLib.NET_RECORD_ACCESSQRCODE_INFO) {
 
             type = NetSDKLib.EM_NET_RECORD_TYPE.NET_RECORD_ACCESSQRCODE;
 
-        }else if (object instanceof NetSDKLib.NET_RECORDSET_ACCESS_CTL_PWD) {
+        } else if (object instanceof NetSDKLib.NET_RECORDSET_ACCESS_CTL_PWD) {
 
             type = NetSDKLib.EM_NET_RECORD_TYPE.NET_RECORD_ACCESSCTLPWD;
 
-        }else if (object instanceof NetSDKLib.NET_RECORDSET_ACCESS_CTL_CARDREC
+        } else if (object instanceof NetSDKLib.NET_RECORDSET_ACCESS_CTL_CARDREC
                 || object instanceof NetSDKLib.FIND_RECORD_ACCESSCTLCARDREC_CONDITION_EX) {
 
             type = NetSDKLib.EM_NET_RECORD_TYPE.NET_RECORD_ACCESSCTLCARDREC_EX;
@@ -201,9 +188,9 @@ public class DaHuaSDK {
 
         int nLoop = 0;  //循环的次数
         int recordIndex = 1;
-        while(true) {  //循环查询
+        while (true) {  //循环查询
 
-            if(!netsdk.CLIENT_FindNextRecord(findNextRecordIn, findNextRecordOut, 5000) )  {
+            if (!netsdk.CLIENT_FindNextRecord(findNextRecordIn, findNextRecordOut, 5000)) {
                 System.err.println("FindNextRecord Failed" + getErrorCode());
                 bRet = false;
                 break;
@@ -211,13 +198,13 @@ public class DaHuaSDK {
 
             /// 将 native 数据转为 java 数据
             ToolKits.GetPointerDataToStructArr(findNextRecordOut.pRecordList, records);
-            for(int i = 0; i < findNextRecordOut.nRetRecordNum; i++) {
+            for (int i = 0; i < findNextRecordOut.nRetRecordNum; i++) {
                 recordIndex = i + nLoop * nRecordCount;
-                System.out.println("----------------[" + recordIndex + "]----------------" );
+                System.out.println("----------------[" + recordIndex + "]----------------");
                 output(records[i]);
             }
 
-            if (findNextRecordOut.nRetRecordNum < nRecordCount)	{
+            if (findNextRecordOut.nRetRecordNum < nRecordCount) {
                 break;
             }
             nLoop++;
@@ -234,11 +221,11 @@ public class DaHuaSDK {
 
         if (record instanceof NetSDKLib.NET_RECORDSET_ACCESS_CTL_CARDREC) {
 
-            printRecord((NetSDKLib.NET_RECORDSET_ACCESS_CTL_CARDREC)record);
+            printRecord((NetSDKLib.NET_RECORDSET_ACCESS_CTL_CARDREC) record);
 
-        }else if(record instanceof NetSDKLib.NET_RECORDSET_ACCESS_CTL_CARD) {
+        } else if (record instanceof NetSDKLib.NET_RECORDSET_ACCESS_CTL_CARD) {
 
-            printRecord((NetSDKLib.NET_RECORDSET_ACCESS_CTL_CARD)record);
+            printRecord((NetSDKLib.NET_RECORDSET_ACCESS_CTL_CARD) record);
 
         }
     }
@@ -256,7 +243,7 @@ public class DaHuaSDK {
             System.out.println("项目名称:" + new String(record.szProjectName, "GBK").trim());
             System.out.println("施工单位全称:" + new String(record.szBuilderName, "GBK").trim());
             System.out.println("工种名称:" + new String(record.szWorkerTypeName, "GBK").trim());
-        }catch(UnsupportedEncodingException e) {
+        } catch (UnsupportedEncodingException e) {
             System.err.println("...UnsupportedEncodingException...");
         }
     }
@@ -282,7 +269,7 @@ public class DaHuaSDK {
                 if (userId != null && !userId.isEmpty()) {
                     CmDhUserWriteOffMapper writeOffMapper = SpringContextUtils.getBean(CmDhUserWriteOffMapper.class);
                     CmDhUserWriteOff userWriteOffInfo = writeOffMapper.selectById(userId);
-                    if (null == userWriteOffInfo){
+                    if (null == userWriteOffInfo) {
                         CmDhUserWriteOff cmDhUserWriteOff = new CmDhUserWriteOff();
                         cmDhUserWriteOff.setId(userId);
                         cmDhUserWriteOff.setIdentityCode(userId);
@@ -308,13 +295,13 @@ public class DaHuaSDK {
                 }
             }
 
-        }catch(UnsupportedEncodingException e) {
+        } catch (UnsupportedEncodingException e) {
             System.err.println("...UnsupportedEncodingException...");
         }
     }
 
     private static void findRecordClose() {
-        if  (!netsdk.CLIENT_FindRecordClose(lFindeHandle)) {
+        if (!netsdk.CLIENT_FindRecordClose(lFindeHandle)) {
             System.err.println("Find Record Failed." + getErrorCode());
         }
     }
@@ -323,8 +310,8 @@ public class DaHuaSDK {
      * 按时间查询刷卡记录
      * 由于1202B-D性能问题, 不能按卡号或者时间条件过滤查询数据
      */
-    public static void queryRecordByTime() {
-        final NetSDKLib.FIND_RECORD_ACCESSCTLCARDREC_CONDITION_EX  queryCondition = new NetSDKLib.FIND_RECORD_ACCESSCTLCARDREC_CONDITION_EX();
+    public static void queryRecordByTime(int port) {
+        final NetSDKLib.FIND_RECORD_ACCESSCTLCARDREC_CONDITION_EX queryCondition = new NetSDKLib.FIND_RECORD_ACCESSCTLCARDREC_CONDITION_EX();
         Calendar calendar = Calendar.getInstance();
         int year = calendar.get(Calendar.YEAR);
         int month = calendar.get(Calendar.MONTH) + 1;
@@ -333,7 +320,7 @@ public class DaHuaSDK {
         queryCondition.stStartTime.setTime(year, month, day, 00, 00, 00);
         queryCondition.stEndTime.setTime(year, month, day, 23, 59, 59);
 
-        queryAccessRecord(queryCondition);
+        queryAccessRecord(queryCondition,port);
     }
 
     /**
@@ -361,29 +348,20 @@ public class DaHuaSDK {
 
     /**
      * 删除用户
+     *
      * @param ticketItem
-     * @param test
      * @return
      */
-    public static void removeDhUser(TicketItem ticketItem, DHProperties test) {
-        HashMap<String,Object> map = new HashMap<>();
-        LoginModule.init(DHUtils.getDefaultDisConnect(),DHUtils.getDefaultHaveReConnect());
-        Boolean b = LoginModule.login(test.getIp(), test.getPort(), test.getUser(), test.getPass());
-        log.info("大华登录: {}",b);
-        map.put("flag",b);
-        if (b){
-            DHUtils.resetSecret();
-            log.info("大华开始删除用户");
-            // 分批处理，每批10个
-            String[] userIds = ticketItem.getUserId().split(SymbolConstant.COMMA);
-            for (int i = 0; i < userIds.length; i += 10) {
-                int endIndex = Math.min(i + 10, userIds.length);
-                String[] batchUserIds = Arrays.copyOfRange(userIds, i, endIndex);
-                log.info("第{}批用户ID: {}", (i/10 + 1), String.join(SymbolConstant.COMMA, batchUserIds));
-                DHUtils.deleteUser(String.join(SymbolConstant.COMMA, batchUserIds));
-            }
-            LoginModule.logout();
-            log.info("大华结束删除用户");
+    public static void removeDhUser(TicketItem ticketItem, Integer port) {
+        log.info("大华开始删除用户");
+        // 分批处理，每批10个
+        String[] userIds = ticketItem.getUserId().split(SymbolConstant.COMMA);
+        for (int i = 0; i < userIds.length; i += 10) {
+            int endIndex = Math.min(i + 10, userIds.length);
+            String[] batchUserIds = Arrays.copyOfRange(userIds, i, endIndex);
+            log.info("第{}批用户ID: {}", (i / 10 + 1), String.join(SymbolConstant.COMMA, batchUserIds));
+            DHUtils.deleteUser(String.join(SymbolConstant.COMMA, batchUserIds),port);
         }
+        log.info("大华结束删除用户");
     }
 }

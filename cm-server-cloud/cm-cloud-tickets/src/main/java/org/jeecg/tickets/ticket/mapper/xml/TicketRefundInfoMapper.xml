@@ -56,6 +56,9 @@
         <if test="ticketRefundInfo.refundAnswer != null">
             ,refund_answer = #{ticketRefundInfo.refundAnswer}
         </if>
+        <if test="ticketRefundInfo.refundAmount != null">
+            ,refund_amount = #{ticketRefundInfo.refundAmount}
+        </if>
         <where>
             order_code = #{ticketRefundInfo.orderCode}
         </where>

@@ -20,5 +20,17 @@ public interface TicketOrderMapper {
 
     Integer count(@Param("userId")  String userId);
 
+    List<TicketOrder> adminPage(@Param("date")Date date,@Param("offset") int offset, @Param("pageSize") Integer pageSize);
+
+    Integer adminCount(@Param("date")Date date);
+
     List<Map<String, Object>> countTicketNumber(@Param("date")Date date,@Param("userId")String userId);
+
+    List<Map<String, Object>> countSale(@Param("date")Date date);
+
+    List<Map<String, Object>> countSaleDays(@Param("date")Date date);
+
+    List<Map<String, Object>> countSaleDetails(@Param("beginDate") Date beginDate,@Param("endDate") Date endDate);
+
+    Map<String, Object> countSpotSale(String scenicId, Date beginDate, Date endDate);
 }

@@ -41,6 +41,7 @@ import org.springframework.web.bind.annotation.*;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
+import java.time.ZoneId;
 import java.time.format.DateTimeFormatter;
 import java.util.*;
 
@@ -459,10 +460,63 @@ public class TicketApi extends TicketsApi {
     @RequestMapping("/countTicketNumber")
     public Result countTicketNumber(@DateTimeFormat(pattern = "yyyy-MM-dd") Date date) {
         List<Map<String, Object>> mapList = ticketOrderService.countTicketNumber(date);
+        Map<String, List<Map<String, Object>>> result = new HashMap<>();
+        for (Map<String, Object> map : mapList) {
+            map.put("number", new BigDecimal(map.get("number").toString()).intValue());
+            String key = map.get("ticket_name").toString();
+            if (!result.containsKey(key)){
+                result.put(key, new ArrayList<>());
+            }
+            result.get(key).add(map);
+        }
 
-        return Result.ok(mapList);
+        for (List<Map<String, Object>> list: result.values()) {
+            zeroPadding(list,date);
+        }
+        return Result.ok(result);
     }
+    private void zeroPadding(List<Map<String, Object>> list, Date paramDate) {
+        if (list == null || list.isEmpty()) {
+            return;
+        }
+        LocalDate date = LocalDate.now();
+        LocalDate moveDate = LocalDate.now();
+        if (paramDate != null) {
+            date = paramDate.toInstant().atZone(ZoneId.systemDefault()).toLocalDate();
+            moveDate = paramDate.toInstant().atZone(ZoneId.systemDefault()).toLocalDate();
+        }
 
+
+        Set<String> set = new HashSet<>();
+        while (date.plusDays(-7).isBefore(moveDate)) {
+            set.add(moveDate.format(DateTimeFormatter.ofPattern("yyyy-MM-dd")));
+            moveDate = moveDate.plusDays(-1);
+
+        }
+        for (String key : set) {
+            boolean flag = true;
+            for (Map<String, Object> map : list) {
+                if (map.get("date").toString().equals(key)) {
+                    flag = false;
+                    break;
+                }
+            }
+            if (flag) {
+                Map<String, Object> map = new HashMap<>();
+                map.put("date", key);
+                map.put("number", 0);
+                map.put("ticket_name", list.get(0).get("ticket_name").toString());
+                list.add(map);
+            }
+        }
+    }
+    /**
+     * 统计销售情况
+     */
+    @RequestMapping("/count_spot_sale")
+    public Result countSpotSale(String scenicId,@DateTimeFormat(pattern = "yyyy-MM-dd") Date beginDate, @DateTimeFormat(pattern = "yyyy-MM-dd HH:mm:ss") Date endDate) {
+        return Result.ok(ticketOrderService.countSpotSale(scenicId,beginDate,endDate));
+    }
     /**
      * 退款申请
      */

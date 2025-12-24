@@ -25,6 +25,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import javax.annotation.Resource;
+import java.math.BigDecimal;
 import java.util.List;
 
 @Service
@@ -62,6 +63,7 @@ public class TicketRefundInfoService {
     @Transactional
     public void doRefund(TicketRefundInfo ticketRefundInfo) {
         String orderCode = ticketRefundInfo.getOrderCode();
+        Integer refundAmount = ticketRefundInfo.getRefundAmount();
         ticketRefundInfo = ticketRefundInfoMapper.getRefundInfo(orderCode);
         TicketOrder ticketOrder =  ticketOrderMapper.getOrderByCode(orderCode);
         if (ticketOrder == null) {
@@ -70,7 +72,9 @@ public class TicketRefundInfoService {
         if (!OrderStatus.APPLY_REFUND.code.equals(ticketOrder.getOrderStatus())) {
             throw new JeecgBootException("订单状态不符合退款要求");
         }
-
+        if ((refundAmount == null ||refundAmount == 0 ) && ticketRefundInfo.getRefundAmount() == 0) {
+            throw  new JeecgBootException("请手动指定退款金额");
+        }
         //TODO 接入退款
         if (ticketOrder.getTraceCode() == null){
             throw new JeecgBootException("订单流水异常");
@@ -79,12 +83,13 @@ public class TicketRefundInfoService {
         param.setReqTraceNum(orderCode+"_1");
         param.setOrgRespTraceNum(ticketOrder.getTraceCode());
 
-        param.setOrderAmount(ticketRefundInfo.getRefundAmount().longValue());
+        param.setOrderAmount(refundAmount == null?ticketRefundInfo.getRefundAmount().longValue():refundAmount);
         param.setRespUrl("https://ly.shuzhishehui.cn/ticket_server/api/refundStatus");
         refundPayment(param);
         ticketOrder.setOrderStatus(OrderStatus.REFUND.code);
         ticketOrderMapper.updateStatus(ticketOrder);
         ticketRefundInfo.setRefundStatus(RefundStatus.REFUNDING.code);
+        ticketRefundInfo.setRefundAmount(refundAmount);
         ticketRefundInfoMapper.update(ticketRefundInfo);
     }
 

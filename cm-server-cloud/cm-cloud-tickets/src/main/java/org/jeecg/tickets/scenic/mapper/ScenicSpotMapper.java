@@ -22,5 +22,5 @@ public interface ScenicSpotMapper {
 
     String getIntro(@Param("id")  String id);
 
-    String checkUserManager(@Param("userId") String userId);
+    List<String> checkUserManager(@Param("userId") String userId);
 }

@@ -129,7 +129,7 @@ public class ScenicApi extends TicketsApi {
     @RequestMapping("/manage/scenic")
     public Result Managescenic() {
         LoginUser loginUser = (LoginUser) SecurityUtils.getSubject().getPrincipal();
-        String scenicId = scenicSpotService.checkUserManager(loginUser.getId());
-        return Result.ok(scenicId);
+        List<String> scenicIds = scenicSpotService.checkUserManager(loginUser.getId());
+        return Result.ok(scenicIds);
     }
 }

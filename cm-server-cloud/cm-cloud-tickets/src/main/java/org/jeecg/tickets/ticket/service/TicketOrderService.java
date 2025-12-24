@@ -87,7 +87,7 @@ public class TicketOrderService {
                }
 
             }
-            item.setTicketStatus(TicketItemStatus.INEFFECTIVE.code);
+            item.setTicketStatus(TicketItemStatus.DEPRECATED.code);
            ticketItemMapper.update(item);
         }
         if (ticketOrder.getPrice().compareTo(refundAmount.intValue()) < 0){
@@ -104,5 +104,29 @@ public class TicketOrderService {
     public List<Map<String, Object>> countTicketNumber(Date date) {
         LoginUser loginUser = (LoginUser) SecurityUtils.getSubject().getPrincipal();
         return this.ticketOrderMapper.countTicketNumber(date,loginUser.getId());
+    }
+
+    public List<Map<String, Object>> countSale(Date date) {
+        return this.ticketOrderMapper.countSale(date);
+    }
+
+    public Page adminPage(Date date, Integer pageNo, Integer pageSize) {
+        Page page = new Page(pageNo, pageSize);
+        List<TicketOrder> ticketOrders = ticketOrderMapper.adminPage (date, (pageNo - 1) * pageSize, pageSize);
+        Integer count = ticketOrderMapper.adminCount(date);
+        page.setRecords(ticketOrders);
+        page.setTotal(count);
+        return page;
+    }
+
+    public List<Map<String, Object>> countSaleDays(Date date) {
+       return this.ticketOrderMapper.countSaleDays(date);
+    }
+    public List<Map<String, Object>> countSaleDetails(Date beginDate,Date endDate) {
+        return this.ticketOrderMapper.countSaleDetails(beginDate,endDate);
+    }
+
+    public Map<String, Object> countSpotSale(String scenicId, Date beginDate,Date endDate) {
+        return this.ticketOrderMapper.countSpotSale(scenicId,beginDate,endDate);
     }
 }

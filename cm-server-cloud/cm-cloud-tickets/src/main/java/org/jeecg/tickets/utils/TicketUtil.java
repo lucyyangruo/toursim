@@ -1,5 +1,6 @@
 package org.jeecg.tickets.utils;
 
+import cn.hutool.core.util.RandomUtil;
 import lombok.extern.slf4j.Slf4j;
 import org.jeecg.common.exception.JeecgBootException;
 import org.jeecg.common.util.Md5Util;
@@ -115,8 +116,13 @@ public class TicketUtil {
                         item.setTicketName(ticketItem.getUserId());
                         item.setIdentityCode(ticketItem.getIdentityCode());
                         item.setVerificationCode(verificationCode);
-                        DaHuaSDK.sendTicket(item,new DHProperties("cm.dnsall.cn",52121,"admin","admin123"));
-                        DaHuaSDK.sendTicket(item,new DHProperties("cm.dnsall.cn",52122,"admin","admin123"));
+                        DaHuaSDK.sendTicket(item,52121);
+                        try {
+                            Thread.sleep(2000);
+                        } catch (InterruptedException e) {
+                            throw new RuntimeException(e);
+                        }
+                        DaHuaSDK.sendTicket(item,52122);
                         log.info("结束推送票据");
                     }
                 }
@@ -183,8 +189,13 @@ public class TicketUtil {
                                 item.setTicketName(order.getUserId());
                                 item.setIdentityCode(order.getIdentityCode());
                                 item.setVerificationCode(verificationCode);
-                                DaHuaSDK.sendTicket(item,new DHProperties("cm.dnsall.cn",52121,"admin","admin123"));
-                                DaHuaSDK.sendTicket(item,new DHProperties("cm.dnsall.cn",52122,"admin","admin123"));
+                                DaHuaSDK.sendTicket(item,52121);
+                                try {
+                                    Thread.sleep(2000);
+                                } catch (InterruptedException e) {
+                                    throw new RuntimeException(e);
+                                }
+                                DaHuaSDK.sendTicket(item,52122);
                                 log.info("结束推送票据");
                             }
                             break;

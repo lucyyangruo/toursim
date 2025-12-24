@@ -11,4 +11,7 @@ public class MuseumReserve {
     String identityCode;
     Date beginTime;
     Date endTime;
+    String reserveStatus;
+    String verificationCode;
+    Date arrivalTime;
 }

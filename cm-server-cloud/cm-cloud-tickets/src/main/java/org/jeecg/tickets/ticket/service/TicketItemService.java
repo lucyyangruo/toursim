@@ -67,21 +67,15 @@ public class TicketItemService {
                 item.setTicketName(ticketItem.getUserId());
                 item.setUserId(ticketItem.getUserId());
                 item.setIdentityCode(ticketItem.getIdentityCode());
-                DaHuaSDK.sendTicket(item,new DHProperties("cm.dnsall.cn",52121,"admin","admin123"));
-                DaHuaSDK.sendTicket(item,new DHProperties("cm.dnsall.cn",52122,"admin","admin123"));
+                DaHuaSDK.sendTicket(item,52121);
+                DaHuaSDK.sendTicket(item,52122);
             }
         }
     }
 
     public void verifyTickets(String parameter) {
-        LoginModule.init(DHUtils.getDefaultDisConnect(),DHUtils.getDefaultHaveReConnect());
         DaHuaConfig parsed = JSON.parseObject(parameter, DaHuaConfig.class);
-        Boolean b = LoginModule.login(parsed.getIp(), parsed.getPort(), parsed.getUser(), parsed.getPass());
-        log.info("大华登录: {}",b);
-        if (b){
-            DaHuaSDK.queryRecordByTime();
-            LoginModule.logout();
-        }
+        DaHuaSDK.queryRecordByTime(parsed.getPort());
     }
 
     public void clearTodayUnopenedUserList() {
@@ -99,8 +93,8 @@ public class TicketItemService {
             if (!validUserIds.isEmpty()) {
                 TicketItem item = new TicketItem();
                 item.setUserId(String.join(SymbolConstant.COMMA, validUserIds));
-                DaHuaSDK.removeDhUser(item, new DHProperties("cm.dnsall.cn", 52121, "admin", "admin123"));
-                DaHuaSDK.removeDhUser(item, new DHProperties("cm.dnsall.cn", 52122, "admin", "admin123"));
+                DaHuaSDK.removeDhUser(item, 52121);
+                DaHuaSDK.removeDhUser(item, 52122);
             }
         }
     }
@@ -110,8 +104,8 @@ public class TicketItemService {
         if (!CollectionUtils.isEmpty(validUserIds)){
             TicketItem item =  new TicketItem();
             item.setUserId(String.join(SymbolConstant.COMMA, validUserIds));
-            DaHuaSDK.removeDhUser(item,new DHProperties("cm.dnsall.cn",52121,"admin","admin123"));
-            DaHuaSDK.removeDhUser(item,new DHProperties("cm.dnsall.cn",52122,"admin","admin123"));
+            DaHuaSDK.removeDhUser(item,52121);
+            DaHuaSDK.removeDhUser(item,52122);
             cmDhUserWriteOffMapper.deleteBatchIds(validUserIds);
         }
     }

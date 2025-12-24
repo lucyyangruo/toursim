@@ -55,7 +55,7 @@ public class ScenicSpotService {
         return scenicSpotMapper.getIntro(id);
     }
 
-    public String checkUserManager(String userId) {
+    public List<String> checkUserManager(String userId) {
         return scenicSpotMapper.checkUserManager(userId);
     }
 }

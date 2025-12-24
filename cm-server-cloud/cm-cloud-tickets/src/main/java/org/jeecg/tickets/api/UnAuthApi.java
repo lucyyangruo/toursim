@@ -132,36 +132,6 @@ public class UnAuthApi extends TicketsApi {
         return "success";
     }
 
-    /**
-     * 添加用户
-     * @param test
-     * @return
-     */
-    @RequestMapping("/addDhUser")
-    @IgnoreAuth
-    public Map<String,Object> addDhUser(@RequestBody DHProperties test){
-       TicketItem item =  new TicketItem();
-       item.setUserId(test.getUserInfo().getUserId());
-       item.setTicketName(test.getUserInfo().getUserName());
-       item.setIdentityCode(test.getUserInfo().getIdentityCode());
-       DaHuaSDK.sendTicket(item,test);
-        return new HashMap<>();
-    }
-
-    /**
-     * 删除用户
-     * @param test
-     * @return
-     */
-    @RequestMapping("/removeDhUser")
-    @IgnoreAuth
-    public Map<String,Object> removeDhUser(@RequestBody DHProperties test){
-        TicketItem item =  new TicketItem();
-        item.setUserId(test.getUserInfo().getUserId());
-        DaHuaSDK.removeDhUser(item,test);
-        return new HashMap<>();
-    }
-
 
     /***
      * 获取景区列表 别删除 影响IgnoreAuth

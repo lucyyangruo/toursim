@@ -1,5 +1,17 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
-<mapper namespace="org.jeecg.tickets.museum.mapper.MuseumMapper">
-
+<mapper namespace="org.jeecg.tickets.museum.mapper.MuseumIntervalMapper">
+    <delete id="clearInterval">
+        DELETE FROM cm_museum_interval WHERE museum_id = #{museumId}
+    </delete>
+    <insert id="batchSave">
+        insert into cm_museum_interval (museum_id, begin_time, end_time, limit_number)
+        values
+            <foreach collection="intervals" item="interval" separator=",">
+                (#{interval.museumId},#{interval.beginTime},#{interval.endTime},#{interval.limitNumber})
+            </foreach>
+    </insert>
+    <select id="getIntervals" resultType="org.jeecg.tickets.museum.entity.MuseumInterval">
+        SELECT museum_id museumId, begin_time beginTime, end_time endTime, limit_number limitNumber  FROM cm_museum_interval WHERE museum_id = #{museumId}
+    </select>
 </mapper>

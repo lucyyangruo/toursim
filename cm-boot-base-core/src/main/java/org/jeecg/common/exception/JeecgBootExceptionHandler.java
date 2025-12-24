@@ -237,7 +237,7 @@ public class JeecgBootExceptionHandler {
 
 		}
 
-        baseCommonService.addLog(log);
+//        baseCommonService.addLog(log);
     }
 	//update-end---author:chenrui ---date:20240423  for：[QQYUN-8732]把错误的日志都抓取了 方便后续处理，单独弄个日志类型------------
 

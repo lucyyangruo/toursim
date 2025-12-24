@@ -1,13 +1,15 @@
 package org.jeecg.tickets.museum.mapper;
 
+import org.apache.ibatis.annotations.Param;
 import org.jeecg.tickets.museum.entity.MuseumInterval;
 
+import java.util.Date;
 import java.util.List;
 
 public interface MuseumIntervalMapper {
-    void clearInterval(String museumId);
+    void clearInterval(@Param("museumId") String museumId);
 
-    void batchSave(List<MuseumInterval> intervalList);
+    void batchSave(@Param("intervals")List<MuseumInterval> intervalList);
 
-    List<MuseumInterval> getIntervals(String museumId);
+    List<MuseumInterval> getIntervals(@Param("museumId") String museumId);
 }

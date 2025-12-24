@@ -10,8 +10,8 @@ import java.util.Date;
 @Data
 public class MuseumInterval {
     String museumId;
-    Date beginTime;
-    Date endTime;
+    String beginTime;
+    String endTime;
     Integer limitNumber;
 
 }

@@ -18,6 +18,7 @@
                 AND user_id = #{userId}
             </if>
         </where>
+        order by VERIFICATIN_DATE desc
         LIMIT #{offset},#{pageSize}
     </select>
     <select id="getTicketById" resultType="org.jeecg.tickets.ticket.entity.TicketItem">
