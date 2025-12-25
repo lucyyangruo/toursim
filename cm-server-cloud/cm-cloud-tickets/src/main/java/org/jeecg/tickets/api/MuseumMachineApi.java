@@ -1,54 +1,56 @@
 package org.jeecg.tickets.api;
 
-import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
-import org.jeecg.common.api.vo.Result;
-import org.jeecg.config.shiro.IgnoreAuth;
-import org.jeecg.tickets.museum.entity.MuseumMachine;
-import org.jeecg.tickets.scenic.entity.ScenicSpot;
-import org.jeecg.tickets.scenic.service.ScenicSpotService;
+
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.RequestMethod;
 import org.springframework.web.bind.annotation.RestController;
-
-import java.util.HashMap;
-import java.util.Map;
 
 @RequestMapping("/iclock")
 @RestController
 public class MuseumMachineApi {
-    private final ScenicSpotService scenicSpotService;
-
-    public MuseumMachineApi(ScenicSpotService scenicSpotService) {
-        this.scenicSpotService = scenicSpotService;
+    private String data = "";
+    public static final String AES256_KEY = "0223454789ABCDEA0123456789ABDDEF";
+    @RequestMapping(value = "/cdata", produces = "application/push", method = RequestMethod.GET)
+    public String cdata(String SN) {
+        System.out.println("cdata MACHINE:" + SN);
+        return "OK";
+    }
+    @RequestMapping(value = "/ping", produces = "application/push", method = RequestMethod.GET)
+    public String ping(String SN) {
+        System.out.println("ping MACHINE:" + SN);
+        return "OK";
+    }
+    @RequestMapping(value = "/getrequest", produces = "application/push", method = RequestMethod.GET)
+    public String getrequest(String SN) {
+        System.out.println("getrequest MACHINE:" + SN);
+        return "";
     }
 
-    @IgnoreAuth
-    @RequestMapping(value = "/cdata",produces = "application/push")
-    public Map<String,Object> cdata(String SN){
-        System.out.println("MACHINE:"+SN);
-        MuseumMachine machine = getMachine(SN);
-        return new HashMap<String,Object>();
+    @RequestMapping(value = "/cdata", produces = "application/push", method = RequestMethod.POST)
+    public String cdata(String SN, String table, @RequestBody String data) {
+        System.out.println("cdata MACHINE:" + SN);
+        System.out.println("cdata Table:" + table);
+        switch (table) {
+            case "transaction":{ //事件处理
+
+            }
+        }
+        return "OK";
     }
 
-    private MuseumMachine getMachine(String sn) {
-       return  new MuseumMachine();
-    }
-    @IgnoreAuth
-    @RequestMapping(value = "/registry",produces = "application/push")
-    public Map<String,Object> registry(String SN, @RequestBody String data){
-        System.out.println("MACHINE:"+SN);
+    @RequestMapping(value = "/registry", produces = "application/push")
+    public String registry(String SN, @RequestBody String data) {
+        System.out.println("registry MACHINE:" + SN);
         System.out.println(data);
-        return null;
+        return "RegistryCode=1";
     }
-    /***
-     * 获取景区列表 别删除 影响IgnoreAuth
-     * @param scenicName 景区名称 模糊查询
-     * @return
-     */
-    @RequestMapping("/list")
-    public Result scenicList(String scenicName,String currentCoordinate ,@RequestParam(defaultValue = "1") Integer current, @RequestParam(defaultValue = "10") Integer pageSize) {
-        Page<ScenicSpot> page = scenicSpotService.apiPage(scenicName, currentCoordinate,current, pageSize);
-        return Result.ok(page);
+
+    @RequestMapping(value = "/push", produces = "application/push")
+    public String push(String SN) {
+        System.out.println("push MACHINE:" + SN);
+        this.data = "ServerName=MuseumServer\nServerVersion=0.0.1\nRequestDelay=2\nQRCodeDecryptType=2\nQRCodeDecryptKey="+AES256_KEY+"\n";
+        return data;
     }
+
 }

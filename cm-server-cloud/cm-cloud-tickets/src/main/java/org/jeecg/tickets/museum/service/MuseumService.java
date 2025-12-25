@@ -28,6 +28,7 @@ import org.jeecg.tickets.utils.TicketUtil;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.multipart.MultipartFile;
+import sun.security.krb5.internal.crypto.Aes256;
 
 import javax.annotation.Resource;
 import java.io.File;
@@ -140,7 +141,11 @@ public class MuseumService {
     }
 
     private String genMuseumCode(String museumId, String userId) {
-        return Md5Util.md5Encode(museumId + userId + System.currentTimeMillis(), "UTF-8");
+        String museumCode = Md5Util.md5Encode(museumId + userId + System.currentTimeMillis(), "UTF-8");
+        String cardNo = museumCode.substring(5, 13).toUpperCase();
+        //TODO 1、生成闸机命令 存起来
+        String sNo = ""; //TODO AES256加密卡号
+        return sNo;
     }
 
     public void importReserve(MultipartFile file, String museumId) {

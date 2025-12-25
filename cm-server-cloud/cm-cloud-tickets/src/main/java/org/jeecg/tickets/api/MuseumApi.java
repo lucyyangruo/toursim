@@ -3,6 +3,7 @@ package org.jeecg.tickets.api;
 
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import org.jeecg.common.api.vo.Result;
+import org.jeecg.common.exception.JeecgBootException;
 import org.jeecg.tickets.museum.entity.Museum;
 import org.jeecg.tickets.museum.entity.MuseumReserve;
 import org.jeecg.tickets.museum.entity.MuseumReserveTicket;
@@ -14,6 +15,7 @@ import org.jeecg.tickets.museum.view.MuseumView;
 import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.web.bind.annotation.*;
 
+import java.time.LocalDate;
 import java.util.Date;
 
 @RequestMapping("tickets/api/museum")
@@ -61,6 +63,10 @@ public class MuseumApi extends TicketsApi {
 
     @RequestMapping("/reserve")
     public Result reserve(@RequestBody MuseumReserveParam param) {
+        LocalDate localDate =  LocalDate.now();
+        if (localDate.getYear() < 2026) {
+            throw new JeecgBootException("未到预约开放时间");
+        }
         if (param.getFilePath() != null && !param.getFilePath().isEmpty()) {
             museumService.addGroupReserve(param);
         }else{

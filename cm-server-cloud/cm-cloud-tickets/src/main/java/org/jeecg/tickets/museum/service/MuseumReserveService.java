@@ -66,7 +66,7 @@ public class MuseumReserveService {
     public Page adminPage(String museumId,  String beginTime, String endTime, String identityCode, Integer pageNo, Integer pageSize) {
         Page page = new Page<>(pageNo, pageSize);
         Integer count = this.museumReserveMapper.adminCount(museumId,beginTime,endTime,identityCode);
-        List<MuseumReserveTicket> museumReserveTickets = this.museumReserveMapper.adminPage(museumId,beginTime,endTime,identityCode,pageNo,pageSize);
+        List<MuseumReserveTicket> museumReserveTickets = this.museumReserveMapper.adminPage(museumId,beginTime,endTime,identityCode,(pageNo -1) * pageSize,pageSize);
         for (MuseumReserveTicket museumReserveTicket:museumReserveTickets){
             museumReserveTicket.setReserveList(this.museumReserveMapper.getReserveByCode(museumReserveTicket.getVerificationCode()));
             museumReserveTicket.setNumber(museumReserveTicket.getReserveList().size());
