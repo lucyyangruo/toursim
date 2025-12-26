@@ -27,25 +27,25 @@ import static com.netsdk.demo.module.LoginModule.m_hLoginHandle;
 import static com.netsdk.demo.module.LoginModule.netsdk;
 import static com.netsdk.lib.NetSDKLib.NET_EM_ACCESS_CTL_MANAGER.NET_EM_ACCESS_CTL_SET_QRCODEDECODE_INFO;
 import static com.netsdk.lib.Utils.getOsPrefix;
-import static com.netsdk.lib.enumeration.ENUMERROR.getErrorCode;
+
 @Component
 public class DHLoginManager {
     public static final String AES256_KEY = "0223454789ABCDEA0123456789ABDDEF";
     private final static Map<String, NetSDKLib.LLong> pool = new HashMap<>();
-    static {
-        LoginModule.init(new DisConnect(),new HaveReConnect());
-        login(52121);
-        resetSecret(52121);
-        realLoadPicture(52121);
-        try {
-            Thread.sleep(2000);
-        } catch (InterruptedException e) {
-            throw new RuntimeException(e);
-        }
-        login(52122);
-        resetSecret(52122);
-        realLoadPicture(52122);
-    }
+//    static {
+//        LoginModule.init(new DisConnect(),new HaveReConnect());
+//        login(52121);
+//        resetSecret(52121);
+//        realLoadPicture(52121);
+//        try {
+//            Thread.sleep(2000);
+//        } catch (InterruptedException e) {
+//            throw new RuntimeException(e);
+//        }
+//        login(52122);
+//        resetSecret(52122);
+//        realLoadPicture(52122);
+//    }
 
     private static void login(Integer port){
         Boolean b = LoginModule.login("cm.dnsall.cn",port,"admin","admin123");
@@ -82,7 +82,7 @@ public class DHLoginManager {
         if (m_hAttachHandle.longValue() != 0) {
             LogUtil.log("智能订阅成功.",port);
         } else {
-            LogUtil.log("智能订阅失败." + getErrorCode(),port);
+//            LogUtil.log("智能订阅失败." + getErrorCode(),port);
             return;
         }
     }

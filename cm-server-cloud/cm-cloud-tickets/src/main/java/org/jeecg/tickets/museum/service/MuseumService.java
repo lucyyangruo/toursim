@@ -12,6 +12,7 @@ import org.apache.shiro.SecurityUtils;
 import org.jeecg.common.exception.JeecgBootException;
 import org.jeecg.common.system.api.ISysBaseAPI;
 import org.jeecg.common.system.vo.LoginUser;
+import org.jeecg.common.util.AES;
 import org.jeecg.common.util.Md5Util;
 import org.jeecg.tickets.museum.entity.*;
 import org.jeecg.tickets.museum.enums.MuseumStatus;
@@ -28,7 +29,6 @@ import org.jeecg.tickets.utils.TicketUtil;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.multipart.MultipartFile;
-import sun.security.krb5.internal.crypto.Aes256;
 
 import javax.annotation.Resource;
 import java.io.File;
@@ -51,6 +51,10 @@ public class MuseumService {
     MuseumIntervalMapper museumIntervalMapper;
     @Resource
     MuseumReserveMapper museumReserveMapper;
+    @Resource
+    TicketCommandService ticketCommandService;
+
+    private final List<String> DEVICE_CODE = Arrays.asList("123456","147258","456789");
 
     public Page<Museum> page(String museumName, Integer pageNo, Integer pageSize) {
         Page<Museum> page = new Page<>(pageNo, pageSize);
@@ -104,7 +108,7 @@ public class MuseumService {
         if (param.getUserId() != null && !param.getUserId().equals("")) {
             userId = param.getUserId();
         }
-        String verificationCode = genMuseumCode(param.getMuseumId(), userId);
+        String verificationCode = genMuseumCode(param.getMuseumId(), userId, param.getBeginTime(), param.getEndTime());
         ticket.setVerificationCode(verificationCode);
         ticket.setUserId(userId);
         museumReserveMapper.saveTicket(ticket);
@@ -140,12 +144,41 @@ public class MuseumService {
         museumReserveMapper.saveBatch(museumReserveList);
     }
 
-    private String genMuseumCode(String museumId, String userId) {
+    private String genMuseumCode(String museumId, String userId, Date beginTime, Date endTime) {
         String museumCode = Md5Util.md5Encode(museumId + userId + System.currentTimeMillis(), "UTF-8");
         String cardNo = museumCode.substring(5, 13).toUpperCase();
-        //TODO 1、生成闸机命令 存起来
-        String sNo = ""; //TODO AES256加密卡号
+        //生成闸机命令
+        String sNo = AES.encryptValue(cardNo, AES.SECRET_KEY);
+        // 解析有效期
+        LocalDateTime localBeginTime = beginTime.toInstant().atZone(ZoneId.systemDefault()).toLocalDateTime();
+        LocalDateTime localEndTime = endTime.toInstant().atZone(ZoneId.systemDefault()).toLocalDateTime();
+        int newBeginTime = OldEncodeTime(localBeginTime.getYear(), localBeginTime.getMonthValue(), localBeginTime.getDayOfMonth(), localBeginTime.getHour(), localBeginTime.getMinute(), localBeginTime.getSecond());
+        int newEndTime = OldEncodeTime(localEndTime.getYear(), localEndTime.getMonthValue(), localEndTime.getDayOfMonth(), localEndTime.getHour(), localEndTime.getMinute(), localEndTime.getSecond());
+        // 保存命令
+        List<TicketCommand> commandList = new ArrayList<>();
+        for (String deviceCode : DEVICE_CODE) {
+            TicketCommand ticketCommand = new TicketCommand();
+            // 下发用户信息命令
+            String command = "DATA UPDATE user CardNo=\tPin=" + IdWorker.getIdStr() + "\tPassword=\tGroup=\tStartTime=" + newBeginTime + "\tEndTime=" + newEndTime + "\tName=T\tPrivilege=0";
+            ticketCommand.setCommand(command);
+            ticketCommand.setSnCode(deviceCode);
+            commandList.add(ticketCommand);
+            // 下发用户门禁权限命令
+//            TicketCommand ticket = new TicketCommand();
+            // 下发用户信息命令
+//            String command1 = "DATA UPDATE userauthorize Pin=" + IdWorker.getIdStr() + "\tAuthorizeTimezoneId=\tAuthorizeDoorId=\tDevID=" + newBeginTime;
+//            ticket.setCommand(command1);
+//            ticket.setSnCode(deviceCode);
+        }
+        ticketCommandService.batchSave(commandList);
         return sNo;
+    }
+
+    private int OldEncodeTime(int year, int mon, int day, int hour, int min, int sec) {
+        int tt;
+        tt = ((year - 2000) * 12 * 31 + ((mon - 1) * 31) + day - 1) * (24 * 60 * 60)
+                +(hour * 60 + min) * 60 + sec;
+        return tt;
     }
 
     public void importReserve(MultipartFile file, String museumId) {
@@ -230,7 +263,7 @@ public class MuseumService {
         List<MuseumReserve> museumReserves = new ArrayList<>();
         LoginUser loginUser = (LoginUser) SecurityUtils.getSubject().getPrincipal();
         String userId = loginUser.getId();
-        String verificationCode = genMuseumCode(param.getMuseumId(), userId);
+        String verificationCode = genMuseumCode(param.getMuseumId(), userId, param.getBeginTime(), param.getEndTime());
         ;
         String filePath = param.getFilePath();
         try {

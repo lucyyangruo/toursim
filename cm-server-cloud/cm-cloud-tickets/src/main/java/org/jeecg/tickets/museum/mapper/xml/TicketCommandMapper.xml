@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="org.jeecg.tickets.museum.mapper.TicketCommandMapper">
+
+    <insert id="save">
+        insert into cm_ticket_command (command_id, command, sn_code, 'state', retry_num, fail_reason, execute_time)
+        values (#{ticketCommand.commandId},#{ticketCommandt.command},#{ticketCommandt.snCode},#{ticketCommandt.state},
+                #{ticketCommand.retryNum},#{ticketCommandt.failReason},now());
+    </insert>
+
+    <insert id="batchSave">
+        insert into cm_ticket_command (command_id, command, sn_code, 'state', retry_num, fail_reason, execute_time)
+        values
+        <foreach collection="ticketCommandList" item="ticketCommand" separator=",">
+            (#{ticketCommand.commandId},#{ticketCommandt.command},#{ticketCommandt.snCode},#{ticketCommandt.state},
+            #{ticketCommand.retryNum},#{ticketCommandt.failReason},now())
+        </foreach>
+    </insert>
+
+</mapper>
