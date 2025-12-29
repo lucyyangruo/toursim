@@ -25,6 +25,7 @@ import org.jeecg.tickets.museum.view.MuseumIntervalNode;
 import org.jeecg.tickets.museum.view.MuseumIntervalView;
 import org.jeecg.tickets.museum.view.MuseumReserveView;
 import org.jeecg.tickets.museum.view.MuseumView;
+import org.jeecg.tickets.utils.DHUtils;
 import org.jeecg.tickets.utils.TicketUtil;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -148,7 +149,7 @@ public class MuseumService {
         String museumCode = Md5Util.md5Encode(museumId + userId + System.currentTimeMillis(), "UTF-8");
         String cardNo = museumCode.substring(5, 13).toUpperCase();
         //生成闸机命令
-        String sNo = AES.encryptValue(cardNo, AES.SECRET_KEY);
+        String sNo = DHUtils.encryptCard(cardNo);
         // 解析有效期
         LocalDateTime localBeginTime = beginTime.toInstant().atZone(ZoneId.systemDefault()).toLocalDateTime();
         LocalDateTime localEndTime = endTime.toInstant().atZone(ZoneId.systemDefault()).toLocalDateTime();

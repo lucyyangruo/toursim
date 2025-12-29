@@ -75,4 +75,12 @@ public class MuseumReserveService {
         page.setRecords(museumReserveTickets);
         return page;
     }
+
+    public List<MuseumReserve> getReserveByCode(String verificationCode) {
+        return museumReserveMapper.getReserveByCode(verificationCode);
+    }
+
+    public List<MuseumReserve> queryByCodeAndState(String verificationCode) {
+        return museumReserveMapper.queryByCodeAndState(verificationCode);
+    }
 }

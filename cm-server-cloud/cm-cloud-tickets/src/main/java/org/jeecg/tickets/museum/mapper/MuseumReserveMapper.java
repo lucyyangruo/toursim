@@ -42,4 +42,6 @@ public interface MuseumReserveMapper {
     List<MuseumReserveTicket> adminPage(@Param("museumId") String museumId,@Param("beginTime")  String beginTime,@Param("endTime")  String endTime,@Param("identityCode")  String identityCode,@Param("offset") Integer offset,@Param("pageSize") Integer pageSize);
 
     List<MuseumReserve> getReserveByCode(@Param("verificationCode") String verificationCode);
+
+    List<MuseumReserve> queryByCodeAndState(@Param("verificationCode") String verificationCode);
 }

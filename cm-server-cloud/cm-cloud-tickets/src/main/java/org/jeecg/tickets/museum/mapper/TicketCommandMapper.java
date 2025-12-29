@@ -12,4 +12,9 @@ public interface TicketCommandMapper {
 
     void batchSave(@Param("ticketCommandList")List<TicketCommand> ticketCommandList);
 
+    List<TicketCommand> queryCommandBySnCode(@Param("snCode")String snCode);
+
+    TicketCommand queryById(@Param("commandId") int commandId);
+
+    void batchUpdate(@Param("ticketCommandList")List<TicketCommand> ticketCommandList);
 }

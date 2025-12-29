@@ -40,6 +40,8 @@
             <groupId>com.netsdk</groupId>
             <artifactId>netsdk</artifactId>
             <version>1.0-demo</version>
+            <scope>system</scope>
+            <systemPath>${project.basedir}/libs/netsdk-1.0-demo.jar</systemPath>
         </dependency>
         <!--WX-->
         <dependency>

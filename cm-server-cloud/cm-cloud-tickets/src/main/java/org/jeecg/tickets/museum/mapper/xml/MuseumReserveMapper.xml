@@ -116,4 +116,12 @@
                  ARRIVE_TIME arriveTime from cm_museum_reserve
           where  VERIFICATION_CODE = #{verificationCode}
     </select>
+    <select id="queryByCodeAndState" resultType="org.jeecg.tickets.museum.entity.MuseumReserve">
+       SELECT MUSEUM_ID museumId, NAME name,
+                 IDENTITY_CODE identityCode,
+                 BEGIN_TIME beginTime, END_TIME endTime,
+                 RESERVE_STATUS reserveStatus, VERIFICATION_CODE verificationCode,
+                 ARRIVE_TIME arriveTime from cm_museum_reserve
+          where  VERIFICATION_CODE = #{verificationCode} and RESERVE_STATUS = 'reserve'
+    </select>
 </mapper>
