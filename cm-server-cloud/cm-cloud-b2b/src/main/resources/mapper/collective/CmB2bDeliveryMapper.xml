@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="org.jeecg.b2b.collective.mapper.CmB2bDeliveryMapper">
+
+    <resultMap id="BaseResultMap" type="org.jeecg.b2b.collective.entity.CmB2bDelivery">
+        <id column="id" property="id"/>
+        <result column="delivery_no" property="deliveryNo"/>
+        <result column="collective_order_id" property="collectiveOrderId"/>
+        <result column="collective_item_id" property="collectiveItemId"/>
+        <result column="store_id" property="storeId"/>
+        <result column="supplier_id" property="supplierId"/>
+        <result column="warehouse_id" property="warehouseId"/>
+        <result column="delivery_mode" property="deliveryMode"/>
+        <result column="delivery_qty" property="deliveryQty"/>
+        <result column="received_qty" property="receivedQty"/>
+        <result column="logistics_company" property="logisticsCompany"/>
+        <result column="tracking_no" property="trackingNo"/>
+        <result column="status" property="status"/>
+        <result column="shipped_time" property="shippedTime"/>
+        <result column="received_time" property="receivedTime"/>
+        <result column="receive_remark" property="receiveRemark"/>
+        <result column="create_by" property="createBy"/>
+        <result column="create_time" property="createTime"/>
+        <result column="update_by" property="updateBy"/>
+        <result column="update_time" property="updateTime"/>
+        <result column="del_flag" property="delFlag"/>
+    </resultMap>
+
+</mapper>

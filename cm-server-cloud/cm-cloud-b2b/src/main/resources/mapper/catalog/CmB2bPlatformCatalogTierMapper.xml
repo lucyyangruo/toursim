@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="org.jeecg.b2b.catalog.mapper.CmB2bPlatformCatalogTierMapper">
+
+    <resultMap id="BaseResultMap" type="org.jeecg.b2b.catalog.entity.CmB2bPlatformCatalogTier">
+        <id column="id" property="id"/>
+        <result column="catalog_id" property="catalogId"/>
+        <result column="min_qty" property="minQty"/>
+        <result column="max_qty" property="maxQty"/>
+        <result column="unit_price" property="unitPrice"/>
+        <result column="create_by" property="createBy"/>
+        <result column="create_time" property="createTime"/>
+    </resultMap>
+
+    <select id="selectByCatalogIds" resultMap="BaseResultMap">
+        SELECT * FROM cm_b2b_platform_catalog_tier
+        WHERE catalog_id IN
+        <foreach collection="catalogIds" item="id" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+        ORDER BY catalog_id, min_qty ASC
+    </select>
+
+</mapper>

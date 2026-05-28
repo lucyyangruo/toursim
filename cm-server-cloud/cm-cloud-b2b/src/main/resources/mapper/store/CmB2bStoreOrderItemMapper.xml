@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="org.jeecg.b2b.store.mapper.CmB2bStoreOrderItemMapper">
+
+    <resultMap id="BaseResultMap" type="org.jeecg.b2b.store.entity.CmB2bStoreOrderItem">
+        <id column="id" property="id"/>
+        <result column="store_order_id" property="storeOrderId"/>
+        <result column="catalog_id" property="catalogId"/>
+        <result column="product_name" property="productName"/>
+        <result column="spec" property="spec"/>
+        <result column="unit" property="unit"/>
+        <result column="quantity" property="quantity"/>
+        <result column="catalog_price" property="catalogPrice"/>
+        <result column="actual_price" property="actualPrice"/>
+        <result column="subtotal" property="subtotal"/>
+        <result column="collective_item_id" property="collectiveItemId"/>
+        <result column="received_qty" property="receivedQty"/>
+        <result column="create_by" property="createBy"/>
+        <result column="create_time" property="createTime"/>
+        <result column="update_by" property="updateBy"/>
+        <result column="update_time" property="updateTime"/>
+    </resultMap>
+
+    <select id="selectByOrderId" resultMap="BaseResultMap">
+        SELECT * FROM cm_b2b_store_order_item
+        WHERE store_order_id = #{orderId}
+    </select>
+
+    <select id="selectByCollectiveItemIdAndStoreId" resultMap="BaseResultMap">
+        SELECT soi.* FROM cm_b2b_store_order_item soi
+        JOIN cm_b2b_store_order so ON soi.store_order_id = so.id
+        WHERE soi.collective_item_id = #{collectiveItemId}
+          AND so.store_id = #{storeId}
+          AND so.del_flag = 0
+    </select>
+
+</mapper>

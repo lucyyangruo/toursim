@@ -1,0 +1,61 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="org.jeecg.b2b.collective.mapper.CmB2bCollectiveOrderMapper">
+
+    <resultMap id="BaseResultMap" type="org.jeecg.b2b.collective.entity.CmB2bCollectiveOrder">
+        <id column="id" property="id"/>
+        <result column="collective_no" property="collectiveNo"/>
+        <result column="supplier_id" property="supplierId"/>
+        <result column="order_status" property="orderStatus"/>
+        <result column="total_amount" property="totalAmount"/>
+        <result column="order_count" property="orderCount"/>
+        <result column="trigger_type" property="triggerType"/>
+        <result column="remark" property="remark"/>
+        <result column="confirm_time" property="confirmTime"/>
+        <result column="expected_delivery_date" property="expectedDeliveryDate"/>
+        <result column="create_by" property="createBy"/>
+        <result column="create_time" property="createTime"/>
+        <result column="update_by" property="updateBy"/>
+        <result column="update_time" property="updateTime"/>
+        <result column="del_flag" property="delFlag"/>
+    </resultMap>
+
+    <select id="getPendingOrders" resultType="org.jeecg.b2b.collective.vo.PendingOrderGroupVO">
+        SELECT
+            oi.catalog_id AS catalogId,
+            pc.product_name AS productName,
+            pc.unit AS unit,
+            SUM(oi.quantity) AS totalQty,
+            COUNT(DISTINCT so.store_id) AS storeCount,
+            COUNT(DISTINCT so.id) AS orderCount,
+            MIN(so.payment_time) AS earliestOrderTime,
+            pc.preferred_quote_id AS preferredQuoteId,
+            sq.supplier_id AS supplierId
+        FROM cm_b2b_store_order_item oi
+        JOIN cm_b2b_store_order so ON oi.store_order_id = so.id
+        JOIN cm_b2b_platform_catalog pc ON oi.catalog_id = pc.id
+        LEFT JOIN cm_b2b_supplier_quote sq ON pc.preferred_quote_id = sq.id
+        WHERE so.order_status = 1
+          AND oi.collective_item_id IS NULL
+          AND so.del_flag = 0
+          AND pc.del_flag = 0
+        <if test="catalogId != null and catalogId != ''">
+            AND oi.catalog_id = #{catalogId}
+        </if>
+        <if test="supplierId != null and supplierId != ''">
+            AND sq.supplier_id = #{supplierId}
+        </if>
+        GROUP BY oi.catalog_id, pc.product_name, pc.unit, pc.preferred_quote_id, sq.supplier_id
+    </select>
+
+    <select id="selectActiveBySupplierAndCatalog" resultMap="BaseResultMap">
+        SELECT DISTINCT co.*
+        FROM cm_b2b_collective_order co
+        JOIN cm_b2b_collective_order_item coi ON co.id = coi.collective_order_id
+        WHERE co.supplier_id = #{supplierId}
+          AND coi.catalog_id = #{catalogId}
+          AND co.order_status IN (0, 1, 2)
+          AND co.del_flag = 0
+    </select>
+
+</mapper>

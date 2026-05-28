@@ -1,0 +1,72 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+    <parent>
+        <groupId>org.jeecgframework.boot</groupId>
+        <artifactId>cm-server-cloud</artifactId>
+        <version>3.7.0</version>
+    </parent>
+
+    <artifactId>cm-cloud-b2b</artifactId>
+    <description>B2B集采平台——微服务</description>
+
+    <dependencies>
+        <!-- Spring Cloud 基础 -->
+        <dependency>
+            <groupId>org.jeecgframework.boot</groupId>
+            <artifactId>jeecg-boot-starter-cloud</artifactId>
+        </dependency>
+        <!-- 公共基础，JeecgBoot 工具 -->
+        <dependency>
+            <groupId>org.jeecgframework.boot</groupId>
+            <artifactId>cm-boot-base-core</artifactId>
+        </dependency>
+        <!-- 系统权限、用户查询 -->
+        <dependency>
+            <groupId>org.jeecgframework.boot</groupId>
+            <artifactId>cm-system-cloud-api</artifactId>
+        </dependency>
+        <!-- Redisson 分布式锁（库存扣减防并发） -->
+        <dependency>
+            <groupId>org.redisson</groupId>
+            <artifactId>redisson-spring-boot-starter</artifactId>
+            <version>3.17.7</version>
+            <exclusions>
+                <!-- 排除 JCache API 避免触发 ProxyJCacheConfiguration BeanPostProcessor 初始化链错误 -->
+                <exclusion>
+                    <groupId>javax.cache</groupId>
+                    <artifactId>cache-api</artifactId>
+                </exclusion>
+            </exclusions>
+        </dependency>
+        <!-- Lettuce：RedisConfig(@Resource LettuceConnectionFactory) 强依赖；
+             Redisson 作为主 RedisConnectionFactory 时不自动引入 lettuce-core，需显式声明 -->
+        <dependency>
+            <groupId>io.lettuce</groupId>
+            <artifactId>lettuce-core</artifactId>
+        </dependency>
+        <!-- 测试 -->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-test</artifactId>
+            <scope>test</scope>
+        </dependency>
+    </dependencies>
+
+    <build>
+        <plugins>
+            <plugin>
+                <groupId>org.springframework.boot</groupId>
+                <artifactId>spring-boot-maven-plugin</artifactId>
+            </plugin>
+            <!-- 覆盖父 pom 的 3.2.2 版本，使用本地缓存已有的版本 -->
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-jar-plugin</artifactId>
+                <version>3.3.0</version>
+            </plugin>
+        </plugins>
+    </build>
+</project>

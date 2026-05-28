@@ -27,8 +27,19 @@
   "filters": [],
   "uri": "lb://jeecg-demo"
 }, {
-  "id": "jeecg-system-websocket",
+  "id": "cm-cloud-b2b",
   "order": 2,
+  "predicates": [{
+    "name": "Path",
+    "args": {
+      "_genkey_0": "/b2b/**"
+    }
+  }],
+  "filters": [],
+  "uri": "lb://cm-cloud-b2b"
+}, {
+  "id": "jeecg-system-websocket",
+  "order": 3,
   "predicates": [{
     "name": "Path",
     "args": {
@@ -40,7 +51,7 @@
   "uri": "lb:ws://jeecg-system"
 }, {
   "id": "jeecg-demo-websocket",
-  "order": 3,
+  "order": 4,
   "predicates": [{
     "name": "Path",
     "args": {

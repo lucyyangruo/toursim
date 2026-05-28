@@ -1,0 +1,485 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>微服务架构基础概念</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC",
+                   "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+      font-size: 15px;
+      line-height: 1.8;
+      color: #1a1a2e;
+      background: #f5f7fa;
+      padding: 32px 16px;
+    }
+
+    .page {
+      max-width: 860px;
+      margin: 0 auto;
+    }
+
+    /* ── Header ── */
+    .header {
+      background: linear-gradient(135deg, #1e3a5f 0%, #2d6a9f 100%);
+      color: #fff;
+      border-radius: 12px;
+      padding: 36px 40px;
+      margin-bottom: 32px;
+    }
+    .header h1 { font-size: 26px; font-weight: 700; margin-bottom: 8px; }
+    .header p  { font-size: 14px; opacity: 0.8; }
+    .tag {
+      display: inline-block;
+      background: rgba(255,255,255,0.2);
+      border-radius: 20px;
+      padding: 3px 12px;
+      font-size: 12px;
+      margin-right: 8px;
+      margin-top: 12px;
+    }
+
+    /* ── TOC ── */
+    .toc {
+      background: #fff;
+      border-radius: 10px;
+      padding: 24px 28px;
+      margin-bottom: 28px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+    }
+    .toc h2 { font-size: 14px; color: #666; margin-bottom: 12px; letter-spacing: 1px; text-transform: uppercase; }
+    .toc ol { padding-left: 20px; }
+    .toc li { margin: 6px 0; }
+    .toc a  { color: #2d6a9f; text-decoration: none; font-size: 14px; }
+    .toc a:hover { text-decoration: underline; }
+
+    /* ── Section card ── */
+    .card {
+      background: #fff;
+      border-radius: 10px;
+      padding: 32px 36px;
+      margin-bottom: 24px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+    }
+    .card h2 {
+      font-size: 18px;
+      color: #1e3a5f;
+      border-left: 4px solid #2d6a9f;
+      padding-left: 12px;
+      margin-bottom: 20px;
+    }
+    .card h3 {
+      font-size: 15px;
+      color: #2d6a9f;
+      margin: 20px 0 10px;
+    }
+    .card p  { margin-bottom: 12px; color: #333; }
+    .card ul, .card ol { padding-left: 22px; margin-bottom: 12px; }
+    .card li { margin: 6px 0; color: #333; }
+
+    /* ── Code block ── */
+    pre {
+      background: #1e2d3d;
+      color: #cdd9e5;
+      border-radius: 8px;
+      padding: 18px 20px;
+      font-family: "SFMono-Regular", Consolas, "Liberation Mono", Menlo, monospace;
+      font-size: 13px;
+      line-height: 1.7;
+      overflow-x: auto;
+      margin: 14px 0;
+    }
+    code {
+      background: #eaf1fb;
+      color: #1e3a5f;
+      border-radius: 4px;
+      padding: 2px 6px;
+      font-family: "SFMono-Regular", Consolas, monospace;
+      font-size: 13px;
+    }
+    pre code { background: none; color: inherit; padding: 0; }
+
+    /* ── Table ── */
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 14px 0;
+      font-size: 14px;
+    }
+    th {
+      background: #eaf1fb;
+      color: #1e3a5f;
+      font-weight: 600;
+      padding: 10px 14px;
+      text-align: left;
+      border: 1px solid #d4e3f5;
+    }
+    td {
+      padding: 9px 14px;
+      border: 1px solid #e8edf3;
+      vertical-align: top;
+    }
+    tr:nth-child(even) td { background: #f8fafc; }
+
+    /* ── Callout boxes ── */
+    .callout {
+      border-radius: 8px;
+      padding: 14px 18px;
+      margin: 14px 0;
+      font-size: 14px;
+    }
+    .callout-blue   { background: #eaf1fb; border-left: 4px solid #2d6a9f; }
+    .callout-green  { background: #eafaf1; border-left: 4px solid #27ae60; }
+    .callout-orange { background: #fef9ec; border-left: 4px solid #f39c12; }
+    .callout strong { font-weight: 600; }
+
+    /* ── Diagram ── */
+    .diagram {
+      background: #1e2d3d;
+      color: #a8d8ea;
+      border-radius: 8px;
+      padding: 20px 24px;
+      font-family: "SFMono-Regular", Consolas, monospace;
+      font-size: 13px;
+      line-height: 1.9;
+      margin: 14px 0;
+      overflow-x: auto;
+      white-space: pre;
+    }
+
+    /* ── Keyword highlight ── */
+    .kw { color: #e6b84a; }
+    .cm { color: #6a9fb5; }
+
+    /* ── Footer ── */
+    .footer {
+      text-align: center;
+      color: #999;
+      font-size: 13px;
+      margin-top: 40px;
+      padding-top: 20px;
+      border-top: 1px solid #e0e6ed;
+    }
+  </style>
+</head>
+<body>
+<div class="page">
+
+  <!-- Header -->
+  <div class="header">
+    <h1>微服务架构基础概念</h1>
+    <p>结合 cm-cloud-b2b 本地启动排错过程整理的知识点</p>
+    <span class="tag">Nacos</span>
+    <span class="tag">Spring Bean</span>
+    <span class="tag">Redis / Redisson</span>
+    <span class="tag">Gateway</span>
+    <span class="tag">Feign</span>
+    <span class="tag">鉴权</span>
+  </div>
+
+  <!-- TOC -->
+  <div class="toc">
+    <h2>目录</h2>
+    <ol>
+      <li><a href="#nacos">Nacos 是什么</a></li>
+      <li><a href="#bean">Spring Bean 是什么</a></li>
+      <li><a href="#redis-redisson">Redis 与 Redisson 的区别</a></li>
+      <li><a href="#gateway-feign">Gateway 与 Feign 的分工</a></li>
+      <li><a href="#service-isolation">微服务 Bean 隔离原则</a></li>
+      <li><a href="#base-common">BaseCommonService 的设计意图</a></li>
+      <li><a href="#auth">鉴权链路：system / gateway / jwt</a></li>
+      <li><a href="#startup-order">服务启动顺序</a></li>
+    </ol>
+  </div>
+
+  <!-- 1. Nacos -->
+  <div class="card" id="nacos">
+    <h2>1. Nacos 是什么</h2>
+    <p>Nacos 同时扮演两个角色，互相独立：</p>
+
+    <table>
+      <tr>
+        <th>角色</th>
+        <th>比喻</th>
+        <th>实际作用</th>
+      </tr>
+      <tr>
+        <td><strong>配置中心</strong></td>
+        <td>远程共享的 application.yml</td>
+        <td>集中存储数据库地址、Redis 密码、业务开关等配置，所有服务启动时来拉取，修改一处全部生效</td>
+      </tr>
+      <tr>
+        <td><strong>服务注册与发现</strong></td>
+        <td>微服务的"电话簿"</td>
+        <td>服务启动时登记自己的 IP:端口；Feign 调用时来查对方现在在哪台机器的哪个端口</td>
+      </tr>
+    </table>
+
+    <div class="callout callout-blue">
+      <strong>不是控制器。</strong>Nacos 不发指令、不调度服务，只负责"存信息、提供查询"。各服务主动来读/写，Nacos 是被动的数据仓库。
+    </div>
+
+    <h3>本项目的 Nacos 地址</h3>
+    <pre><code>地址：183.201.231.23:8089
+命名空间：99bc1e22-9c7a-42c0-9bf9-a69069071b6b
+配置文件：cm.yaml（通用）+ cm-business-dev.yaml（业务）</code></pre>
+  </div>
+
+  <!-- 2. Bean -->
+  <div class="card" id="bean">
+    <h2>2. Spring Bean 是什么</h2>
+    <p><strong>Bean 就是交给 Spring 容器统一管理的对象。</strong></p>
+
+    <h3>没有 Spring</h3>
+    <pre><code class="kw">// 每个地方都要自己 new，自己管生命周期
+UserService serviceA = new UserService();
+UserService serviceB = new UserService();  // 又一个独立对象</code></pre>
+
+    <h3>有了 Spring</h3>
+    <pre><code class="kw">@Service
+class UserService { ... }   // 声明为 Bean
+
+// Spring 只创建一次，谁需要就注入同一个实例
+@Autowired UserService userService;   // 注入</code></pre>
+
+    <div class="diagram">Spring IoC 容器
+┌─────────────────────────────────────────┐
+│  Bean: UserService       (单例，只有一个) │
+│  Bean: OrderService                      │
+│  Bean: RedisConfig                       │
+│  Bean: ShiroConfig                       │
+│  ...                                     │
+└─────────────────────────────────────────┘
+      ↑ 谁需要某个 Bean，Spring 自动注入
+      @Autowired / @Resource</div>
+
+    <p>Spring Boot 通过 <code>@Component</code>、<code>@Service</code>、<code>@Repository</code>、<code>@Configuration</code>、<code>@Bean</code> 等注解声明 Bean。</p>
+  </div>
+
+  <!-- 3. Redis / Redisson -->
+  <div class="card" id="redis-redisson">
+    <h2>3. Redis 与 Redisson 的区别</h2>
+
+    <table>
+      <tr>
+        <th></th>
+        <th>Redis</th>
+        <th>Redisson</th>
+        <th>Spring RedisTemplate</th>
+      </tr>
+      <tr>
+        <td><strong>是什么</strong></td>
+        <td>数据库服务器（进程）</td>
+        <td>Java 客户端库</td>
+        <td>另一个 Java 客户端库</td>
+      </tr>
+      <tr>
+        <td><strong>比喻</strong></td>
+        <td>自来水管网（基础设施）</td>
+        <td>带净水器+热水器的高级水龙头</td>
+        <td>普通水龙头（只能开关）</td>
+      </tr>
+      <tr>
+        <td><strong>提供能力</strong></td>
+        <td>存/取 key-value 数据</td>
+        <td>分布式锁、分布式集合、限流器等高级工具</td>
+        <td>基本的 get/set/del 操作</td>
+      </tr>
+    </table>
+
+    <h3>本项目为什么需要 Redisson</h3>
+    <p><code>CmB2bStockServiceImpl</code> 的库存扣减需要<strong>分布式锁</strong>：多个服务实例同时处理同一商品的订单时，必须保证同一时刻只有一个实例能修改库存，否则会出现超卖。</p>
+    <pre><code>// 同一商品的库存操作加锁
+String lockKey = "b2b:stock:" + supplierId + ":" + productId;
+RLock lock = redissonClient.getLock(lockKey);
+lock.lock(5, TimeUnit.SECONDS);   // 最多持锁5秒
+try {
+    // ... 扣减库存
+} finally {
+    lock.unlock();
+}</code></pre>
+
+    <div class="callout callout-orange">
+      <strong>只有 cm-cloud-b2b 用了 Redisson。</strong>其他业务服务只用 RedisTemplate 做缓存，不需要分布式锁，因此没有引入 <code>redisson-spring-boot-starter</code>。
+    </div>
+  </div>
+
+  <!-- 4. Gateway / Feign -->
+  <div class="card" id="gateway-feign">
+    <h2>4. Gateway 与 Feign 的分工</h2>
+
+    <h3>Gateway：外→内 统一入口</h3>
+    <p>只负责接收<strong>外部请求</strong>（浏览器、App）并路由到对应的内部微服务。</p>
+    <div class="diagram">浏览器 / App
+      ↓  HTTP 请求
+  ┌──────────────────────────┐
+  │      cm-cloud-gateway    │  统一验证 JWT、路由分发
+  └──────────────────────────┘
+      ↓              ↓
+cm-cloud-b2b   cm-cloud-shop   （内部服务）</div>
+
+    <h3>Feign：内→内 点对点调用</h3>
+    <p>微服务之间互相调用时，<strong>不经过 Gateway</strong>，通过 Feign 客户端直接点对点通信，Nacos 提供地址查找。</p>
+    <div class="diagram">cm-cloud-b2b
+      ↓  @FeignClient("cm-cloud-system")
+      ↓  Nacos 查询 cm-cloud-system 的 IP:端口
+      ↓  直接 HTTP 调用
+cm-cloud-system   （绕过 Gateway）</div>
+
+    <div class="callout callout-green">
+      <strong>口诀：</strong>对外统一走 Gateway，内部互调走 Feign（直连），不绕回 Gateway。
+    </div>
+  </div>
+
+  <!-- 5. Bean 隔离 -->
+  <div class="card" id="service-isolation">
+    <h2>5. 微服务 Bean 隔离原则</h2>
+    <p>这是最容易误解的地方：<strong>每个微服务运行在独立的 JVM 进程，Spring 容器互不相通。</strong></p>
+    <div class="diagram">cm-cloud-system JVM                cm-cloud-b2b JVM
+┌─────────────────────┐           ┌─────────────────────┐
+│ Bean: UserService    │           │ Bean: StockService   │
+│ Bean: MenuService    │   ✗ 不通  │ Bean: AutoLogAspect  │
+│ Bean: SysLogService  │           │   ↑ 必须在这里有实现  │
+└─────────────────────┘           └─────────────────────┘</div>
+    <p>即使 cm-cloud-system 正在运行，它的 Bean <strong>也不会自动注入</strong>到 b2b 的容器里。b2b 需要某个功能，只能：</p>
+    <ol>
+      <li>自己的 JAR 里有实现类（本地 Bean）</li>
+      <li>或者通过 Feign HTTP 调用 system 的 REST 接口（远程调用，不是 Bean 注入）</li>
+    </ol>
+  </div>
+
+  <!-- 6. BaseCommonService -->
+  <div class="card" id="base-common">
+    <h2>6. BaseCommonService 的设计意图</h2>
+
+    <p>这个接口定义了 3 个 <code>addLog</code> 方法，用于记录操作日志到 <code>sys_log</code> 数据库表。</p>
+
+    <h3>正确的设计：本地实现 + 直写 DB</h3>
+    <p>设计意图是：<code>BaseCommonServiceImpl</code> 随 <code>cm-boot-base-core.jar</code> 嵌入每个业务服务，<strong>直接用 BaseCommonMapper 写日志到 MySQL</strong>，不需要跨服务调用。</p>
+    <div class="diagram">cm-cloud-b2b JVM:
+┌──────────────────────────────────┐
+│  cm-boot-base-core.jar（内嵌）    │
+│    BaseCommonServiceImpl          │──→ 直写 sys_log 表（同一MySQL）
+│    BaseCommonMapper               │
+└──────────────────────────────────┘</div>
+
+    <h3>为什么我们遇到了问题</h3>
+    <p>本地 Maven 仓库中的 <code>cm-boot-base-core-3.7.0.jar</code> 版本落后，<code>BaseCommonServiceImpl</code> 没有被打包进去（虽然源码目录有这个文件）。这是 JAR 版本不同步的问题，不是架构设计问题。</p>
+
+    <h3>三种解决方案对比</h3>
+    <table>
+      <tr>
+        <th>方案</th>
+        <th>做法</th>
+        <th>适用场景</th>
+      </tr>
+      <tr>
+        <td>✅ 临时方案（已用）</td>
+        <td>在 b2b 里写 <code>B2bBaseCommonService</code>，日志打到 SLF4J</td>
+        <td>本地开发快速启动</td>
+      </tr>
+      <tr>
+        <td>⭐ 正确方案</td>
+        <td>修复 cm-boot-base-core JAR，包含 BaseCommonServiceImpl</td>
+        <td>生产部署</td>
+      </tr>
+      <tr>
+        <td>备选方案</td>
+        <td>改造 autoLogAspect，通过 Feign 调 system 日志接口</td>
+        <td>需要统一日志服务的场景</td>
+      </tr>
+    </table>
+  </div>
+
+  <!-- 7. 鉴权 -->
+  <div class="card" id="auth">
+    <h2>7. 鉴权链路：system / gateway / JWT</h2>
+
+    <h3>完整鉴权流程</h3>
+    <div class="diagram">① 用户登录
+   浏览器 ──POST /sys/login──→ Gateway ──→ cm-cloud-system
+                                              生成 JWT token
+   浏览器 ←── 返回 token ──────────────────────────────────
+
+② 后续业务请求
+   浏览器 ──GET /b2b/catalog/list──→ Gateway
+   Header: Authorization: Bearer &lt;token&gt;     │
+                                              验证 JWT（调 system）
+                                              token 合法 ↓
+                                         cm-cloud-b2b 处理业务
+                                              ↓
+   浏览器 ←── 返回数据 ───────────────────────────────────</div>
+
+    <h3>微服务模式下 JWT 的特殊处理</h3>
+    <pre><code>// ShiroConfig.java
+Object cloudServer = env.getProperty(CommonConstant.CLOUD_SERVER_KEY);
+filterMap.put("jwt", new JwtFilter(cloudServer == null));
+//                                  ↑
+//         单体模式（null）= true：b2b 自己严格验 JWT
+//         云模式（非null）= false：信任 Gateway 已验，b2b 宽松处理</code></pre>
+
+    <div class="callout callout-blue">
+      <strong>为什么我们本地测试没有鉴权报错？</strong><br>
+      我们直接访问 <code>localhost:7015</code>（绕过了 Gateway），且处于云模式（JwtFilter 宽松）。正式走 Gateway 后，没有有效 token 就无法进入业务接口。
+    </div>
+
+    <h3>b2b 需要 system 在线的场景</h3>
+    <table>
+      <tr>
+        <th>场景</th>
+        <th>是否需要 system</th>
+      </tr>
+      <tr>
+        <td>b2b 服务本身启动</td>
+        <td>不需要</td>
+      </tr>
+      <tr>
+        <td>通过 Gateway 的 API 请求鉴权</td>
+        <td>需要（验 JWT）</td>
+      </tr>
+      <tr>
+        <td>操作日志写入</td>
+        <td>不需要（直写 DB）</td>
+      </tr>
+      <tr>
+        <td>权限校验（@RequiresPermission）</td>
+        <td>需要（查用户权限）</td>
+      </tr>
+    </table>
+  </div>
+
+  <!-- 8. 启动顺序 -->
+  <div class="card" id="startup-order">
+    <h2>8. 服务启动顺序</h2>
+
+    <p>各服务都能独立启动，顺序影响的是<strong>功能是否可用</strong>，不影响服务进程本身能否运行。</p>
+
+    <div class="diagram">必须先启动：
+  Redis（本地）         ← Shiro 会话缓存、Redisson 锁
+  Nacos（远端已运行）   ← 所有服务的配置拉取 + 注册
+
+推荐的本地完整开发启动顺序：
+  1. brew services start redis
+  2. cm-cloud-system    （登录、JWT签发、用户权限）
+  3. cm-cloud-gateway   （路由 + 统一鉴权）
+  4. cm-cloud-b2b       （业务功能）
+
+最简调试模式（当前）：
+  1. brew services start redis
+  2. cm-cloud-b2b 直接起，绕过 Gateway 直调 localhost:7015</div>
+
+    <div class="callout callout-orange">
+      <strong>cm-boot-base-core 不是服务</strong>，它是一个 JAR 库，被打包嵌入到每个业务服务里，不需要单独启动。
+    </div>
+  </div>
+
+  <div class="footer">
+    记录日期：2026-05-24 &nbsp;·&nbsp; 项目：sx-Cultural-Tourism cm-cloud-b2b &nbsp;·&nbsp; 版本：JeecgBoot 3.7.0
+  </div>
+
+</div>
+</body>
+</html>

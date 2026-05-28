@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="org.jeecg.b2b.supplier.mapper.CmB2bSupplierQuoteTierMapper">
+
+    <resultMap id="BaseResultMap" type="org.jeecg.b2b.supplier.entity.CmB2bSupplierQuoteTier">
+        <id column="id" property="id"/>
+        <result column="quote_id" property="quoteId"/>
+        <result column="min_qty" property="minQty"/>
+        <result column="max_qty" property="maxQty"/>
+        <result column="unit_price" property="unitPrice"/>
+        <result column="create_by" property="createBy"/>
+        <result column="create_time" property="createTime"/>
+    </resultMap>
+
+    <select id="selectByQuoteId" resultMap="BaseResultMap">
+        SELECT * FROM cm_b2b_supplier_quote_tier
+        WHERE quote_id = #{quoteId}
+        ORDER BY min_qty ASC
+    </select>
+
+    <select id="selectByQuoteIds" resultMap="BaseResultMap">
+        SELECT * FROM cm_b2b_supplier_quote_tier
+        WHERE quote_id IN
+        <foreach collection="list" item="id" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+        ORDER BY quote_id, min_qty ASC
+    </select>
+
+</mapper>

@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="org.jeecg.b2b.settlement.mapper.CmB2bProfitRecordMapper">
+
+    <resultMap id="BaseResultMap" type="org.jeecg.b2b.settlement.entity.CmB2bProfitRecord">
+        <id column="id" property="id"/>
+        <result column="collective_order_id" property="collectiveOrderId"/>
+        <result column="store_settlement_total" property="storeSettlementTotal"/>
+        <result column="supplier_settlement_total" property="supplierSettlementTotal"/>
+        <result column="commission_total" property="commissionTotal"/>
+        <result column="gross_profit" property="grossProfit"/>
+        <result column="profit_rate" property="profitRate"/>
+        <result column="calc_time" property="calcTime"/>
+        <result column="create_by" property="createBy"/>
+        <result column="create_time" property="createTime"/>
+    </resultMap>
+
+    <!-- 查询指定时间范围内的利润汇总 -->
+    <select id="selectSummary" resultType="org.jeecg.b2b.settlement.vo.ProfitSummaryVO">
+        SELECT
+            COUNT(*) AS totalOrders,
+            COALESCE(SUM(store_settlement_total), 0) AS totalStoreAmount,
+            COALESCE(SUM(supplier_settlement_total), 0) AS totalSupplierAmount,
+            COALESCE(SUM(commission_total), 0) AS totalCommission,
+            COALESCE(SUM(gross_profit), 0) AS totalGrossProfit,
+            CASE WHEN SUM(store_settlement_total) > 0
+                 THEN ROUND(SUM(gross_profit) / SUM(store_settlement_total), 4)
+                 ELSE 0 END AS avgProfitRate
+        FROM cm_b2b_profit_record
+        WHERE 1=1
+        <if test="startTime != null"> AND calc_time &gt;= #{startTime} </if>
+        <if test="endTime != null">   AND calc_time &lt;= #{endTime} </if>
+    </select>
+
+    <!-- 查询指定时间范围内的每日利润趋势 -->
+    <select id="selectTrend" resultType="org.jeecg.b2b.settlement.vo.ProfitTrendVO">
+        SELECT
+            DATE_FORMAT(calc_time, '%Y-%m-%d') AS statDate,
+            COUNT(*) AS orderCount,
+            COALESCE(SUM(store_settlement_total), 0) AS storeAmount,
+            COALESCE(SUM(supplier_settlement_total), 0) AS supplierAmount,
+            COALESCE(SUM(gross_profit), 0) AS grossProfit
+        FROM cm_b2b_profit_record
+        WHERE 1=1
+        <if test="startTime != null"> AND calc_time &gt;= #{startTime} </if>
+        <if test="endTime != null">   AND calc_time &lt;= #{endTime} </if>
+        GROUP BY DATE_FORMAT(calc_time, '%Y-%m-%d')
+        ORDER BY statDate ASC
+    </select>
+
+</mapper>

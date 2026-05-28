@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="org.jeecg.b2b.collective.mapper.CmB2bCollectiveOrderItemMapper">
+
+    <resultMap id="BaseResultMap" type="org.jeecg.b2b.collective.entity.CmB2bCollectiveOrderItem">
+        <id column="id" property="id"/>
+        <result column="collective_order_id" property="collectiveOrderId"/>
+        <result column="supplier_id" property="supplierId"/>
+        <result column="product_id" property="productId"/>
+        <result column="catalog_id" property="catalogId"/>
+        <result column="product_name" property="productName"/>
+        <result column="unit" property="unit"/>
+        <result column="total_qty" property="totalQty"/>
+        <result column="delivered_qty" property="deliveredQty"/>
+        <result column="unit_price" property="unitPrice"/>
+        <result column="subtotal" property="subtotal"/>
+        <result column="quote_id" property="quoteId"/>
+        <result column="create_by" property="createBy"/>
+        <result column="create_time" property="createTime"/>
+        <result column="update_by" property="updateBy"/>
+        <result column="update_time" property="updateTime"/>
+    </resultMap>
+
+    <select id="selectByCollectiveOrderId" resultMap="BaseResultMap">
+        SELECT * FROM cm_b2b_collective_order_item
+        WHERE collective_order_id = #{collectiveOrderId}
+    </select>
+
+    <select id="selectByCollectiveOrderIds" resultMap="BaseResultMap">
+        SELECT * FROM cm_b2b_collective_order_item
+        WHERE collective_order_id IN
+        <foreach collection="ids" item="id" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+    </select>
+
+</mapper>

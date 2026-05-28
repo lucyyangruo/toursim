@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="org.jeecg.b2b.store.mapper.CmB2bStoreStockMapper">
+
+    <resultMap id="BaseResultMap" type="org.jeecg.b2b.store.entity.CmB2bStoreStock">
+        <id column="id" property="id"/>
+        <result column="store_id" property="storeId"/>
+        <result column="product_id" property="productId"/>
+        <result column="catalog_id" property="catalogId"/>
+        <result column="available_qty" property="availableQty"/>
+        <result column="alert_qty" property="alertQty"/>
+        <result column="last_in_time" property="lastInTime"/>
+        <result column="create_by" property="createBy"/>
+        <result column="create_time" property="createTime"/>
+        <result column="update_by" property="updateBy"/>
+        <result column="update_time" property="updateTime"/>
+    </resultMap>
+
+    <select id="selectByStoreProduct" resultMap="BaseResultMap">
+        SELECT * FROM cm_b2b_store_stock
+        WHERE store_id = #{storeId}
+          AND product_id = #{productId}
+        LIMIT 1
+    </select>
+
+</mapper>

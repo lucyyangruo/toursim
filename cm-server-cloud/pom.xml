@@ -22,6 +22,7 @@
         <module>cm-cloud-inventory</module>
         <module>cm-cloud-supply</module>
         <module>cm-cloud-tickets</module>
+        <module>cm-cloud-b2b</module>
     </modules>
 
 </project>
