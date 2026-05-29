@@ -7,6 +7,7 @@ import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiOperation;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.shiro.authz.annotation.RequiresPermissions;
+import org.jeecg.b2b.common.service.B2bMerchantAccessService;
 import org.jeecg.b2b.supplier.entity.CmB2bSupplier;
 import org.jeecg.b2b.supplier.service.ICmB2bSupplierService;
 import org.jeecg.b2b.supplier.vo.SupplierApplyVO;
@@ -14,7 +15,6 @@ import org.jeecg.b2b.supplier.vo.SupplierReviewVO;
 import org.jeecg.common.api.vo.Result;
 import org.jeecg.common.system.base.controller.JeecgController;
 import org.jeecg.common.system.query.QueryGenerator;
-import org.jeecg.config.shiro.IgnoreAuth;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.*;
 
@@ -30,12 +30,15 @@ public class CmB2bSupplierController extends JeecgController<CmB2bSupplier, ICmB
     @Autowired
     private ICmB2bSupplierService supplierService;
 
+    @Autowired
+    private B2bMerchantAccessService merchantAccessService;
+
     /**
-     * 供应商申请入驻（公开接口）
-     * 预期权限：公开
+     * 供应商申请入驻（登录用户）
+     * 预期权限：已登录用户
      */
     @ApiOperation(value = "供应商申请入驻")
-    @IgnoreAuth
+    @RequiresPermissions("b2b:supplier:apply")
     @PostMapping("/apply")
     public Result<Map<String, Object>> applySupplier(@RequestBody SupplierApplyVO vo) {
         Map<String, Object> result = supplierService.apply(vo);
@@ -67,6 +70,7 @@ public class CmB2bSupplierController extends JeecgController<CmB2bSupplier, ICmB
     @RequiresPermissions("b2b:supplier:detail")
     @GetMapping("/{id}")
     public Result<CmB2bSupplier> detail(@PathVariable String id) {
+        merchantAccessService.resolveSupplierId(id);
         CmB2bSupplier supplier = supplierService.getById(id);
         if (supplier == null) {
             return Result.error("供应商不存在");
@@ -94,6 +98,7 @@ public class CmB2bSupplierController extends JeecgController<CmB2bSupplier, ICmB
     @RequiresPermissions("b2b:supplier:update")
     @PutMapping("/update")
     public Result<String> update(@RequestBody CmB2bSupplier supplier) {
+        merchantAccessService.resolveSupplierId(supplier.getId());
         supplierService.updateById(supplier);
         return Result.OK("更新成功");
     }

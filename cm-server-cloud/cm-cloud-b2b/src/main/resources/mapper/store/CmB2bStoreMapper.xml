@@ -5,7 +5,10 @@
     <resultMap id="BaseResultMap" type="org.jeecg.b2b.store.entity.CmB2bStore">
         <id column="id" property="id"/>
         <result column="store_name" property="storeName"/>
+        <result column="auth_type" property="authType"/>
+        <result column="logo_id" property="logoId"/>
         <result column="store_type" property="storeType"/>
+        <result column="main_category" property="mainCategory"/>
         <result column="contact_person" property="contactPerson"/>
         <result column="contact_phone" property="contactPhone"/>
         <result column="contact_email" property="contactEmail"/>
@@ -13,7 +16,16 @@
         <result column="city" property="city"/>
         <result column="address" property="address"/>
         <result column="business_license" property="businessLicense"/>
+        <result column="bank_account" property="bankAccount"/>
+        <result column="bank_name" property="bankName"/>
+        <result column="bank_no" property="bankNo"/>
+        <result column="description" property="description"/>
+        <result column="store_photos" property="storePhotos"/>
+        <result column="map_address" property="mapAddress"/>
+        <result column="coordinate" property="coordinate"/>
         <result column="status" property="status"/>
+        <result column="review_status" property="reviewStatus"/>
+        <result column="operation_status" property="operationStatus"/>
         <result column="review_remark" property="reviewRemark"/>
         <result column="reviewer" property="reviewer"/>
         <result column="review_time" property="reviewTime"/>

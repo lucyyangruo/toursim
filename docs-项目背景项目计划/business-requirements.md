@@ -21,7 +21,7 @@
 | 入驻申请（填写基本信息、上传证照） | ✅ 已实现 | cm_shop_supplier，含营业执照、门牌照、身份证字段 |
 | 审批流（平台审核入驻资质） | ✅ 已实现 | status 字段，含审批状态 |
 | 保证金缴纳 | ✅ 已实现 | depositMoney 字段 |
-| 门店/供应商类型区分 | ✅ 已实现 | storeType（10=普通/20=自营），supplierType（美食/超市/服务等） |
+| 门店/供应商类型区分 | ✅ 已实现 | B2B storeType 暂统一为 1=普通、2=自营、3=文旅优选；supplierType 保留业务分类 |
 | 物理门店信息（坐标、营业时间） | ✅ 已实现 | coordinate、businessTime 字段 |
 | 平台抽成比例配置 | ✅ 已实现 | revenueSplit 字段 |
 

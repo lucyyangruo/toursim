@@ -395,7 +395,7 @@ curl http://127.0.0.1:7015/actuator/health
 
 # eyJ0eXAiOiJKV1QiLCJhbGciOiJIUzI1NiJ9.eyJleHAiOjE3ODAxOTgxOTYsInVzZXJuYW1lIjoiYWRtaW4ifQ.VhOVefyo4dUZVnLdoJ0JoALZtMXzV7lT1xBVljzUPSE
 
-eyJ0eXAiOiJKV1QiLCJhbGciOiJIUzI1NiJ9.eyJleHAiOjE3ODAxOTg0ODAsInVzZXJuYW1lIjoiYWRtaW4ifQ.saLYAxb_OjoQp0V5CWa9QCZfOlaxbbbnpatlDn08er0
+# eyJ0eXAiOiJKV1QiLCJhbGciOiJIUzI1NiJ9.eyJleHAiOjE3ODAxOTg0ODAsInVzZXJuYW1lIjoiYWRtaW4ifQ.saLYAxb_OjoQp0V5CWa9QCZfOlaxbbbnpatlDn08er0
 
 curl -X POST http://127.0.0.1:8001/sys/login \
   -H 'Content-Type: application/json' \
@@ -404,3 +404,81 @@ curl -X POST http://127.0.0.1:8001/sys/login \
 拿到返回里的 token 后：
 curl "http://127.0.0.1:9991/b2b/catalog/list?pageNo=1&pageSize=5" \
   -H "X-Access-Token: eyJ0eXAiOiJKV1QiLCJhbGciOiJIUzI1NiJ9.eyJleHAiOjE3ODAxOTg0ODAsInVzZXJuYW1lIjoiYWRtaW4ifQ.saLYAxb_OjoQp0V5CWa9QCZfOlaxbbbnpatlDn08er0"
+
+5. 以后台日志保存的形式启动程序
+
+cd /Users/macbook/Documents/workspace/OctoberNew/原型/project/sx-Cultural-Tourism/code/tourism
+# 准备日志目录
+mkdir -p logs
+# no hang up “即使终端关闭，程序也不要挂掉。”
+# log位于tourism目录下,system是在serve/cloud/
+cd /Users/macbook/Documents/workspace/OctoberNew/原型/project/sx-Cultural-Tourism/code/tourism/cm-server-cloud/cm-cloud-system
+
+nohup env JAVA_HOME=/opt/homebrew/opt/openjdk@17 java \
+  -Djava.net.useSystemProxies=false \
+  -Dhttp.proxyHost= \
+  -Dhttps.proxyHost= \
+  -DsocksProxyHost= \
+  -jar target/cm-cloud-system-3.7.0.jar \
+  --spring.profiles.active=dev \
+  --spring.cloud.nacos.discovery.ip=127.0.0.1 \
+  --spring.cloud.inetutils.preferred-networks=127.0.0.1 \
+  > ../../logs/cm-system.log 2>&1 & echo $! > ../../logs/cm-system.pid
+
+# 查看日志
+tail -f /Users/macbook/Documents/workspace/OctoberNew/原型/project/sx-Cultural-Tourism/code/tourism/logs/cm-system.log
+
+# 后台启动b2b
+cd /Users/macbook/Documents/workspace/OctoberNew/原型/project/sx-Cultural-Tourism/code/tourism/cm-server-cloud/cm-cloud-b2b
+
+nohup env JAVA_HOME=/opt/homebrew/opt/openjdk@17 java \
+  -Djava.net.useSystemProxies=false \
+  -Dhttp.proxyHost= \
+  -Dhttps.proxyHost= \
+  -DsocksProxyHost= \
+  -jar target/cm-cloud-b2b-3.7.0.jar \
+  --spring.profiles.active=dev \
+  '--mybatis-plus.mapper-locations=classpath*:mapper/**/*Mapper.xml,classpath*:org/jeecg/modules/**/xml/*Mapper.xml' \
+  '--spring.datasource.dynamic.primary=master' \
+  '--spring.datasource.dynamic.datasource.master.url=jdbc:mysql://183.201.222.122:13306/cm_tourism_business?characterEncoding=UTF-8&useUnicode=true&useSSL=false&tinyInt1isBit=false&allowPublicKeyRetrieval=true&serverTimezone=Asia/Shanghai' \
+  '--spring.datasource.dynamic.datasource.master.username=root' \
+  '--spring.datasource.dynamic.datasource.master.password=LiFeiHu990712_' \
+  '--spring.datasource.dynamic.datasource.master.driver-class-name=com.mysql.cj.jdbc.Driver' \
+  --spring.cloud.nacos.discovery.ip=127.0.0.1 \
+  --spring.cloud.inetutils.preferred-networks=127.0.0.1 \
+  > ../../logs/cm-b2b.log 2>&1 & echo $! > ../../logs/cm-b2b.pid
+
+# 查看日志
+tail -f /Users/macbook/Documents/workspace/OctoberNew/原型/project/sx-Cultural-Tourism/code/tourism/logs/cm-b2b.log
+
+# 后台启动gateway
+
+cd /Users/macbook/Documents/workspace/OctoberNew/原型/project/sx-Cultural-Tourism/code/tourism/cm-server-cloud/cm-cloud-gateway
+
+nohup env JAVA_HOME=/opt/homebrew/opt/openjdk@17 java \
+  -Djava.net.useSystemProxies=false \
+  -Dhttp.proxyHost= \
+  -Dhttps.proxyHost= \
+  -DsocksProxyHost= \
+  -jar target/cm-cloud-gateway-3.7.0.jar \
+  --spring.profiles.active=dev \
+  --spring.cloud.nacos.discovery.ip=127.0.0.1 \
+  --spring.cloud.inetutils.preferred-networks=127.0.0.1 \
+  > ../../logs/cm-gateway.log 2>&1 & echo $! > ../../logs/cm-gateway.pid
+
+# 查看日志
+tail -f /Users/macbook/Documents/workspace/OctoberNew/原型/project/sx-Cultural-Tourism/code/tourism/logs/cm-gateway.log
+
+# 停止服务
+kill $(cat /Users/macbook/Documents/workspace/OctoberNew/原型/project/sx-Cultural-Tourism/code/tourism/logs/cm-b2b.pid)
+kill $(cat /Users/macbook/Documents/workspace/OctoberNew/原型/project/sx-Cultural-Tourism/code/tourism/logs/cm-system.pid)
+kill $(cat /Users/macbook/Documents/workspace/OctoberNew/原型/project/sx-Cultural-Tourism/code/tourism/logs/cm-gateway.pid)
+
+# 验证端口
+lsof -nP -iTCP:8001 -sTCP:LISTEN
+lsof -nP -iTCP:7015 -sTCP:LISTEN
+lsof -nP -iTCP:9991 -sTCP:LISTEN
+
+
+
+

@@ -1994,6 +1994,29 @@ public class SysBaseApiImpl implements ISysBaseAPI {
 	}
 
 	@Override
+	@Transactional
+	public void addUserRole(String userId, String roleCode) {
+		if (!"b2b_supplier".equals(roleCode) && !"b2b_store".equals(roleCode)) {
+			throw new JeecgBootException("只允许绑定B2B供应商或门店角色");
+		}
+		SysUser user = sysUserService.getById(userId);
+		if (user == null) {
+			throw new JeecgBootException("用户不存在");
+		}
+		SysRole role = roleMapper.selectOne(new QueryWrapper<SysRole>().eq("role_code", roleCode));
+		if (role == null) {
+			throw new JeecgBootException("角色不存在：" + roleCode);
+		}
+		Long exists = sysUserRoleMapper.selectCount(new QueryWrapper<SysUserRole>()
+				.eq("user_id", userId)
+				.eq("role_id", role.getId()));
+		if (exists == null || exists == 0) {
+			sysUserRoleMapper.insert(new SysUserRole(userId, role.getId()));
+		}
+		redisUtil.del(String.format("%s::%s", CacheConstant.SYS_USERS_CACHE, user.getUsername()));
+	}
+
+	@Override
 	public String updateUser(JSONObject jsonObject) {
 		return null;
 	}

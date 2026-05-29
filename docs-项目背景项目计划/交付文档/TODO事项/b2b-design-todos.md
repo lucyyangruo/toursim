@@ -263,3 +263,89 @@ log.info("[AutoLog] content={} type={} operateType={}", logContent, logType, ope
 - `cm-boot-base-core/src/main/java/org/jeecg/modules/base/service/impl/BaseCommonServiceImpl.java`
 - `cm-module-system/cm-system-api/cm-system-cloud-api/src/main/java/org/jeecg/common/system/api/ISysBaseAPI.java`（如采用 Feign 方案）
 - B2B 各 Controller 写操作方法（补充 `@AutoLog`）
+
+---
+
+## TODO-007：门店 `storeType` 暂与供应商保持一致
+
+**当前实现**
+
+本期 B2B 入驻权限改造中，供应商和门店的 `storeType` 暂统一按以下枚举实施：
+
+- `1=普通`
+- `2=自营`
+- `3=文旅优选`
+
+门店 `storeType` 不默认采用 `cm-cloud-shop` 的 `store_type` 字典内容。历史 B2B 文档中曾写过 `1=普通门店、2=连锁门店`，该口径已废弃；如后续产品确认门店要独立分类，再另行设计。
+
+**问题**
+
+1. 当前供应商和门店临时共用一套 B2B 入驻分类，满足本期页面选项和后端校验。
+2. 该口径不是 `cm-cloud-shop` 的“普通/自营/平台”，不要直接复用商城字典。
+3. 后续若门店侧需要按采购主体、连锁总部、单体门店、景区门店等维度分类，需要新增门店独立枚举并迁移存量数据。
+
+**改进方向**
+
+- 当前建议新增 B2B 独立字典，供应商/门店可先共用 `b2b_store_type` 或拆分为 `b2b_supplier_store_type`、`b2b_store_type`。
+- 如果后续门店类别独立，同步修改 `cm_b2b_store.store_type` 注释、`StoreApplyVO` 校验、接口文档和前端选项。
+- 若门店类别影响下单、结算或可见目录，需要在对应业务查询中补充过滤条件。
+
+**涉及文件**
+
+- `b2b/store/entity/CmB2bStore.java`
+- `b2b/store/vo/StoreApplyVO.java`
+- `cm-cloud-b2b/src/main/resources/db/b2b_init.sql`
+- `docs-项目背景项目计划/b2b-api-contract.md`
+
+---
+
+## 补充确认：B2B 入驻绑定、联系人和状态口径
+
+**当前确认**
+
+- `coordinate` 表示地图坐标，不是联系人名称；建议保存经纬度字符串，例如 `lng,lat`。
+- 联系人名称保存到主体表的 `contactPerson` / `contact_person`，供应商写 `cm_b2b_supplier`，门店写 `cm_b2b_store`。
+- `cm_b2b_merchant_user` 是主体与系统用户的绑定关系表，保存 `userId`、`username`、`phone`、`memberRole`、`bindStatus` 等信息；其中 `phone` 可来自当前登录用户手机号或申请表的 `contactPhone`。
+- 本期审核通过时只激活一个 `OWNER` 绑定，并给该 `OWNER` 对应的 `sys_user` 授予 `b2b_supplier` 或 `b2b_store` 角色；不会给多个用户批量赋角色。
+- `ADMIN`、`STAFF` 等多成员邀请、角色分配属于后续扩展，当前不与 `coordinate` 关联。
+- `reviewStatus` 表示入驻审核状态：`0=待审核`、`1=审核通过`、`2=审核拒绝`。
+- `operationStatus` 表示业务启停状态：`0=待启用`、`1=启用`、`2=停用`。入驻审核阶段会随审核结果初始化或联动，审核通过后平台可单独通过该字段控制主体是否允许业务操作。
+- “校验同一用户不存在同类型 OWNER 的待审/已绑定申请”表示同一个用户在同一商户类型下不能重复拥有待审核或已绑定的 `OWNER` 申请，例如不能同时有两个供应商 OWNER 待审/已绑定；该规则不限制同一用户同时作为供应商 OWNER 和门店 OWNER，也不限制后续 `ADMIN`、`STAFF` 成员关系。
+
+**后续待确认**
+
+- 是否允许同一用户同时拥有供应商 OWNER 和门店 OWNER。
+- 公开入驻场景中，联系人手机号与最终认领账号手机号是否必须一致。
+- 停用主体时是否同步冻结 `cm_b2b_merchant_user` 绑定，或仅由 `operationStatus` 拦截业务操作。
+
+**涉及文件**
+
+- `b2b/merchant/entity/CmB2bMerchantUser.java`
+- `b2b/merchant/service/ICmB2bMerchantUserService.java`
+- `b2b/supplier/entity/CmB2bSupplier.java`
+- `b2b/store/entity/CmB2bStore.java`
+- `docs-项目背景项目计划/交付文档/TODO事项/b2b-public-onboarding-plan.md`
+
+---
+
+## TODO-008：公开入驻流程另行实现
+
+**当前实现**
+
+本期已将 B2B 供应商/门店入驻主流程调整为“登录用户提交申请”。`POST /b2b/supplier/apply`、`POST /b2b/store/apply` 需要当前用户身份，用于写入 `cm_b2b_merchant_user` 的负责人绑定关系。
+
+**问题**
+
+业务上仍可能需要二维码、公开表单、活动页等未登录入驻入口。但公开入口无法直接绑定 `sys_user`，需要独立处理账号认领、手机号校验、防刷和重复申请。
+
+**改进方向**
+
+- 按 `b2b-public-onboarding-plan.md` 独立实现公开入驻。
+- 公开申请先落入待认领记录或待审核主体，审核/认领后再绑定 `sys_user`。
+- 增加短信验证码、图形验证码、频控、同手机号/企业名称重复申请校验。
+- 与登录用户申请主流程共享资质字段，但不要绕过 `cm_b2b_merchant_user` 绑定模型。
+
+**涉及文件**
+
+- `docs-项目背景项目计划/交付文档/TODO事项/b2b-public-onboarding-plan.md`
+- 后续公开入驻 Controller/Service/VO

@@ -80,8 +80,10 @@ public class CmB2bStoreOrderServiceImpl extends ServiceImpl<CmB2bStoreOrderMappe
         if (store == null) {
             throw new JeecgBootException("门店不存在");
         }
-        if (store.getStatus() != 1) {
-            throw new JeecgBootException("门店尚未通过审核，无法下单");
+        Integer reviewStatus = store.getReviewStatus() != null ? store.getReviewStatus() : store.getStatus();
+        Integer operationStatus = store.getOperationStatus() != null ? store.getOperationStatus() : store.getStatus();
+        if (reviewStatus == null || reviewStatus != 1 || operationStatus == null || operationStatus != 1) {
+            throw new JeecgBootException("门店尚未通过审核或未启用，无法下单");
         }
         if (vo.getItems() == null || vo.getItems().isEmpty()) {
             throw new JeecgBootException("订单明细不能为空");

@@ -7,6 +7,7 @@ import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiOperation;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.shiro.authz.annotation.RequiresPermissions;
+import org.jeecg.b2b.common.service.B2bMerchantAccessService;
 import org.jeecg.b2b.store.entity.CmB2bStore;
 import org.jeecg.b2b.store.entity.CmB2bStoreProduct;
 import org.jeecg.b2b.store.entity.CmB2bStoreStock;
@@ -18,7 +19,6 @@ import org.jeecg.b2b.store.vo.StoreReviewVO;
 import org.jeecg.common.api.vo.Result;
 import org.jeecg.common.system.base.controller.JeecgController;
 import org.jeecg.common.system.query.QueryGenerator;
-import org.jeecg.config.shiro.IgnoreAuth;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.*;
 
@@ -40,12 +40,15 @@ public class CmB2bStoreController extends JeecgController<CmB2bStore, ICmB2bStor
     @Autowired
     private ICmB2bStoreStockService storeStockService;
 
+    @Autowired
+    private B2bMerchantAccessService merchantAccessService;
+
     /**
-     * 门店申请入驻（公开接口）
-     * 预期权限：公开
+     * 门店申请入驻（登录用户）
+     * 预期权限：已登录用户
      */
     @ApiOperation(value = "门店申请入驻")
-    @IgnoreAuth
+    @RequiresPermissions("b2b:store:apply")
     @PostMapping("/apply")
     public Result<Map<String, Object>> apply(@RequestBody StoreApplyVO vo) {
         Map<String, Object> result = storeService.apply(vo);
@@ -106,6 +109,8 @@ public class CmB2bStoreController extends JeecgController<CmB2bStore, ICmB2bStor
                                                      @RequestParam(defaultValue = "1") Integer pageNo,
                                                      @RequestParam(defaultValue = "10") Integer pageSize,
                                                      HttpServletRequest req) {
+        String storeId = merchantAccessService.resolveStoreId(stock.getStoreId());
+        stock.setStoreId(storeId);
         QueryWrapper<CmB2bStoreStock> queryWrapper = QueryGenerator.initQueryWrapper(stock, req.getParameterMap());
         Page<CmB2bStoreStock> page = new Page<>(pageNo, pageSize);
         IPage<CmB2bStoreStock> pageList = storeStockService.page(page, queryWrapper);
@@ -123,6 +128,8 @@ public class CmB2bStoreController extends JeecgController<CmB2bStore, ICmB2bStor
                                                          @RequestParam(defaultValue = "1") Integer pageNo,
                                                          @RequestParam(defaultValue = "10") Integer pageSize,
                                                          HttpServletRequest req) {
+        String storeId = merchantAccessService.resolveStoreId(product.getStoreId());
+        product.setStoreId(storeId);
         QueryWrapper<CmB2bStoreProduct> queryWrapper = QueryGenerator.initQueryWrapper(product, req.getParameterMap());
         Page<CmB2bStoreProduct> page = new Page<>(pageNo, pageSize);
         IPage<CmB2bStoreProduct> pageList = storeProductService.page(page, queryWrapper);

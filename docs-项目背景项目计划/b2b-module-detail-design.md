@@ -340,7 +340,7 @@ CREATE TABLE cm_b2b_stock_log (
 CREATE TABLE cm_b2b_store (
   id              VARCHAR(36)  PRIMARY KEY,
   store_name      VARCHAR(100) NOT NULL    COMMENT '门店名称',
-  store_type      TINYINT      DEFAULT 1   COMMENT '门店类型 1=普通门店 2=连锁门店',
+  store_type      TINYINT      DEFAULT 1   COMMENT '门店店铺类别 1=普通 2=自营 3=文旅优选',
   contact_person  VARCHAR(50)  NOT NULL    COMMENT '负责人姓名',
   contact_phone   VARCHAR(20)  NOT NULL    COMMENT '联系电话',
   contact_email   VARCHAR(100)             COMMENT '联系邮箱',

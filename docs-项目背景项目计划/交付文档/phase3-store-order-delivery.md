@@ -23,7 +23,7 @@
 | 字段 | 类型 | 说明 |
 |------|------|------|
 | `storeName` | String | 门店名称 |
-| `storeType` | Integer | 门店类型（扩展用） |
+| `storeType` | Integer | 门店店铺类别：1=普通，2=自营，3=文旅优选 |
 | `contactPerson/Phone/Email` | String | 联系人信息 |
 | `province/city/address` | String | 地址信息 |
 | `businessLicense` | String | 营业执照号 |

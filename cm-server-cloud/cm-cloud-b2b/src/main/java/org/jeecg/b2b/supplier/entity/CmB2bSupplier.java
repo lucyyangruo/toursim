@@ -30,6 +30,18 @@ public class CmB2bSupplier implements Serializable {
     @ApiModelProperty(value = "供应商名称（公司名）")
     private String supplierName;
 
+    @ApiModelProperty(value = "认证类型 PERSONAL/MERCHANT/SUPPLIER")
+    private String authType;
+
+    @ApiModelProperty(value = "logo文件ID或URL")
+    private String logoId;
+
+    @ApiModelProperty(value = "供应商店铺类别 1=普通 2=自营 3=文旅优选")
+    private Integer storeType;
+
+    @ApiModelProperty(value = "主营类别")
+    private String mainCategory;
+
     @ApiModelProperty(value = "联系人姓名")
     private String contactPerson;
 
@@ -54,8 +66,35 @@ public class CmB2bSupplier implements Serializable {
     @ApiModelProperty(value = "经营品类（多个，逗号分隔）")
     private String categoryIds;
 
+    @ApiModelProperty(value = "银行账号")
+    private String bankAccount;
+
+    @ApiModelProperty(value = "开户行")
+    private String bankName;
+
+    @ApiModelProperty(value = "开户行号")
+    private String bankNo;
+
+    @ApiModelProperty(value = "简介")
+    private String description;
+
+    @ApiModelProperty(value = "店铺照片，多张")
+    private String storePhotos;
+
+    @ApiModelProperty(value = "地图地址")
+    private String mapAddress;
+
+    @ApiModelProperty(value = "地图坐标")
+    private String coordinate;
+
     @ApiModelProperty(value = "入驻状态 0=待审 1=已通过 2=已拒绝 3=已停用")
     private Integer status;
+
+    @ApiModelProperty(value = "审核状态 0=待审核 1=审核通过 2=审核拒绝")
+    private Integer reviewStatus;
+
+    @ApiModelProperty(value = "业务状态 0=待启用 1=启用 2=停用")
+    private Integer operationStatus;
 
     @ApiModelProperty(value = "审核备注")
     private String reviewRemark;

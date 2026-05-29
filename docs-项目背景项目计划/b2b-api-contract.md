@@ -48,8 +48,6 @@ Authorization: Bearer <JeecgBoot Token>
 
 | 方法 | 路径 | 说明 |
 |------|------|------|
-| POST | `/b2b/supplier/apply` | 供应商入驻申请 |
-| POST | `/b2b/store/apply` | 门店入驻申请 |
 | POST | `/b2b/payment/callback/tonglian` | 通联支付回调 |
 | POST | `/b2b/payment/callback/wechat` | 微信支付回调 |
 | POST | `/b2b/payment/callback/alipay` | 支付宝回调 |
@@ -108,7 +106,7 @@ Authorization: Bearer <JeecgBoot Token>
 
 ```
 POST /b2b/supplier/apply
-权限：公开（无需 Token）
+权限：已登录用户
 ```
 
 **Request Body**
@@ -116,6 +114,7 @@ POST /b2b/supplier/apply
 ```json
 {
   "supplierName": "山西晋商食品有限公司",
+  "storeType": 1,
   "contactPerson": "张三",
   "contactPhone": "13800138000",
   "contactEmail": "zhangsan@example.com",
@@ -132,6 +131,7 @@ POST /b2b/supplier/apply
 | 字段 | 类型 | 必填 | 说明 |
 |------|------|------|------|
 | supplierName | string | ✅ | 公司名称，最长100字 |
+| storeType | int | | 供应商店铺类别：1=普通，2=自营，3=文旅优选 |
 | contactPerson | string | ✅ | 联系人姓名 |
 | contactPhone | string | ✅ | 手机号 |
 | contactEmail | string | | 联系邮箱 |
@@ -151,6 +151,8 @@ POST /b2b/supplier/apply
     "id": "b2b-supplier-uuid",
     "supplierName": "山西晋商食品有限公司",
     "status": 0,
+    "reviewStatus": 0,
+    "operationStatus": 0,
     "statusLabel": "待审核"
   }
 }
@@ -236,7 +238,9 @@ GET /b2b/supplier/{id}
     "reviewRemark": "",
     "reviewer": "admin",
     "reviewTime": "2025-01-02 09:00:00",
-    "loginAccount": "supplier_xxxxx",
+    "reviewStatus": 1,
+    "operationStatus": 1,
+    "loginAccount": null,
     "supplySourceId": null,
     "createTime": "2025-01-01 10:00:00"
   }
@@ -268,7 +272,7 @@ PUT /b2b/supplier/review
 | status | int | ✅ | 1=通过 2=拒绝 |
 | reviewRemark | string | | 审核备注（拒绝时建议必填） |
 
-**Response**（通过时返回生成的登录账号）
+**Response**（通过时返回被授权用户与角色，不再返回初始密码）
 
 ```json
 {
@@ -276,8 +280,10 @@ PUT /b2b/supplier/review
   "result": {
     "id": "b2b-supplier-uuid",
     "status": 1,
-    "loginAccount": "supplier_20250101001",
-    "initialPassword": "Cm@123456"
+    "reviewStatus": 1,
+    "operationStatus": 1,
+    "userId": "sys-user-id",
+    "roleCode": "b2b_supplier"
   }
 }
 ```
@@ -913,7 +919,7 @@ GET /b2b/stock/log
 
 ```
 POST /b2b/store/apply
-权限：公开（无需 Token）
+权限：已登录用户
 ```
 
 **Request Body**
@@ -935,7 +941,7 @@ POST /b2b/store/apply
 | 字段 | 类型 | 必填 | 说明 |
 |------|------|------|------|
 | storeName | string | ✅ | 门店名称 |
-| storeType | int | | 1=普通门店（默认）2=连锁门店 |
+| storeType | int | | 门店店铺类别：1=普通，2=自营，3=文旅优选；暂与供应商保持一致 |
 | contactPerson | string | ✅ | 负责人姓名 |
 | contactPhone | string | ✅ | 联系电话 |
 | address | string | ✅ | 详细地址 |
@@ -955,7 +961,7 @@ GET /b2b/store/list
 |------|------|
 | storeName | 模糊搜索 |
 | status | 0=待审 1=已通过 2=已拒绝 3=已停用 |
-| storeType | 1=普通 2=连锁 |
+| storeType | 门店店铺类别：1=普通，2=自营，3=文旅优选 |
 | province | 省份 |
 
 **Response records 字段**
@@ -965,7 +971,7 @@ GET /b2b/store/list
   "id": "store-uuid",
   "storeName": "太原兴和便利店",
   "storeType": 1,
-  "storeTypeLabel": "普通门店",
+  "storeTypeLabel": "普通",
   "contactPerson": "赵六",
   "contactPhone": "13600136000",
   "province": "山西省",
@@ -996,7 +1002,7 @@ PUT /b2b/store/review
 }
 ```
 
-**Response**（通过时返回账号信息）
+**Response**（通过时返回被授权用户与角色，不再返回初始密码）
 
 ```json
 {
@@ -1004,8 +1010,10 @@ PUT /b2b/store/review
   "result": {
     "id": "store-uuid",
     "status": 1,
-    "loginAccount": "store_20250101001",
-    "initialPassword": "Cm@123456"
+    "reviewStatus": 1,
+    "operationStatus": 1,
+    "userId": "sys-user-id",
+    "roleCode": "b2b_store"
   }
 }
 ```

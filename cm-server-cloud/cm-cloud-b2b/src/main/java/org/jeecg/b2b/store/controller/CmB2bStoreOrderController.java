@@ -7,6 +7,7 @@ import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiOperation;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.shiro.authz.annotation.RequiresPermissions;
+import org.jeecg.b2b.common.service.B2bMerchantAccessService;
 import org.jeecg.b2b.store.entity.CmB2bStoreOrder;
 import org.jeecg.b2b.store.service.ICmB2bStoreOrderService;
 import org.jeecg.b2b.store.vo.ConfirmReceiveVO;
@@ -29,6 +30,9 @@ public class CmB2bStoreOrderController extends JeecgController<CmB2bStoreOrder, 
     @Autowired
     private ICmB2bStoreOrderService storeOrderService;
 
+    @Autowired
+    private B2bMerchantAccessService merchantAccessService;
+
     /**
      * 门店下单
      * 预期权限：门店
@@ -37,6 +41,7 @@ public class CmB2bStoreOrderController extends JeecgController<CmB2bStoreOrder, 
     @RequiresPermissions("b2b:storeOrder:create")
     @PostMapping("/create")
     public Result<StoreOrderDetailVO> create(@RequestBody StoreOrderCreateVO vo) {
+        vo.setStoreId(merchantAccessService.resolveStoreId(vo.getStoreId()));
         StoreOrderDetailVO result = storeOrderService.create(vo);
         return Result.OK("下单成功", result);
     }
@@ -52,6 +57,7 @@ public class CmB2bStoreOrderController extends JeecgController<CmB2bStoreOrder, 
                                                 @RequestParam(required = false) Integer orderStatus,
                                                 @RequestParam(defaultValue = "1") Integer pageNo,
                                                 @RequestParam(defaultValue = "10") Integer pageSize) {
+        storeId = merchantAccessService.resolveStoreId(storeId);
         Page<CmB2bStoreOrder> page = new Page<>(pageNo, pageSize);
         IPage<CmB2bStoreOrder> pageList = storeOrderService.listByStore(storeId, orderStatus, page);
         return Result.OK(pageList);

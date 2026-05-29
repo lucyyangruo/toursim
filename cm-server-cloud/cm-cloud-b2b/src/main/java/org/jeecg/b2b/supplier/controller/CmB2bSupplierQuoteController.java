@@ -4,6 +4,7 @@ import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiOperation;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.shiro.authz.annotation.RequiresPermissions;
+import org.jeecg.b2b.common.service.B2bMerchantAccessService;
 import org.jeecg.b2b.supplier.entity.CmB2bSupplierQuote;
 import org.jeecg.b2b.supplier.service.ICmB2bSupplierQuoteService;
 import org.jeecg.b2b.supplier.vo.QuoteSubmitVO;
@@ -24,6 +25,9 @@ public class CmB2bSupplierQuoteController extends JeecgController<CmB2bSupplierQ
     @Autowired
     private ICmB2bSupplierQuoteService quoteService;
 
+    @Autowired
+    private B2bMerchantAccessService merchantAccessService;
+
     /**
      * 供应商提交报价（含阶梯）
      * 预期权限：供应商
@@ -32,6 +36,7 @@ public class CmB2bSupplierQuoteController extends JeecgController<CmB2bSupplierQ
     @RequiresPermissions("b2b:supplierQuote:submit")
     @PostMapping("/submit")
     public Result<Map<String, Object>> submit(@RequestBody QuoteSubmitVO vo) {
+        vo.setSupplierId(merchantAccessService.resolveSupplierId(vo.getSupplierId()));
         Map<String, Object> result = quoteService.submit(vo);
         return Result.OK("报价提交成功，等待平台审核", result);
     }
@@ -45,6 +50,7 @@ public class CmB2bSupplierQuoteController extends JeecgController<CmB2bSupplierQ
     @GetMapping("/list")
     public Result<List<Map<String, Object>>> list(@RequestParam(required = false) String supplierId,
                                                    @RequestParam(required = false) Integer status) {
+        supplierId = merchantAccessService.resolveSupplierId(supplierId);
         List<Map<String, Object>> result = quoteService.listWithTiers(supplierId, status);
         return Result.OK(result);
     }

@@ -7,6 +7,7 @@ import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiOperation;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.shiro.authz.annotation.RequiresPermissions;
+import org.jeecg.b2b.common.service.B2bMerchantAccessService;
 import org.jeecg.b2b.supplier.entity.CmB2bSupplierWarehouse;
 import org.jeecg.b2b.supplier.service.ICmB2bSupplierWarehouseService;
 import org.jeecg.common.api.vo.Result;
@@ -27,6 +28,9 @@ public class CmB2bSupplierWarehouseController extends JeecgController<CmB2bSuppl
     @Autowired
     private ICmB2bSupplierWarehouseService warehouseService;
 
+    @Autowired
+    private B2bMerchantAccessService merchantAccessService;
+
     /**
      * 添加仓库
      * 预期权限：供应商
@@ -35,6 +39,7 @@ public class CmB2bSupplierWarehouseController extends JeecgController<CmB2bSuppl
     @RequiresPermissions("b2b:supplierWarehouse:add")
     @PostMapping("/add")
     public Result<String> add(@RequestBody CmB2bSupplierWarehouse warehouse) {
+        warehouse.setSupplierId(merchantAccessService.resolveSupplierId(warehouse.getSupplierId()));
         warehouse.setStatus(1);
         warehouse.setCreateTime(new Date());
         warehouseService.save(warehouse);
@@ -49,6 +54,7 @@ public class CmB2bSupplierWarehouseController extends JeecgController<CmB2bSuppl
     @RequiresPermissions("b2b:supplierWarehouse:edit")
     @PutMapping("/edit")
     public Result<String> edit(@RequestBody CmB2bSupplierWarehouse warehouse) {
+        warehouse.setSupplierId(merchantAccessService.resolveSupplierId(warehouse.getSupplierId()));
         warehouse.setUpdateTime(new Date());
         warehouseService.updateById(warehouse);
         return Result.OK("编辑成功");
@@ -65,6 +71,7 @@ public class CmB2bSupplierWarehouseController extends JeecgController<CmB2bSuppl
                                                                 @RequestParam(defaultValue = "1") Integer pageNo,
                                                                 @RequestParam(defaultValue = "10") Integer pageSize,
                                                                 HttpServletRequest req) {
+        warehouse.setSupplierId(merchantAccessService.resolveSupplierId(warehouse.getSupplierId()));
         QueryWrapper<CmB2bSupplierWarehouse> queryWrapper = QueryGenerator.initQueryWrapper(warehouse, req.getParameterMap());
         Page<CmB2bSupplierWarehouse> page = new Page<>(pageNo, pageSize);
         IPage<CmB2bSupplierWarehouse> pageList = warehouseService.page(page, queryWrapper);

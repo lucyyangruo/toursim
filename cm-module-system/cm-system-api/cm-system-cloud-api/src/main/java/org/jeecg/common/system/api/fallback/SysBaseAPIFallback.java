@@ -521,6 +521,11 @@ public class SysBaseAPIFallback implements ISysBaseAPI {
     }
 
     @Override
+    public void addUserRole(String userId, String roleCode) {
+
+    }
+
+    @Override
     public String updateUser(JSONObject jsonObject) {
         return null;
     }

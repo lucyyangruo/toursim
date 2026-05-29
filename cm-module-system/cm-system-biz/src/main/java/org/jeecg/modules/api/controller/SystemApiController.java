@@ -1088,4 +1088,9 @@ public class SystemApiController {
     public void updateUserRoleToSupplier(@RequestParam("userId") String userId,@RequestParam("supplierType") String supplierType) {
         sysBaseApi.updateUserRoleToSupplier(userId,supplierType);
     }
+
+    @GetMapping("/addUserRole")
+    public void addUserRole(@RequestParam("userId") String userId, @RequestParam("roleCode") String roleCode) {
+        sysBaseApi.addUserRole(userId, roleCode);
+    }
 }

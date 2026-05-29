@@ -7,6 +7,7 @@ import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiOperation;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.shiro.authz.annotation.RequiresPermissions;
+import org.jeecg.b2b.common.service.B2bMerchantAccessService;
 import org.jeecg.b2b.supplier.entity.CmB2bSupplierProduct;
 import org.jeecg.b2b.supplier.service.ICmB2bSupplierProductService;
 import org.jeecg.common.api.vo.Result;
@@ -27,6 +28,9 @@ public class CmB2bSupplierProductController extends JeecgController<CmB2bSupplie
     @Autowired
     private ICmB2bSupplierProductService productService;
 
+    @Autowired
+    private B2bMerchantAccessService merchantAccessService;
+
     /**
      * 添加商品
      * 预期权限：供应商
@@ -35,6 +39,7 @@ public class CmB2bSupplierProductController extends JeecgController<CmB2bSupplie
     @RequiresPermissions("b2b:supplierProduct:add")
     @PostMapping("/add")
     public Result<String> add(@RequestBody CmB2bSupplierProduct product) {
+        product.setSupplierId(merchantAccessService.resolveSupplierId(product.getSupplierId()));
         product.setStatus(1);
         product.setCreateTime(new Date());
         productService.save(product);
@@ -49,6 +54,7 @@ public class CmB2bSupplierProductController extends JeecgController<CmB2bSupplie
     @RequiresPermissions("b2b:supplierProduct:edit")
     @PutMapping("/edit")
     public Result<String> edit(@RequestBody CmB2bSupplierProduct product) {
+        product.setSupplierId(merchantAccessService.resolveSupplierId(product.getSupplierId()));
         product.setUpdateTime(new Date());
         productService.updateById(product);
         return Result.OK("编辑成功");
@@ -65,6 +71,7 @@ public class CmB2bSupplierProductController extends JeecgController<CmB2bSupplie
                                                               @RequestParam(defaultValue = "1") Integer pageNo,
                                                               @RequestParam(defaultValue = "10") Integer pageSize,
                                                               HttpServletRequest req) {
+        product.setSupplierId(merchantAccessService.resolveSupplierId(product.getSupplierId()));
         QueryWrapper<CmB2bSupplierProduct> queryWrapper = QueryGenerator.initQueryWrapper(product, req.getParameterMap());
         Page<CmB2bSupplierProduct> page = new Page<>(pageNo, pageSize);
         IPage<CmB2bSupplierProduct> pageList = productService.page(page, queryWrapper);

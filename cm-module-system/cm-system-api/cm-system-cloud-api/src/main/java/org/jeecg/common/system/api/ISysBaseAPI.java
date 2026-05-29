@@ -875,6 +875,9 @@ public interface ISysBaseAPI extends CommonAPI {
     @GetMapping(value = "/sys/api/updateUserRoleToSupplier")
     void updateUserRoleToSupplier(@RequestParam("userId") String userId,@RequestParam("supplierType") String supplierType);
 
+    @GetMapping(value = "/sys/api/addUserRole")
+    void addUserRole(@RequestParam("userId") String userId, @RequestParam("roleCode") String roleCode);
+
     @RequestMapping(value = "/sys/user/updateUser", method = RequestMethod.POST)
     String updateUser(@RequestBody JSONObject jsonObject);
 
