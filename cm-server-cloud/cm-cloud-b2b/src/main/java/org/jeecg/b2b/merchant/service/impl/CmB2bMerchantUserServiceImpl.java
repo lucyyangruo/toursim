@@ -58,15 +58,46 @@ public class CmB2bMerchantUserServiceImpl
 
     @Override
     @Transactional(rollbackFor = Exception.class)
-    public CmB2bMerchantUser activateOwner(String merchantType, String merchantId) {
-        CmB2bMerchantUser owner = getOne(new QueryWrapper<CmB2bMerchantUser>()
+    public void createPendingOwnerForPublic(String merchantType, String merchantId, String phone) {
+        long count = count(new QueryWrapper<CmB2bMerchantUser>()
+                .eq("merchant_type", merchantType)
+                .eq("merchant_id", merchantId)
+                .eq("member_role", MEMBER_ROLE_OWNER)
+                .eq("del_flag", 0));
+        if (count > 0) {
+            return;
+        }
+        CmB2bMerchantUser merchantUser = new CmB2bMerchantUser();
+        merchantUser.setMerchantType(merchantType);
+        merchantUser.setMerchantId(merchantId);
+        merchantUser.setPhone(phone);
+        merchantUser.setMemberRole(MEMBER_ROLE_OWNER);
+        merchantUser.setBindStatus(0);
+        merchantUser.setCreateBy("public");
+        merchantUser.setCreateTime(new Date());
+        merchantUser.setDelFlag(0);
+        save(merchantUser);
+    }
+
+    @Override
+    public CmB2bMerchantUser getOwner(String merchantType, String merchantId) {
+        return getOne(new QueryWrapper<CmB2bMerchantUser>()
                 .eq("merchant_type", merchantType)
                 .eq("merchant_id", merchantId)
                 .eq("member_role", MEMBER_ROLE_OWNER)
                 .eq("del_flag", 0)
                 .last("LIMIT 1"));
+    }
+
+    @Override
+    @Transactional(rollbackFor = Exception.class)
+    public CmB2bMerchantUser activateOwner(String merchantType, String merchantId) {
+        CmB2bMerchantUser owner = getOwner(merchantType, merchantId);
         if (owner == null) {
             throw new JeecgBootException("未找到B2B主体负责人绑定关系");
+        }
+        if (owner.getUserId() == null || owner.getUserId().trim().isEmpty()) {
+            throw new JeecgBootException("公开入驻主体尚未认领，不能直接激活绑定");
         }
         owner.setBindStatus(1);
         owner.setBindTime(new Date());
@@ -77,13 +108,25 @@ public class CmB2bMerchantUserServiceImpl
 
     @Override
     @Transactional(rollbackFor = Exception.class)
+    public CmB2bMerchantUser claimOwner(String merchantType, String merchantId, LoginUser loginUser) {
+        CmB2bMerchantUser owner = getOwner(merchantType, merchantId);
+        if (owner == null) {
+            throw new JeecgBootException("未找到B2B主体负责人绑定关系");
+        }
+        owner.setUserId(loginUser.getId());
+        owner.setUsername(loginUser.getUsername());
+        owner.setBindStatus(1);
+        owner.setBindTime(new Date());
+        owner.setUpdateBy(loginUser.getUsername());
+        owner.setUpdateTime(new Date());
+        updateById(owner);
+        return owner;
+    }
+
+    @Override
+    @Transactional(rollbackFor = Exception.class)
     public void revokeByMerchant(String merchantType, String merchantId) {
-        CmB2bMerchantUser owner = getOne(new QueryWrapper<CmB2bMerchantUser>()
-                .eq("merchant_type", merchantType)
-                .eq("merchant_id", merchantId)
-                .eq("member_role", MEMBER_ROLE_OWNER)
-                .eq("del_flag", 0)
-                .last("LIMIT 1"));
+        CmB2bMerchantUser owner = getOwner(merchantType, merchantId);
         if (owner != null) {
             owner.setBindStatus(2);
             owner.setUpdateTime(new Date());

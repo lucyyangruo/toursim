@@ -64,6 +64,9 @@ public class CmB2bStore implements Serializable {
     @ApiModelProperty(value = "营业执照图片URL")
     private String businessLicense;
 
+    @ApiModelProperty(value = "经营品类（多个，逗号分隔）")
+    private String categoryIds;
+
     @ApiModelProperty(value = "银行账号")
     private String bankAccount;
 
@@ -94,6 +97,17 @@ public class CmB2bStore implements Serializable {
     @ApiModelProperty(value = "业务状态 0=待启用 1=启用 2=停用")
     private Integer operationStatus;
 
+    @ApiModelProperty(value = "申请来源 LOGIN/QR_CODE/PUBLIC_FORM")
+    private String applySource;
+
+    @ApiModelProperty(value = "认领令牌摘要")
+    private String claimToken;
+
+    @JsonFormat(timezone = "GMT+8", pattern = "yyyy-MM-dd HH:mm:ss")
+    @DateTimeFormat(pattern = "yyyy-MM-dd HH:mm:ss")
+    @ApiModelProperty(value = "认领令牌过期时间")
+    private Date claimExpireTime;
+
     @ApiModelProperty(value = "审核备注")
     private String reviewRemark;
 
@@ -107,6 +121,9 @@ public class CmB2bStore implements Serializable {
 
     @ApiModelProperty(value = "登录账号（平台分配）")
     private String loginAccount;
+
+    @ApiModelProperty(value = "关联已有供应商 ID（可选）")
+    private String supplySourceId;
 
     @ApiModelProperty(value = "信用额度（预留）")
     private BigDecimal creditLimit;

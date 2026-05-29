@@ -57,6 +57,7 @@ class CmB2bSupplierOnboardingTest {
         ICmB2bMerchantUserService merchantUserService = mock(ICmB2bMerchantUserService.class);
         CmB2bMerchantUser owner = new CmB2bMerchantUser();
         owner.setUserId("USER_ID");
+        when(merchantUserService.getOwner("SUPPLIER", "SUPPLIER_ID")).thenReturn(owner);
         when(merchantUserService.activateOwner("SUPPLIER", "SUPPLIER_ID")).thenReturn(owner);
 
         TestSupplierService service = new TestSupplierService(loginUser());
@@ -83,6 +84,37 @@ class CmB2bSupplierOnboardingTest {
         verify(merchantUserService).activateOwner("SUPPLIER", "SUPPLIER_ID");
         verify(sysBaseAPI).addUserRole("USER_ID", "b2b_supplier");
         verify(sysBaseAPI, never()).addUser(any());
+    }
+
+    @Test
+    void reviewApprovalForPublicSupplierKeepsSubjectDisabledUntilClaimed() {
+        ISysBaseAPI sysBaseAPI = mock(ISysBaseAPI.class);
+        ICmB2bMerchantUserService merchantUserService = mock(ICmB2bMerchantUserService.class);
+        CmB2bMerchantUser owner = new CmB2bMerchantUser();
+        owner.setPhone("13800000000");
+        when(merchantUserService.getOwner("SUPPLIER", "SUPPLIER_ID")).thenReturn(owner);
+
+        TestSupplierService service = new TestSupplierService(loginUser());
+        ReflectionTestUtils.setField(service, "sysBaseAPI", sysBaseAPI);
+        ReflectionTestUtils.setField(service, "merchantUserService", merchantUserService);
+        service.existingSupplier = new CmB2bSupplier();
+        service.existingSupplier.setId("SUPPLIER_ID");
+        service.existingSupplier.setReviewStatus(0);
+        service.existingSupplier.setOperationStatus(0);
+        service.existingSupplier.setStatus(0);
+        service.existingSupplier.setApplySource("PUBLIC_FORM");
+
+        SupplierReviewVO vo = new SupplierReviewVO();
+        vo.setId("SUPPLIER_ID");
+        vo.setStatus(1);
+
+        Map<String, Object> result = service.review(vo);
+
+        assertEquals(1, service.updatedSupplier.getReviewStatus());
+        assertEquals(0, service.updatedSupplier.getOperationStatus());
+        assertEquals(true, result.get("needClaim"));
+        verify(merchantUserService, never()).activateOwner("SUPPLIER", "SUPPLIER_ID");
+        verify(sysBaseAPI, never()).addUserRole(any(), any());
     }
 
     private LoginUser loginUser() {

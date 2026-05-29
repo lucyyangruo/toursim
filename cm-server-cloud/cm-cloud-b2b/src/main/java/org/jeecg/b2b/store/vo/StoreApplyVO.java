@@ -51,6 +51,9 @@ public class StoreApplyVO {
     @ApiModelProperty(value = "营业执照图片URL")
     private String businessLicense;
 
+    @ApiModelProperty(value = "经营品类（多个，逗号分隔）")
+    private String categoryIds;
+
     @ApiModelProperty(value = "银行账号")
     private String bankAccount;
 
@@ -71,4 +74,7 @@ public class StoreApplyVO {
 
     @ApiModelProperty(value = "地图坐标")
     private String coordinate;
+
+    @ApiModelProperty(value = "关联已有供应商 ID（可选）")
+    private String supplySourceId;
 }

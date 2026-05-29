@@ -56,6 +56,7 @@ public class CmB2bStoreServiceImpl extends ServiceImpl<CmB2bStoreMapper, CmB2bSt
         store.setCity(vo.getCity());
         store.setAddress(vo.getAddress());
         store.setBusinessLicense(vo.getBusinessLicense());
+        store.setCategoryIds(vo.getCategoryIds());
         store.setBankAccount(vo.getBankAccount());
         store.setBankName(vo.getBankName());
         store.setBankNo(vo.getBankNo());
@@ -63,6 +64,7 @@ public class CmB2bStoreServiceImpl extends ServiceImpl<CmB2bStoreMapper, CmB2bSt
         store.setStorePhotos(vo.getStorePhotos());
         store.setMapAddress(vo.getMapAddress());
         store.setCoordinate(vo.getCoordinate());
+        store.setSupplySourceId(vo.getSupplySourceId());
         store.setStatus(0);
         store.setReviewStatus(0);
         store.setOperationStatus(0);
@@ -101,35 +103,47 @@ public class CmB2bStoreServiceImpl extends ServiceImpl<CmB2bStoreMapper, CmB2bSt
 
         store.setStatus(vo.getStatus());
         store.setReviewStatus(vo.getStatus());
-        store.setOperationStatus(vo.getStatus() == 1 ? 1 : 0);
+        store.setOperationStatus(0);
         store.setReviewRemark(vo.getReviewRemark());
         store.setReviewer(vo.getReviewer());
         store.setReviewTime(new Date());
 
-        updateById(store);
-
         String userId = null;
         String roleCode = null;
+        boolean needClaim = false;
         if (vo.getStatus() == 1) {
-            CmB2bMerchantUser owner = merchantUserService.activateOwner(MERCHANT_TYPE, store.getId());
-            userId = owner.getUserId();
-            roleCode = B2B_STORE_ROLE_CODE;
-            try {
-                sysBaseAPI.addUserRole(userId, roleCode);
-                log.info("门店审核通过，已给用户 {} 增加角色 {}", userId, roleCode);
-            } catch (Exception e) {
-                log.error("调用 system 服务绑定门店角色失败，userId={}，原因：{}", userId, e.getMessage());
-                throw new JeecgBootException("审核通过但绑定B2B门店角色失败，请联系管理员：" + e.getMessage());
+            CmB2bMerchantUser owner = merchantUserService.getOwner(MERCHANT_TYPE, store.getId());
+            if (owner == null) {
+                throw new JeecgBootException("未找到B2B主体负责人绑定关系");
+            }
+            if (owner.getUserId() == null || owner.getUserId().trim().isEmpty()) {
+                needClaim = true;
+                store.setOperationStatus(0);
+            } else {
+                store.setOperationStatus(1);
+                owner = merchantUserService.activateOwner(MERCHANT_TYPE, store.getId());
+                userId = owner.getUserId();
+                roleCode = B2B_STORE_ROLE_CODE;
+                try {
+                    sysBaseAPI.addUserRole(userId, roleCode);
+                    log.info("门店审核通过，已给用户 {} 增加角色 {}", userId, roleCode);
+                } catch (Exception e) {
+                    log.error("调用 system 服务绑定门店角色失败，userId={}，原因：{}", userId, e.getMessage());
+                    throw new JeecgBootException("审核通过但绑定B2B门店角色失败，请联系管理员：" + e.getMessage());
+                }
             }
         } else {
             merchantUserService.revokeByMerchant(MERCHANT_TYPE, store.getId());
         }
+
+        updateById(store);
 
         Map<String, Object> result = new HashMap<>();
         result.put("id", store.getId());
         result.put("status", vo.getStatus());
         result.put("reviewStatus", vo.getStatus());
         result.put("operationStatus", store.getOperationStatus());
+        result.put("needClaim", needClaim);
         if (userId != null) {
             result.put("userId", userId);
             result.put("roleCode", roleCode);

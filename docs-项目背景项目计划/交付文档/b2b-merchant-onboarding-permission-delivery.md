@@ -29,6 +29,7 @@
 - `logo_id`
 - `store_type`：供应商店铺类别，`1=普通`、`2=自营`、`3=文旅优选`
 - `main_category`
+- `category_ids`
 - `bank_account`
 - `bank_name`
 - `bank_no`
@@ -38,6 +39,8 @@
 - `coordinate`
 - `review_status`
 - `operation_status`
+- `supply_source_id`
+- `credit_limit`
 
 ### 门店 `cm_b2b_store`
 
@@ -47,6 +50,7 @@
 - `logo_id`
 - `store_type`：门店店铺类别，暂与供应商一致，`1=普通`、`2=自营`、`3=文旅优选`
 - `main_category`
+- `category_ids`
 - `bank_account`
 - `bank_name`
 - `bank_no`
@@ -56,8 +60,10 @@
 - `coordinate`
 - `review_status`
 - `operation_status`
+- `supply_source_id`
 
 说明：门店 `store_type` 本期暂与供应商保持一致，不默认复用 `cm-cloud-shop` 的店铺类别；后续如门店需要独立分类，再单独调整。
+说明：供应商/门店主体表字段已按当前要求对齐，除名称字段分别为 `supplier_name` / `store_name` 外，其余资质、状态、扩展字段保持一致。
 
 ### 账号绑定 `cm_b2b_merchant_user`
 
@@ -217,9 +223,10 @@ Compiling 335 source files
 
 执行结果：
 
-- `cm_b2b_supplier`：补充 `auth_type`、`logo_id`、`store_type`、`main_category`、`bank_account`、`bank_name`、`bank_no`、`description`、`store_photos`、`map_address`、`coordinate`、`review_status`、`operation_status`。
-- `cm_b2b_store`：补充 `auth_type`、`logo_id`、`main_category`、`bank_account`、`bank_name`、`bank_no`、`description`、`store_photos`、`map_address`、`coordinate`、`review_status`、`operation_status`。
+- `cm_b2b_supplier`：补充 `auth_type`、`logo_id`、`store_type`、`main_category`、`category_ids`、`bank_account`、`bank_name`、`bank_no`、`description`、`store_photos`、`map_address`、`coordinate`、`review_status`、`operation_status`、`supply_source_id`、`credit_limit`。
+- `cm_b2b_store`：补充 `auth_type`、`logo_id`、`store_type`、`main_category`、`category_ids`、`bank_account`、`bank_name`、`bank_no`、`description`、`store_photos`、`map_address`、`coordinate`、`review_status`、`operation_status`、`supply_source_id`、`credit_limit`。
 - `cm_b2b_supplier.store_type` 注释更新为：`供应商店铺类别 1=普通 2=自营 3=文旅优选`。
 - `cm_b2b_store.store_type` 注释更新为：`门店店铺类别 1=普通 2=自营 3=文旅优选`。
 - `cm_b2b_merchant_user` 已创建或确认存在。
 - 旧 `status` 回填：供应商 `review_status` 6 行、`operation_status` 5 行；门店 `review_status` 2 行、`operation_status` 1 行。
+- 二次对齐：`cm_b2b_store` 补充 `category_ids`、`supply_source_id`；`cm_b2b_supplier` 补充 `credit_limit`。最终两张表均为 35 列，差异仅为 `supplier_name` / `store_name`。

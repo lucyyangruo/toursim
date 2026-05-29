@@ -65,6 +65,7 @@ public class CmB2bSupplierServiceImpl extends ServiceImpl<CmB2bSupplierMapper, C
         supplier.setMapAddress(vo.getMapAddress());
         supplier.setCoordinate(vo.getCoordinate());
         supplier.setSupplySourceId(vo.getSupplySourceId());
+        supplier.setCreditLimit(vo.getCreditLimit());
         supplier.setStatus(0);
         supplier.setReviewStatus(0);
         supplier.setOperationStatus(0);
@@ -103,34 +104,46 @@ public class CmB2bSupplierServiceImpl extends ServiceImpl<CmB2bSupplierMapper, C
 
         supplier.setStatus(vo.getStatus());
         supplier.setReviewStatus(vo.getStatus());
-        supplier.setOperationStatus(vo.getStatus() == 1 ? 1 : 0);
+        supplier.setOperationStatus(0);
         supplier.setReviewRemark(vo.getReviewRemark());
         supplier.setReviewTime(new Date());
 
-        updateById(supplier);
-
         String userId = null;
         String roleCode = null;
+        boolean needClaim = false;
         if (vo.getStatus() == 1) {
-            CmB2bMerchantUser owner = merchantUserService.activateOwner(MERCHANT_TYPE, supplier.getId());
-            userId = owner.getUserId();
-            roleCode = B2B_SUPPLIER_ROLE_CODE;
-            try {
-                sysBaseAPI.addUserRole(userId, roleCode);
-                log.info("供应商审核通过，已给用户 {} 增加角色 {}", userId, roleCode);
-            } catch (Exception e) {
-                log.error("调用 system 服务绑定供应商角色失败，userId={}，原因：{}", userId, e.getMessage());
-                throw new JeecgBootException("审核通过但绑定B2B供应商角色失败，请联系管理员：" + e.getMessage());
+            CmB2bMerchantUser owner = merchantUserService.getOwner(MERCHANT_TYPE, supplier.getId());
+            if (owner == null) {
+                throw new JeecgBootException("未找到B2B主体负责人绑定关系");
+            }
+            if (owner.getUserId() == null || owner.getUserId().trim().isEmpty()) {
+                needClaim = true;
+                supplier.setOperationStatus(0);
+            } else {
+                supplier.setOperationStatus(1);
+                owner = merchantUserService.activateOwner(MERCHANT_TYPE, supplier.getId());
+                userId = owner.getUserId();
+                roleCode = B2B_SUPPLIER_ROLE_CODE;
+                try {
+                    sysBaseAPI.addUserRole(userId, roleCode);
+                    log.info("供应商审核通过，已给用户 {} 增加角色 {}", userId, roleCode);
+                } catch (Exception e) {
+                    log.error("调用 system 服务绑定供应商角色失败，userId={}，原因：{}", userId, e.getMessage());
+                    throw new JeecgBootException("审核通过但绑定B2B供应商角色失败，请联系管理员：" + e.getMessage());
+                }
             }
         } else {
             merchantUserService.revokeByMerchant(MERCHANT_TYPE, supplier.getId());
         }
+
+        updateById(supplier);
 
         Map<String, Object> result = new HashMap<>();
         result.put("id", supplier.getId());
         result.put("status", vo.getStatus());
         result.put("reviewStatus", vo.getStatus());
         result.put("operationStatus", supplier.getOperationStatus());
+        result.put("needClaim", needClaim);
         if (userId != null) {
             result.put("userId", userId);
             result.put("roleCode", roleCode);

@@ -5,6 +5,7 @@ import io.swagger.annotations.ApiModelProperty;
 import lombok.Data;
 
 import javax.validation.constraints.NotBlank;
+import java.math.BigDecimal;
 
 @Data
 @ApiModel(value = "供应商入驻申请VO")
@@ -77,4 +78,7 @@ public class SupplierApplyVO {
 
     @ApiModelProperty(value = "关联已有供应商 ID（可选）")
     private String supplySourceId;
+
+    @ApiModelProperty(value = "信用额度（预留）")
+    private BigDecimal creditLimit;
 }

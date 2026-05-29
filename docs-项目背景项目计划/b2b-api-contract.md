@@ -2124,18 +2124,86 @@ GET /b2b/profit/summary
 
 ---
 
+## 十二、公开入驻与主体认领
+
+### 12.1 提交公开入驻申请
+
+```
+POST /b2b/public/onboarding/apply
+权限：公开
+```
+
+申请只创建 B2B 主体和待认领 OWNER 绑定，不自动创建 `sys_user`。
+
+```json
+{
+  "merchantType": "SUPPLIER",
+  "authType": "MERCHANT",
+  "name": "山西优选供应链有限公司",
+  "logoId": "file_001",
+  "businessLicense": "file_002",
+  "mainCategory": "生鲜类",
+  "storeType": 1,
+  "contactPerson": "张三",
+  "contactPhone": "13800000000",
+  "address": "山西省太原市小店区示例路 1 号"
+}
+```
+
+返回 `merchantType`、`merchantId`、`reviewStatus=0`。主体 `applySource=PUBLIC_FORM`、`operationStatus=0`。
+
+### 12.2 发送认领验证码
+
+```
+POST /b2b/public/onboarding/send-claim-code
+权限：公开
+```
+
+要求主体已审核通过且未启用，手机号必须匹配待认领 OWNER 绑定。
+
+```json
+{
+  "merchantType": "SUPPLIER",
+  "merchantId": "2000000000000000001",
+  "phone": "13800000000"
+}
+```
+
+### 12.3 认领主体
+
+```
+POST /b2b/onboarding/claim
+权限：登录用户
+```
+
+当前登录用户手机号匹配申请联系人手机号，或通过短信验证码校验后，绑定当前用户并授予 `b2b_supplier` / `b2b_store` 角色。
+
+```json
+{
+  "merchantType": "SUPPLIER",
+  "merchantId": "2000000000000000001",
+  "smsCode": "123456"
+}
+```
+
+认领成功后主体 `operationStatus=1`，`cm_b2b_merchant_user.bindStatus=1`。
+
+---
+
 ## 附录：接口权限矩阵
 
 | 接口模块 | 平台管理员 | 供应商 | 门店 | 公开 |
 |---------|----------|--------|------|------|
-| 供应商入驻申请 | - | - | - | ✅ |
+| 登录用户供应商入驻申请 | - | 已登录用户 | - | - |
+| 公开供应商入驻申请 | - | - | - | ✅ |
 | 供应商列表/详情（含审核） | ✅ | 本人 | - | - |
 | 商品档案管理 | ✅查看 | ✅管理 | - | - |
 | 仓库管理 | ✅查看 | ✅管理 | - | - |
 | 报价单管理 | ✅审核/查看 | ✅提交/撤回 | - | - |
 | 平台目录管理 | ✅全量 | - | ✅只读（外部价） | - |
 | 库存管理 | ✅全量 | ✅申报/查看本人 | - | - |
-| 门店入驻申请 | - | - | - | ✅ |
+| 登录用户门店入驻申请 | - | - | 已登录用户 | - |
+| 公开门店入驻申请 | - | - | - | ✅ |
 | 门店管理 | ✅全量 | - | 本人 | - |
 | 门店订单 | ✅全量 | - | ✅本人 | - |
 | 支付确认 | ✅人工确认 | - | ✅发起/查状态 | - |

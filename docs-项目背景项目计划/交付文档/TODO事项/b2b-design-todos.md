@@ -304,6 +304,7 @@ log.info("[AutoLog] content={} type={} operateType={}", logContent, logType, ope
 **当前确认**
 
 - `coordinate` 表示地图坐标，不是联系人名称；建议保存经纬度字符串，例如 `lng,lat`。
+- 供应商/门店主体表字段已按当前要求对齐，除名称字段分别为 `supplier_name` / `store_name` 外，`store_type`、`category_ids`、`supply_source_id`、`credit_limit` 等资质和扩展字段保持一致。
 - 联系人名称保存到主体表的 `contactPerson` / `contact_person`，供应商写 `cm_b2b_supplier`，门店写 `cm_b2b_store`。
 - `cm_b2b_merchant_user` 是主体与系统用户的绑定关系表，保存 `userId`、`username`、`phone`、`memberRole`、`bindStatus` 等信息；其中 `phone` 可来自当前登录用户手机号或申请表的 `contactPhone`。
 - 本期审核通过时只激活一个 `OWNER` 绑定，并给该 `OWNER` 对应的 `sys_user` 授予 `b2b_supplier` 或 `b2b_store` 角色；不会给多个用户批量赋角色。
@@ -330,22 +331,29 @@ log.info("[AutoLog] content={} type={} operateType={}", logContent, logType, ope
 
 ## TODO-008：公开入驻流程另行实现
 
+**状态：已完成后端核心流程（2026-05-29）**
+
 **当前实现**
 
 本期已将 B2B 供应商/门店入驻主流程调整为“登录用户提交申请”。`POST /b2b/supplier/apply`、`POST /b2b/store/apply` 需要当前用户身份，用于写入 `cm_b2b_merchant_user` 的负责人绑定关系。
 
+已补充公开入驻后端核心接口：
+
+- `POST /b2b/public/onboarding/apply`
+- `POST /b2b/public/onboarding/send-claim-code`
+- `POST /b2b/onboarding/claim`
+
 **问题**
 
-业务上仍可能需要二维码、公开表单、活动页等未登录入驻入口。但公开入口无法直接绑定 `sys_user`，需要独立处理账号认领、手机号校验、防刷和重复申请。
+公开入口无法直接绑定 `sys_user`，当前实现先落主体和待认领 OWNER 绑定；审核通过后保持 `operationStatus=0`，等待手机号对应登录用户认领。防刷、图形验证码、短信网关真实发送仍需要接入具体基础能力。
 
 **改进方向**
 
-- 按 `b2b-public-onboarding-plan.md` 独立实现公开入驻。
-- 公开申请先落入待认领记录或待审核主体，审核/认领后再绑定 `sys_user`。
-- 增加短信验证码、图形验证码、频控、同手机号/企业名称重复申请校验。
+- 接入正式短信发送能力，目前后端生成并缓存认领码，真实发送需对接短信服务。
+- 增加图形验证码、频控、同手机号/企业名称重复申请校验。
 - 与登录用户申请主流程共享资质字段，但不要绕过 `cm_b2b_merchant_user` 绑定模型。
 
 **涉及文件**
 
 - `docs-项目背景项目计划/交付文档/TODO事项/b2b-public-onboarding-plan.md`
-- 后续公开入驻 Controller/Service/VO
+- `cm-server-cloud/cm-cloud-b2b/src/main/java/org/jeecg/b2b/onboarding/`

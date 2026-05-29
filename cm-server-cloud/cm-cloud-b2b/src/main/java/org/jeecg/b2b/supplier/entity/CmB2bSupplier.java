@@ -13,6 +13,7 @@ import lombok.experimental.Accessors;
 import org.springframework.format.annotation.DateTimeFormat;
 
 import java.io.Serializable;
+import java.math.BigDecimal;
 import java.util.Date;
 
 @Data
@@ -96,6 +97,17 @@ public class CmB2bSupplier implements Serializable {
     @ApiModelProperty(value = "业务状态 0=待启用 1=启用 2=停用")
     private Integer operationStatus;
 
+    @ApiModelProperty(value = "申请来源 LOGIN/QR_CODE/PUBLIC_FORM")
+    private String applySource;
+
+    @ApiModelProperty(value = "认领令牌摘要")
+    private String claimToken;
+
+    @JsonFormat(timezone = "GMT+8", pattern = "yyyy-MM-dd HH:mm:ss")
+    @DateTimeFormat(pattern = "yyyy-MM-dd HH:mm:ss")
+    @ApiModelProperty(value = "认领令牌过期时间")
+    private Date claimExpireTime;
+
     @ApiModelProperty(value = "审核备注")
     private String reviewRemark;
 
@@ -112,6 +124,9 @@ public class CmB2bSupplier implements Serializable {
 
     @ApiModelProperty(value = "关联 cm_supply_supplier.id（可选）")
     private String supplySourceId;
+
+    @ApiModelProperty(value = "信用额度（预留）")
+    private BigDecimal creditLimit;
 
     @ApiModelProperty(value = "创建人")
     private String createBy;

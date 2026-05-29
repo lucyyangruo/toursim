@@ -27,11 +27,15 @@
         <result column="status" property="status"/>
         <result column="review_status" property="reviewStatus"/>
         <result column="operation_status" property="operationStatus"/>
+        <result column="apply_source" property="applySource"/>
+        <result column="claim_token" property="claimToken"/>
+        <result column="claim_expire_time" property="claimExpireTime"/>
         <result column="review_remark" property="reviewRemark"/>
         <result column="reviewer" property="reviewer"/>
         <result column="review_time" property="reviewTime"/>
         <result column="login_account" property="loginAccount"/>
         <result column="supply_source_id" property="supplySourceId"/>
+        <result column="credit_limit" property="creditLimit"/>
         <result column="create_by" property="createBy"/>
         <result column="create_time" property="createTime"/>
         <result column="update_by" property="updateBy"/>

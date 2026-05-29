@@ -55,6 +55,7 @@ class CmB2bStoreOnboardingTest {
         ICmB2bMerchantUserService merchantUserService = mock(ICmB2bMerchantUserService.class);
         CmB2bMerchantUser owner = new CmB2bMerchantUser();
         owner.setUserId("USER_ID");
+        when(merchantUserService.getOwner("STORE", "STORE_ID")).thenReturn(owner);
         when(merchantUserService.activateOwner("STORE", "STORE_ID")).thenReturn(owner);
 
         TestStoreService service = new TestStoreService(loginUser());
@@ -81,6 +82,37 @@ class CmB2bStoreOnboardingTest {
         verify(merchantUserService).activateOwner("STORE", "STORE_ID");
         verify(sysBaseAPI).addUserRole("USER_ID", "b2b_store");
         verify(sysBaseAPI, never()).addUser(any());
+    }
+
+    @Test
+    void reviewApprovalForPublicStoreKeepsSubjectDisabledUntilClaimed() {
+        ISysBaseAPI sysBaseAPI = mock(ISysBaseAPI.class);
+        ICmB2bMerchantUserService merchantUserService = mock(ICmB2bMerchantUserService.class);
+        CmB2bMerchantUser owner = new CmB2bMerchantUser();
+        owner.setPhone("13600000000");
+        when(merchantUserService.getOwner("STORE", "STORE_ID")).thenReturn(owner);
+
+        TestStoreService service = new TestStoreService(loginUser());
+        ReflectionTestUtils.setField(service, "sysBaseAPI", sysBaseAPI);
+        ReflectionTestUtils.setField(service, "merchantUserService", merchantUserService);
+        service.existingStore = new CmB2bStore();
+        service.existingStore.setId("STORE_ID");
+        service.existingStore.setReviewStatus(0);
+        service.existingStore.setOperationStatus(0);
+        service.existingStore.setStatus(0);
+        service.existingStore.setApplySource("PUBLIC_FORM");
+
+        StoreReviewVO vo = new StoreReviewVO();
+        vo.setId("STORE_ID");
+        vo.setStatus(1);
+
+        Map<String, Object> result = service.review(vo);
+
+        assertEquals(1, service.updatedStore.getReviewStatus());
+        assertEquals(0, service.updatedStore.getOperationStatus());
+        assertEquals(true, result.get("needClaim"));
+        verify(merchantUserService, never()).activateOwner("STORE", "STORE_ID");
+        verify(sysBaseAPI, never()).addUserRole(any(), any());
     }
 
     private LoginUser loginUser() {

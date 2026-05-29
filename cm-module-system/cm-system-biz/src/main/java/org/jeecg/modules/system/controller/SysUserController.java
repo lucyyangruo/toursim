@@ -1075,12 +1075,7 @@ public class SysUserController {
             user.setDelFlag(CommonConstant.DEL_FLAG_0);
             user.setActivitiSync(CommonConstant.ACT_SYNC_1);
             sysUserService.addUserWithRole(user, "ee8626f80f7c2619917b6236f3a7f02b");//默认临时角色 test
-            CmShopUserModel um = new CmShopUserModel();
-            um.setId(user.getId());
-            um.setNickname(realname);
-            um.setMobile(phone);
-            um.setOpenId(openId);
-            shopBaseAPI.addShopUser(um);
+            syncShopUserAfterRegister(user.getId(), realname, phone, openId);
             //清空redis验证码
             redisTemplate.delete(String.format(CommonConstant.WX_CAPTCHA_DATA,phone));
             result.success("注册成功");
@@ -1088,6 +1083,29 @@ public class SysUserController {
             result.error500("注册失败");
         }
         return result;
+    }
+
+    static boolean shouldSyncShopUserAfterRegister(String openId) {
+        return StringUtils.isNotBlank(openId);
+    }
+
+    private void syncShopUserAfterRegister(String userId, String realname, String phone, String openId) {
+        if (!shouldSyncShopUserAfterRegister(openId)) {
+            return;
+        }
+        try {
+            CmShopUserModel um = new CmShopUserModel();
+            um.setId(userId);
+            um.setNickname(realname);
+            um.setMobile(phone);
+            um.setOpenId(openId);
+            Result<String> shopResult = shopBaseAPI.addShopUser(um);
+            if (shopResult == null || !Boolean.TRUE.equals(shopResult.isSuccess())) {
+                log.warn("注册成功后同步商城用户未成功，userId={}, message={}", userId, shopResult == null ? "shop fallback returned null" : shopResult.getMessage());
+            }
+        } catch (Exception e) {
+            log.warn("注册成功后同步商城用户异常，userId={}", userId, e);
+        }
     }
 
 //	/**

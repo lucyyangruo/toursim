@@ -14,7 +14,13 @@ public interface ICmB2bMerchantUserService extends IService<CmB2bMerchantUser> {
 
     void createPendingOwner(String merchantType, String merchantId, LoginUser loginUser, String phone);
 
+    void createPendingOwnerForPublic(String merchantType, String merchantId, String phone);
+
+    CmB2bMerchantUser getOwner(String merchantType, String merchantId);
+
     CmB2bMerchantUser activateOwner(String merchantType, String merchantId);
+
+    CmB2bMerchantUser claimOwner(String merchantType, String merchantId, LoginUser loginUser);
 
     void revokeByMerchant(String merchantType, String merchantId);
 
