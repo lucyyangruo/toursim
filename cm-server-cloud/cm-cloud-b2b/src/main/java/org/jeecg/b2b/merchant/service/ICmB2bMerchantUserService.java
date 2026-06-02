@@ -27,4 +27,6 @@ public interface ICmB2bMerchantUserService extends IService<CmB2bMerchantUser> {
     boolean isBoundOwner(String merchantType, String merchantId, String userId);
 
     String getActiveOwnerMerchantId(String merchantType, String userId);
+
+    CmB2bMerchantUser getApplicationStatus(String merchantType, String userId, String phone);
 }

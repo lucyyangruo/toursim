@@ -15,5 +15,7 @@ public interface ICmB2bSupplierQuoteService extends IService<CmB2bSupplierQuote>
 
     void withdraw(String id);
 
+    void adminWithdraw(String id, String reviewRemark);
+
     List<Map<String, Object>> listWithTiers(String supplierId, Integer status);
 }

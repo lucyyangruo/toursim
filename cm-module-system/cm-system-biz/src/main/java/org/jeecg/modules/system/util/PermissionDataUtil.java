@@ -74,7 +74,7 @@ public class PermissionDataUtil {
 		// 一级菜单默认组件
 		if (0 == permission.getMenuType() && oConvertUtils.isEmpty(permission.getComponent())) {
 			// 一级菜单默认组件
-			permission.setComponent("layouts/RouteView");
+			permission.setComponent("LAYOUT");
 		}
 		return permission;
 	}

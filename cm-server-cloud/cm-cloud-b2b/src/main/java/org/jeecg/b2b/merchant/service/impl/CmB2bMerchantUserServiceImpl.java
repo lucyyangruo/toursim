@@ -146,6 +146,28 @@ public class CmB2bMerchantUserServiceImpl
     }
 
     @Override
+    public CmB2bMerchantUser getApplicationStatus(String merchantType, String userId, String phone) {
+        CmB2bMerchantUser byUser = getOne(new QueryWrapper<CmB2bMerchantUser>()
+                .eq("merchant_type", merchantType)
+                .eq("user_id", userId)
+                .eq("del_flag", 0)
+                .orderByDesc("create_time")
+                .last("LIMIT 1"));
+        if (byUser != null) {
+            return byUser;
+        }
+        if (phone == null || phone.trim().isEmpty()) {
+            return null;
+        }
+        return getOne(new QueryWrapper<CmB2bMerchantUser>()
+                .eq("merchant_type", merchantType)
+                .eq("phone", phone)
+                .eq("del_flag", 0)
+                .orderByDesc("create_time")
+                .last("LIMIT 1"));
+    }
+
+    @Override
     public String getActiveOwnerMerchantId(String merchantType, String userId) {
         CmB2bMerchantUser owner = getOne(new QueryWrapper<CmB2bMerchantUser>()
                 .eq("merchant_type", merchantType)

@@ -70,6 +70,19 @@ public class CmB2bSupplierQuoteController extends JeecgController<CmB2bSupplierQ
     }
 
     /**
+     * 平台撤回已生效报价单
+     * 预期权限：管理员
+     */
+    @ApiOperation(value = "平台撤回已生效报价单")
+    @RequiresPermissions("b2b:supplierQuote:review")
+    @PutMapping("/admin/withdraw/{id}")
+    public Result<String> adminWithdraw(@PathVariable String id,
+                                        @RequestParam(required = false) String reviewRemark) {
+        quoteService.adminWithdraw(id, reviewRemark);
+        return Result.OK("报价已撤回");
+    }
+
+    /**
      * 供应商撤回报价（仅限待审核状态）
      * 预期权限：供应商
      */

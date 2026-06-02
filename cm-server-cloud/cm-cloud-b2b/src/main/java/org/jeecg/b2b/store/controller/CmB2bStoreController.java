@@ -73,6 +73,22 @@ public class CmB2bStoreController extends JeecgController<CmB2bStore, ICmB2bStor
     }
 
     /**
+     * 查询门店详情
+     * 预期权限：管理员/门店本人
+     */
+    @ApiOperation(value = "门店详情")
+    @RequiresPermissions("b2b:store:detail")
+    @GetMapping("/{id}")
+    public Result<CmB2bStore> detail(@PathVariable String id) {
+        merchantAccessService.resolveStoreId(id);
+        CmB2bStore store = storeService.getById(id);
+        if (store == null) {
+            return Result.error("门店不存在");
+        }
+        return Result.OK(store);
+    }
+
+    /**
      * 审核门店入驻申请
      * 预期权限：管理员
      */

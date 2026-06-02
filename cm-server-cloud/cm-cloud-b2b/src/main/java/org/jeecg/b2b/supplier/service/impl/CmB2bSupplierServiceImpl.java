@@ -98,8 +98,11 @@ public class CmB2bSupplierServiceImpl extends ServiceImpl<CmB2bSupplierMapper, C
         if (reviewStatus == null || reviewStatus != 0) {
             throw new JeecgBootException("只能审核状态为【待审核】的供应商");
         }
-        if (vo.getStatus() != 1 && vo.getStatus() != 2) {
+        if (vo.getStatus() == null || (vo.getStatus() != 1 && vo.getStatus() != 2)) {
             throw new JeecgBootException("审核结果只允许 1=通过 或 2=拒绝");
+        }
+        if (vo.getStatus() == 2 && (vo.getReviewRemark() == null || vo.getReviewRemark().trim().isEmpty())) {
+            throw new JeecgBootException("拒绝时必须填写审核备注");
         }
 
         supplier.setStatus(vo.getStatus());

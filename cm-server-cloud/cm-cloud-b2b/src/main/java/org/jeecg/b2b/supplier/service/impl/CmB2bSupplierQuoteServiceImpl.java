@@ -152,6 +152,23 @@ public class CmB2bSupplierQuoteServiceImpl extends ServiceImpl<CmB2bSupplierQuot
         updateById(quote);
     }
 
+    /** 平台撤回已生效报价（status=1），更新为已撤回（status=3）。 */
+    @Override
+    @Transactional(rollbackFor = Exception.class)
+    public void adminWithdraw(String id, String reviewRemark) {
+        CmB2bSupplierQuote quote = getById(id);
+        if (quote == null) {
+            throw new JeecgBootException("报价单不存在");
+        }
+        if (quote.getStatus() != 1) {
+            throw new JeecgBootException("只能撤回状态为【已生效】的报价单");
+        }
+        quote.setStatus(3);
+        quote.setReviewRemark(reviewRemark);
+        quote.setUpdateTime(new Date());
+        updateById(quote);
+    }
+
     /** 查询报价列表并追加每条报价的阶梯价信息，结果以 {quote, tiers} 结构返回。 */
     @Override
     public List<Map<String, Object>> listWithTiers(String supplierId, Integer status) {

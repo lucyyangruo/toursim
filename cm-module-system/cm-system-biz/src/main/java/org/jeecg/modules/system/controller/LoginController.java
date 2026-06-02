@@ -214,6 +214,7 @@ public class LoginController {
 			//update-end---author:scott ---date::2022-06-20  for：vue3前端，支持自定义首页--------------
 			log.info("2 获取用户信息耗时 (首页面配置)" + (System.currentTimeMillis() - start) + "毫秒");
 
+			obj.put("roleCode", String.join(",", roles));
 			obj.put("userInfo",sysUser);
 			obj.put("sysAllDictItems", sysDictService.queryAllDictItems());
 			log.info("3 获取用户信息耗时 (字典数据)" + (System.currentTimeMillis() - start) + "毫秒");
@@ -520,6 +521,10 @@ public class LoginController {
 		}
 
 		sysUserService.setLoginRole(sysUser,obj);
+			Object roleListObj = obj.get("roleList");
+			if (roleListObj instanceof List) {
+				obj.put("roleCode", String.join(",", (List<String>) roleListObj));
+			}
 
 		//3.设置登录用户信息
 		obj.put("userInfo", sysUser);
